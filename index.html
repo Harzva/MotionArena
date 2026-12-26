@@ -28141,7 +28141,8 @@ ${rows}
       }
 
       function enrichTieredCatalogFromLiveVault() {
-        if (vaultEnriched || window.location.protocol === 'file:') return;
+        var host = window.location.hostname || '';
+        if (vaultEnriched || window.location.protocol === 'file:' || !/^(127\.0\.0\.1|localhost)$/.test(host)) return;
         vaultEnriched = true;
         var v3 = window.MotionArenaV3;
         var data = v3 && v3.tieredCatalogData;

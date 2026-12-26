@@ -423,7 +423,7 @@
   // 6. Dynamic Fetch of `/api/h5-vault/catalog.json` & MotionArena Registration
   // ---------------------------------------------------------------------------
   async function loadAndMountVaultCatalog() {
-    if (window.location.protocol === 'file:') return;
+    if (window.location.protocol === 'file:' || !/^(127\.0\.0\.1|localhost)$/.test(window.location.hostname || '')) return;
     let data = null;
     try {
       const res = await fetch('/api/h5-vault/catalog.json', { cache: 'no-store' });
