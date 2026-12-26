@@ -1981,27 +1981,27 @@ Required Output (Single-line JSON):
   </div>
 
   <!-- Schema Modal -->
-  <div id="schemaModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="tactical-bevel rounded-2xl max-w-2xl w-full p-5 space-y-4 text-xs max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-white">公平协议与统一控制原理（游戏=题库 · 工具=统一手柄 · Harness=考场底座）</h3>
-        <button id="btnCloseSchema" class="text-slate-400 text-lg">&times;</button>
+  <div id="schemaModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="tactical-bevel rounded-xl max-w-2xl w-full p-5 space-y-4 text-xs max-h-[88vh] overflow-y-auto" style="background:var(--ma-bg,#FFFFFF);color:var(--ma-body,#4E5052);border:1px solid var(--ma-line,#E5E7EB);">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-sm font-bold" style="color:var(--ma-heading,#202123);">公平协议与统一控制原理（游戏=题库 · 工具=统一手柄 · Harness=考场底座）</h3>
+        <button id="btnCloseSchema" class="text-lg px-2 py-0.5 rounded" style="color:var(--ma-muted,#646669);border:0;" aria-label="关闭">&times;</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-        <div class="p-2.5 rounded-lg bg-white/5 border border-white/10">
-          <div class="font-bold text-white mb-1">1. 游戏 = 题库 (357 款)</div>
-          <div class="text-slate-300 leading-relaxed">新游戏零改造入库，不定义 357 套专属工具，避免上下文爆炸与刷题过拟合。</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11.5px]">
+        <div class="p-3 rounded-lg" style="background:var(--ma-surface,#F9F9F9);">
+          <div class="font-bold mb-1" style="color:var(--ma-heading,#202123);">1. 游戏 = 题库 (357 款)</div>
+          <div class="leading-relaxed" style="color:var(--ma-body,#4E5052);">新游戏零改造入库，不定义 357 套专属工具，杜绝上下文爆炸与静态刷题过拟合。</div>
         </div>
-        <div class="p-2.5 rounded-lg bg-white/5 border border-white/10">
-          <div class="font-bold text-white mb-1">2. 工具 = 统一手柄 (1~6 原语)</div>
-          <div class="text-slate-300 leading-relaxed">336 款 H5 共用 6 个键鼠原语；15 款 Node/PvE 仅返回 1 个合法 action_id。</div>
+        <div class="p-3 rounded-lg" style="background:var(--ma-surface,#F9F9F9);">
+          <div class="font-bold mb-1" style="color:var(--ma-heading,#202123);">2. 工具 = 统一手柄 (1~6 原语)</div>
+          <div class="leading-relaxed" style="color:var(--ma-body,#4E5052);">336 款 H5 共用 6 个键鼠原语；15 款 Node/PvE 仅返回 1 个合法 action_id。</div>
         </div>
-        <div class="p-2.5 rounded-lg bg-white/5 border border-white/10">
-          <div class="font-bold text-white mb-1">3. Harness = 双轴公平锁</div>
-          <div class="text-slate-300 leading-relaxed">测模型锁死同脚手架；测脚手架锁死同模型；4 套复用考场底座零 OCR 客观裁分。</div>
+        <div class="p-3 rounded-lg" style="background:var(--ma-surface,#F9F9F9);">
+          <div class="font-bold mb-1" style="color:var(--ma-heading,#202123);">3. Harness = 双轴公平锁</div>
+          <div class="leading-relaxed" style="color:var(--ma-body,#4E5052);">测模型锁死同脚手架；测脚手架锁死同模型；4 套复用考场底座零 OCR 客观裁分。</div>
         </div>
       </div>
-      <pre id="schemaObsCode" class="bg-black/80 border border-white/10 rounded-xl p-3 text-zinc-200 font-mono-code overflow-x-auto">{
+      <pre id="schemaArchCode" class="rounded-lg p-3 font-mono-code overflow-x-auto text-[11px] leading-relaxed" style="background:#14171C;color:#E5E7EB;">{
   "architecture": "357 Games (Exam Bank) != 6 Universal Primitives (Controller) != 4 Eval Harnesses",
   "h5_zero_ocr_step": {
     "observation": {"game_id": "sy80-25", "detected_score": 0, "dom_buttons": [{"name": "start", "nx": 0.5, "ny": 0.6}]},
@@ -2018,7 +2018,14 @@ Required Output (Single-line JSON):
     "harness_eval": "SAME_MODEL_CROSS_HARNESS (locked model + seed)"
   }
 }</pre>
-      <div class="flex justify-end gap-2"><button id="btnCopySchema" class="px-3.5 py-1.5 rounded-xl pro-btn-primary font-black">复制 JSON</button><button id="btnCloseSchema2" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-white">关闭</button></div>
+      <details class="rounded-lg p-2.5" style="background:var(--ma-surface,#F9F9F9);">
+        <summary class="cursor-pointer font-semibold text-[11.5px]" style="color:var(--ma-heading,#202123);">当前选定游戏实时工具白名单快照（点击展开）</summary>
+        <pre id="schemaObsCode" class="mt-2 rounded-lg p-3 font-mono-code overflow-x-auto text-[11px]" style="background:#14171C;color:#E5E7EB;">{}</pre>
+      </details>
+      <div class="flex justify-end gap-2">
+        <button id="btnCopySchema" class="px-3.5 py-1.5 rounded-lg font-semibold" style="background:#191C1D;color:#FFFFFF;border:0;">复制协议 JSON</button>
+        <button id="btnCloseSchema2" class="px-3.5 py-1.5 rounded-lg font-medium" style="background:var(--ma-surface-2,#EEEFEF);color:var(--ma-heading,#202123);border:0;">关闭</button>
+      </div>
     </div>
   </div>
 
@@ -28839,7 +28846,7 @@ ${rows}
   <script defer src="js/codex-radar-motion.js"></script>
   <script src="js/leaderboard-unified.js" defer></script>
   <script src="js/iq-radar-panel.js" defer></script>
-  <script src="js/connect-hub-view.js?v=20261227arch" defer></script>
+  <script src="js/connect-hub-view.js?v=20261227arch2" defer></script>
   <script src="js/studio-hub-view.js" defer></script>
   <script src="benchmark/v3_leaderboard_data.js?v=20261226s7" defer></script>
   <script src="benchmark/bench369_coverage_data.js?v=20261227w23" defer></script>

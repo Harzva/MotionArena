@@ -568,13 +568,7 @@
       '  .ma-v2-connect .mc-pre { font-size: 11px; }',
       '  .ma-v2-connect .mc-blueprint-svg { min-width: 480px; }',
       '}',
-      '@media (prefers-reduced-motion: reduce) {',
-      '  .ma-v2-connect *, .ma-v2-connect *::before, .ma-v2-connect *::after { transition: none !important; animation: none !important; }',
-      '}',
-      '@media (forced-colors: active) {',
-      '  .ma-v2-connect .mc-path-card[aria-pressed="true"], .ma-v2-connect .mc-seg-btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }',
-      '  .ma-v2-connect .mc-btn--primary, .ma-v2-connect .mc-select { border: 1px solid ButtonText; }',
-      '/* Architecture Philosophy Strip on #connect */',
+      /* Architecture Philosophy Strip on #connect */
       '.ma-v2-connect .mc-arch-section { margin: 14px 0 18px; padding: 16px 18px; background: var(--mc-surface); border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }',
       '.ma-v2-connect .mc-arch-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }',
       '.ma-v2-connect .mc-arch-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--mc-title); }',
@@ -594,6 +588,12 @@
       '@media (max-width: 560px) {',
       '  .ma-v2-connect .mc-arch-grid-4 { grid-template-columns: minmax(0, 1fr); }',
       '}',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  .ma-v2-connect *, .ma-v2-connect *::before, .ma-v2-connect *::after { transition: none !important; animation: none !important; }',
+      '}',
+      '@media (forced-colors: active) {',
+      '  .ma-v2-connect .mc-path-card[aria-pressed="true"], .ma-v2-connect .mc-seg-btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }',
+      '  .ma-v2-connect .mc-btn--primary, .ma-v2-connect .mc-select { border: 1px solid ButtonText; }',
       '  .ma-v2-connect .mc-code-block, .ma-v2-connect .mc-spec-col, .ma-v2-connect .mc-alert { border: 1px solid CanvasText; }',
       '}'
     ].join('\n');
