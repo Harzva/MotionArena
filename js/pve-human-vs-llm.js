@@ -153,6 +153,7 @@ const state = {
   gomokuSelectedStep: null,
   gtSelectedStep: null,
   gtPreviewRow: null,
+  debateSelectedStep: null,
   xmasSelectedStep: null,
   ambientParticles: null,
   ambientRaf: 0,
@@ -1297,11 +1298,11 @@ function renderDebateStage() {
   }
   if (gState?.human_stance) {
     const cleanHuman = String(gState.human_stance).replace(/^正方[：:]\s*/, '');
-    $('debateHumanStance').textContent = `正方（你）：${cleanHuman}`;
+    $('debateHumanStance').textContent = `🔴 正方（你）：${cleanHuman}`;
   }
   if (gState?.ai_stance) {
     const cleanAi = String(gState.ai_stance).replace(/^反方[：:]\s*/, '');
-    $('debateAiStance').textContent = `反方（AI）：${cleanAi}`;
+    $('debateAiStance').textContent = `🔵 反方（AI）：${cleanAi}`;
   }
 
   $('debateRoundNum').textContent = String(rounds.length);
@@ -1313,6 +1314,52 @@ function renderDebateStage() {
     $('debateFormHint').textContent = '3 轮辩论已结束，点击上方「开始新对局」可再战一局。';
   }
 
+  // Live Red vs Blue Audience Swing Delta Pill & 50-Dot Seat Lamp Array
+  const lastRound = rounds.length ? rounds[rounds.length - 1] : null;
+  const lastDelta = Number(lastRound?.audience_delta ?? 0);
+  const netDiff = humanVotes - aiVotes;
+  const swingBadge = $('debateSwingBadge');
+  if (swingBadge) {
+    swingBadge.className = 'debate-swing-pill num';
+    if (!lastRound) {
+      swingBadge.textContent = '⚖️ 开局持平 50 : 50';
+    } else if (lastDelta > 0) {
+      swingBadge.classList.add('is-pro');
+      swingBadge.textContent = `🔥 第 ${lastRound.round} 轮红方翻盘 +${lastDelta} 票！`;
+    } else if (lastDelta < 0) {
+      swingBadge.classList.add('is-con');
+      swingBadge.textContent = `⚡ 第 ${lastRound.round} 轮蓝方反杀 +${Math.abs(lastDelta)} 票！`;
+    } else {
+      swingBadge.textContent = `⚖️ 第 ${lastRound.round} 轮势均力敌 ±0 票`;
+    }
+  }
+  const swingDetail = $('debateSwingDetail');
+  if (swingDetail) {
+    swingDetail.textContent = netDiff > 0
+      ? `红方净领先 +${netDiff} 票`
+      : netDiff < 0
+        ? `蓝方净领先 +${Math.abs(netDiff)} 票`
+        : '双方净票持平';
+  }
+
+  const dotsWrap = $('debateAudienceDots');
+  if (dotsWrap) {
+    const proDots = Math.round(humanVotes / 2);
+    const flippedCount = Math.min(12, Math.max(0, Math.ceil(Math.abs(lastDelta) / 2)));
+    const prevProDots = Math.max(0, Math.min(50, proDots - Math.round(lastDelta / 2)));
+    const flipLo = Math.min(proDots, prevProDots);
+    const flipHi = Math.max(proDots, prevProDots);
+    dotsWrap.replaceChildren();
+    for (let i = 0; i < 50; i++) {
+      const dot = document.createElement('span');
+      const isPro = i < proDots;
+      const isFlipped = Boolean(lastRound) && flippedCount > 0 && i >= flipLo && i < flipHi;
+      dot.className = 'audience-dot' + (isPro ? ' is-pro' : '') + (isFlipped ? ' is-flipped' : '');
+      dotsWrap.appendChild(dot);
+    }
+  }
+
+  // Distinct Pro/Con Debater Speech Cards with Rebuttal Highlight Tags
   const feed = $('debateTranscript');
   feed.replaceChildren();
   if (!rounds.length) {
@@ -1320,34 +1367,97 @@ function renderDebateStage() {
     p.className = 'empty-note';
     p.textContent = '输入你的开篇立论，点击发送即可开启第 1 轮《奇葩说》互怼。';
     feed.appendChild(p);
-    return;
+  } else {
+    for (const r of rounds) {
+      const hBox = document.createElement('div');
+      hBox.className = 'speech-item';
+      const hHead = document.createElement('div');
+      hHead.className = 'speech-head';
+      const hTitle = document.createElement('span');
+      hTitle.textContent = `🔴 第 ${r.round} 轮 · 正方（你）`;
+      const hTags = document.createElement('div');
+      hTags.className = 'speech-tags';
+      const hPill = document.createElement('span');
+      hPill.className = 'rhetoric-tag is-pro';
+      hPill.textContent = r.round === 1 ? '🎙️ 开篇立论' : r.round === 2 ? '🔥 质询攻辩' : '⚡ 终局陈词';
+      hTags.appendChild(hPill);
+      hHead.append(hTitle, hTags);
+      const hText = document.createElement('div');
+      hText.textContent = r.human_argument || r.human || '';
+      hBox.append(hHead, hText);
+      feed.appendChild(hBox);
+
+      const aBox = document.createElement('div');
+      aBox.className = 'speech-item is-ai';
+      const aHead = document.createElement('div');
+      aHead.className = 'speech-head';
+      const aTitle = document.createElement('span');
+      aTitle.textContent = `🔵 第 ${r.round} 轮 · 反方（${rec?.opponent_name || 'AI'}）`;
+      const aTags = document.createElement('div');
+      aTags.className = 'speech-tags';
+      const delta = Number(r.audience_delta ?? 0);
+      if (r.rhetoric_tag) {
+        const tagPill = document.createElement('span');
+        tagPill.className = 'rhetoric-tag';
+        tagPill.textContent = `⚡ ${r.rhetoric_tag}`;
+        aTags.appendChild(tagPill);
+      }
+      const swingPill = document.createElement('span');
+      swingPill.className = 'rhetoric-tag num' + (delta > 0 ? ' is-pro' : '');
+      swingPill.textContent = delta > 0 ? `红方 +${delta} 票` : delta < 0 ? `蓝方 +${Math.abs(delta)} 票` : '势均力敌 ±0';
+      aTags.appendChild(swingPill);
+      aHead.append(aTitle, aTags);
+      const aText = document.createElement('div');
+      aText.textContent = r.ai_rebuttal || r.ai || '';
+      aBox.append(aHead, aText);
+      feed.appendChild(aBox);
+    }
+    feed.scrollTop = feed.scrollHeight;
   }
 
-  for (const r of rounds) {
-    const hBox = document.createElement('div');
-    hBox.className = 'speech-item';
-    const hHead = document.createElement('div');
-    hHead.className = 'speech-head';
-    hHead.textContent = `第 ${r.round} 轮 · 正方（你）`;
-    const hText = document.createElement('div');
-    hText.textContent = r.human_argument || r.human || '';
-    hBox.append(hHead, hText);
-    feed.appendChild(hBox);
-
-    const aBox = document.createElement('div');
-    aBox.className = 'speech-item is-ai';
-    const aHead = document.createElement('div');
-    aHead.className = 'speech-head';
-    const delta = Number(r.audience_delta ?? 0);
-    const swing = delta > 0 ? `观众向正方倾斜 +${delta} 票` : delta < 0 ? `观众向反方倾斜 +${Math.abs(delta)} 票` : '双方势均力敌';
-    const tag = r.rhetoric_tag ? ` · [${r.rhetoric_tag}]` : '';
-    aHead.textContent = `第 ${r.round} 轮 · 反方（AI）${tag} · ${swing}`;
-    const aText = document.createElement('div');
-    aText.textContent = r.ai_rebuttal || r.ai || '';
-    aBox.append(aHead, aText);
-    feed.appendChild(aBox);
+  // Clickable R1-R3 AI Rhetoric Step Inspector Parity
+  const pills = $('debateStepPills');
+  const sGrid = $('debateStepGrid');
+  const sReason = $('debateStepReason');
+  if (pills && sGrid && sReason) {
+    pills.replaceChildren();
+    sGrid.replaceChildren();
+    const logs = state.turnLogs.pve_debate || [];
+    if (!rounds.length) {
+      const empty = document.createElement('span');
+      empty.className = 'section-caption';
+      empty.textContent = '待立论';
+      pills.appendChild(empty);
+      sReason.textContent = '发表第 1 轮立论后，可逐轮透视 AI 攻防修辞标签、观众跑票净值与心理拆台独白。';
+    } else {
+      let sel = state.debateSelectedStep;
+      if (!sel || sel > rounds.length) sel = rounds.length;
+      for (let idx = 1; idx <= rounds.length; idx++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pve-step-pill num';
+        b.textContent = `R${idx}`;
+        b.setAttribute('aria-pressed', String(idx === sel));
+        b.addEventListener('click', () => {
+          state.debateSelectedStep = idx;
+          renderDebateStage();
+        });
+        pills.appendChild(b);
+      }
+      const rd = rounds[sel - 1];
+      const matched = logs.find((l) => l.turn === sel) || logs[logs.length - sel] || null;
+      const d = Number(rd.audience_delta ?? 0);
+      const dStr = d > 0 ? `红方净拉 +${d} 票` : d < 0 ? `蓝方净拉 +${Math.abs(d)} 票` : '本轮持平 ±0 票';
+      const hSnippet = String(rd.human_argument || rd.human || '').slice(0, 32);
+      sGrid.append(
+        makePveStepCol(`🔴 你 · 第 ${rd.round} 轮论点`, hSnippet ? `${hSnippet}${hSnippet.length >= 32 ? '…' : ''}` : '正方立论', `观众票 ${humanVotes} : ${aiVotes}`),
+        makePveStepCol(`🔵 AI · 第 ${rd.round} 轮修辞`, `${rd.rhetoric_tag ? `[${rd.rhetoric_tag}] ` : ''}${dStr}`, matched ? `${matched.latency_ms} ms · ${matched.backend}` : ''),
+      );
+      sReason.textContent = matched?.inner_os
+        ? `💭 第 ${rd.round} 轮 AI 辩论拆台独白：${matched.inner_os}`
+        : `💭 第 ${rd.round} 轮 AI 采用「${rd.rhetoric_tag || '反驳拆解'}」回应你的论点。`;
+    }
   }
-  feed.scrollTop = feed.scrollHeight;
 }
 
 /* ───────────────────────── Game 4: Christmas Gift Steal (pve_xmas_gift) ───────────────────────── */

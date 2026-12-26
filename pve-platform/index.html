@@ -48,8 +48,12 @@
       --stone-ai: #FFFFFF;
       --stone-ai-ring: #767A80;
       --stone-last: #EF4444;
-      --vote-human: #2563EB;
-      --vote-ai: #C27803;
+      --vote-human: #DC2626;
+      --vote-ai: #2563EB;
+      --debate-pro-bg: #FEF2F2;
+      --debate-pro-ink: #991B1B;
+      --debate-con-bg: #EFF6FF;
+      --debate-con-ink: #1E40AF;
       --backdrop: rgba(17, 19, 21, 0.52);
     }
 
@@ -94,8 +98,12 @@
       --stone-ai: #F2F4F7;
       --stone-ai-ring: #98A2B3;
       --stone-last: #F87171;
-      --vote-human: #5B9BFF;
-      --vote-ai: #E6A13B;
+      --vote-human: #F87171;
+      --vote-ai: #60A5FA;
+      --debate-pro-bg: #2F1719;
+      --debate-pro-ink: #FCA5A5;
+      --debate-con-bg: #152238;
+      --debate-con-ink: #93C5FD;
       --backdrop: rgba(8, 10, 12, 0.72);
     }
 
@@ -1425,39 +1433,123 @@
 
     .vote-meter {
       margin-bottom: 10px;
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 9px 11px;
     }
 
     .vote-labels {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 6px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-heading);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+    }
+
+    .vote-side-pro {
+      color: var(--debate-pro-ink);
+    }
+
+    .vote-side-con {
+      color: var(--debate-con-ink);
+    }
+
+    .debate-swing-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      color: var(--text-heading);
+    }
+
+    .debate-swing-pill.is-pro {
+      background-color: var(--debate-pro-bg);
+      color: var(--debate-pro-ink);
+    }
+
+    .debate-swing-pill.is-con {
+      background-color: var(--debate-con-bg);
+      color: var(--debate-con-ink);
     }
 
     .vote-track {
-      height: 11px;
+      position: relative;
+      height: 12px;
       border-radius: 6px;
       background-color: var(--vote-ai);
       overflow: hidden;
       display: flex;
     }
 
+    .vote-track::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      background-color: rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+    }
+
     .vote-fill-human {
       height: 100%;
       background-color: var(--vote-human);
-      transition: width 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+      transition: width 300ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    @keyframes debateDotPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.42); }
+    }
+
+    .debate-audience-dots {
+      display: grid;
+      grid-template-columns: repeat(25, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .audience-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--vote-ai);
+      transition: background-color 220ms ease;
+    }
+
+    .audience-dot.is-pro {
+      background-color: var(--vote-human);
+    }
+
+    .audience-dot.is-flipped {
+      animation: debateDotPulse 1.1s ease-in-out infinite;
+    }
+
+    .debate-audience-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     .debate-transcript {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       margin-bottom: 10px;
-      max-height: 240px;
+      max-height: 256px;
       overflow-y: auto;
     }
 
@@ -1465,23 +1557,60 @@
       padding: 9px 11px;
       border-radius: 8px;
       background-color: var(--bg-page);
+      border-left: 3px solid var(--vote-human);
       font-size: 13px;
       line-height: 1.5;
     }
 
     .speech-item.is-ai {
-      background-color: var(--bg-subtle);
+      background-color: var(--bg-page);
+      border-left-color: var(--vote-ai);
     }
 
     .speech-head {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-heading);
+    }
+
+    .speech-tags {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rhetoric-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background-color: var(--debate-con-bg);
+      color: var(--debate-con-ink);
+    }
+
+    .rhetoric-tag.is-pro {
+      background-color: var(--debate-pro-bg);
+      color: var(--debate-pro-ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .audience-dot.is-flipped,
+      .gomoku-cell.is-win,
+      .gt-spark-banner.is-cc,
+      .gt-spark-banner.is-betray,
+      .gt-spark-banner.is-dd {
+        animation: none !important;
+      }
+      .vote-fill-human {
+        transition: none !important;
+      }
     }
 
     .quick-chips {
@@ -3085,13 +3214,19 @@
             </div>
           </div>
 
-          <div class="vote-meter" aria-label="观众实时票数条">
+          <div class="vote-meter" aria-label="红蓝观众实时跑票灯阵">
             <div class="vote-labels">
-              <span>正方（你） <strong id="debateHumanVotes" class="num">50</strong> 票</span>
-              <span>反方（AI） <strong id="debateAiVotes" class="num">50</strong> 票</span>
+              <span class="vote-side-pro">🔴 正方（你） <strong id="debateHumanVotes" class="num">50</strong> 票</span>
+              <span id="debateSwingBadge" class="debate-swing-pill num">⚖️ 开局持平 50 : 50</span>
+              <span class="vote-side-con">🔵 反方（AI） <strong id="debateAiVotes" class="num">50</strong> 票</span>
             </div>
-            <div class="vote-track" role="img" aria-label="正反方观众票数比例">
+            <div class="vote-track" role="img" aria-label="红蓝正反方观众票数比例">
               <div id="debateHumanBar" class="vote-fill-human" style="width: 50%"></div>
+            </div>
+            <div id="debateAudienceDots" class="debate-audience-dots" aria-hidden="true"></div>
+            <div class="debate-audience-caption">
+              <span>观众席实时灯阵（每灯代表 2 席 · 脉冲为本轮跑票翻转席位）</span>
+              <span id="debateSwingDetail" class="num">累计净胜 0 票</span>
             </div>
           </div>
 
@@ -3114,6 +3249,15 @@
             </div>
             <p id="debateFormHint" class="field-note" role="status" aria-live="polite">支持 Ctrl/⌘ + Enter 快速发送。</p>
           </form>
+
+          <section class="pve-step-inspector" aria-label="奇葩说 AI 辩论修辞步骤透视">
+            <div class="pve-step-head">
+              <h3 class="pve-step-title">🧭 AI 辩论修辞与跑票步骤透视</h3>
+              <div id="debateStepPills" class="pve-step-pills" role="group" aria-label="选择奇葩说复盘轮次"></div>
+            </div>
+            <div id="debateStepGrid" class="pve-step-grid"></div>
+            <div id="debateStepReason" class="pve-step-reason">发表第 1 轮立论后，可逐轮透视 AI 攻防修辞标签、观众跑票净值与心理拆台独白。</div>
+          </section>
         </div>
 
         <!-- Game 4: Christmas Gift Steal (pve_xmas_gift) -->
