@@ -1,6 +1,6 @@
 {
   "schema": "motionarena.agy_sweep_summary.v1",
-  "generated_at": "2026-12-26T18:32:19.978Z",
+  "generated_at": "2026-12-26T19:31:05.904Z",
   "stage": "wave2_partial",
   "billing_channel": "dual_ultra_subscription_zero_api_cost",
   "api_cost_usd": 0,
@@ -19,9 +19,9 @@
     "ood20_covered": 16,
     "ood20_all_covered": 20,
     "ood20_magpie_covered": 20,
-    "ood_extended_covered": 30,
-    "ood_total_covered": 50,
-    "grand_total_games_covered": 105,
+    "ood_extended_covered": 80,
+    "ood_total_covered": 100,
+    "grand_total_games_covered": 155,
     "by_bucket": {
       "node9": {
         "total": 9,
@@ -71,17 +71,19 @@
         "magpie_expanded_seed2": 23
       },
       "ood_ext": {
-        "total": 30,
-        "magpie_ood_ext": 30
+        "total": 80,
+        "agy_gemini6": 6,
+        "magpie_ood_ext": 80,
+        "magpie_ood_ext_seed2": 30
       }
     }
   },
   "totals": {
-    "live_matches": 366,
-    "live_calls": 4331,
-    "tokens_in": 2089678,
-    "tokens_out": 982767,
-    "tokens_total": 3072445,
+    "live_matches": 510,
+    "live_calls": 5984,
+    "tokens_in": 2893331,
+    "tokens_out": 1260054,
+    "tokens_total": 4153385,
     "api_cost_usd": 0
   },
   "tier_s_8model_glicko2": [
@@ -391,68 +393,68 @@
   "magpie_champions_board": {
     "schema": "motionarena.magpie_champions.v1",
     "games_covered": 55,
-    "live_matches": 195,
-    "total_live_calls": 2412,
-    "total_tokens": 1995982,
+    "live_matches": 227,
+    "total_live_calls": 2850,
+    "total_tokens": 2366322,
     "model_standings": [
       {
         "model_id": "DeepSeek-V4.1-Flash",
         "provider": "DeepSeek",
-        "magpie_glicko2_rating": 1524.41,
-        "magpie_glicko2_rd": 20.05,
-        "magpie_conservative_rating": 1484.31,
+        "magpie_glicko2_rating": 1544.14,
+        "magpie_glicko2_rd": 19.08,
+        "magpie_conservative_rating": 1505.98,
         "games_covered": 55,
-        "matches_played": 163,
-        "wins": 36,
-        "avg_score_norm": 66.01,
-        "valid_action_rate": 0.996,
-        "avg_latency_ms": 4035,
-        "total_tokens": 516057,
+        "matches_played": 195,
+        "wins": 49,
+        "avg_score_norm": 67.86,
+        "valid_action_rate": 0.9967,
+        "avg_latency_ms": 4105,
+        "total_tokens": 626833,
         "rank": 1
       },
       {
         "model_id": "Qwen4-Max",
         "provider": "Alibaba",
-        "magpie_glicko2_rating": 1518.92,
-        "magpie_glicko2_rd": 19.73,
-        "magpie_conservative_rating": 1479.46,
+        "magpie_glicko2_rating": 1531.31,
+        "magpie_glicko2_rd": 18.88,
+        "magpie_conservative_rating": 1493.55,
         "games_covered": 55,
-        "matches_played": 195,
-        "wins": 30,
-        "avg_score_norm": 67.46,
+        "matches_played": 227,
+        "wins": 40,
+        "avg_score_norm": 68.44,
         "valid_action_rate": 1,
-        "avg_latency_ms": 4664,
-        "total_tokens": 467310,
+        "avg_latency_ms": 4793,
+        "total_tokens": 556154,
         "rank": 2
       },
       {
         "model_id": "GLM-5.4",
         "provider": "Zhipu",
-        "magpie_glicko2_rating": 1519.1,
-        "magpie_glicko2_rd": 20.07,
-        "magpie_conservative_rating": 1478.96,
+        "magpie_glicko2_rating": 1509.13,
+        "magpie_glicko2_rd": 19.09,
+        "magpie_conservative_rating": 1470.95,
         "games_covered": 55,
-        "matches_played": 163,
-        "wins": 72,
-        "avg_score_norm": 64.88,
-        "valid_action_rate": 0.996,
-        "avg_latency_ms": 1425,
-        "total_tokens": 255358,
+        "matches_played": 195,
+        "wins": 79,
+        "avg_score_norm": 65.58,
+        "valid_action_rate": 0.9967,
+        "avg_latency_ms": 1440,
+        "total_tokens": 308248,
         "rank": 3
       },
       {
         "model_id": "Qwen3.8-Flash",
         "provider": "Alibaba",
-        "magpie_glicko2_rating": 1516.76,
-        "magpie_glicko2_rd": 20.36,
-        "magpie_conservative_rating": 1476.04,
+        "magpie_glicko2_rating": 1493.94,
+        "magpie_glicko2_rd": 19.25,
+        "magpie_conservative_rating": 1455.44,
         "games_covered": 55,
-        "matches_played": 142,
-        "wins": 30,
-        "avg_score_norm": 67.08,
+        "matches_played": 174,
+        "wins": 32,
+        "avg_score_norm": 66.14,
         "valid_action_rate": 1,
-        "avg_latency_ms": 4824,
-        "total_tokens": 430558,
+        "avg_latency_ms": 5013,
+        "total_tokens": 548388,
         "rank": 4
       },
       {
@@ -503,7 +505,7 @@
     ]
   },
   "multiseed_consistency": {
-    "extra_seed_matches": 55,
+    "extra_seed_matches": 113,
     "games_with_multiple_seeds": 55,
     "models": [
       {
@@ -519,52 +521,34 @@
         "cross_seed_avg_std": 2.65
       },
       {
-        "model_id": "Gemini-4-Neon",
-        "multiseed_games": 3,
-        "cross_seed_mean_score": 82.38,
-        "cross_seed_avg_std": 3.25
-      },
-      {
-        "model_id": "Orchestrator-Carbon",
-        "multiseed_games": 3,
-        "cross_seed_mean_score": 83.96,
-        "cross_seed_avg_std": 3.79
-      },
-      {
-        "model_id": "Orchestrator-Neon",
-        "multiseed_games": 3,
-        "cross_seed_mean_score": 54.98,
-        "cross_seed_avg_std": 4.04
-      },
-      {
-        "model_id": "Gemini-4-Carbon",
-        "multiseed_games": 3,
-        "cross_seed_mean_score": 69.49,
-        "cross_seed_avg_std": 5
-      },
-      {
         "model_id": "Qwen4-Max",
         "multiseed_games": 55,
-        "cross_seed_mean_score": 64.89,
-        "cross_seed_avg_std": 6.87
+        "cross_seed_mean_score": 65.28,
+        "cross_seed_avg_std": 7.67
+      },
+      {
+        "model_id": "Gemini-4-Neon",
+        "multiseed_games": 21,
+        "cross_seed_mean_score": 74.42,
+        "cross_seed_avg_std": 8.15
       },
       {
         "model_id": "Qwen3.8-Flash",
         "multiseed_games": 55,
-        "cross_seed_mean_score": 65.59,
-        "cross_seed_avg_std": 7.25
+        "cross_seed_mean_score": 64.1,
+        "cross_seed_avg_std": 8.37
+      },
+      {
+        "model_id": "Gemini-4-Carbon",
+        "multiseed_games": 21,
+        "cross_seed_mean_score": 64.63,
+        "cross_seed_avg_std": 8.45
       },
       {
         "model_id": "DeepSeek-V4.1-Flash",
         "multiseed_games": 55,
-        "cross_seed_mean_score": 64.64,
-        "cross_seed_avg_std": 8.29
-      },
-      {
-        "model_id": "GLM-5.4",
-        "multiseed_games": 55,
-        "cross_seed_mean_score": 63.86,
-        "cross_seed_avg_std": 8.97
+        "cross_seed_mean_score": 65.31,
+        "cross_seed_avg_std": 9.17
       },
       {
         "model_id": "Qwen3.8-Max",
@@ -573,16 +557,34 @@
         "cross_seed_avg_std": 9.26
       },
       {
+        "model_id": "GLM-5.4",
+        "multiseed_games": 55,
+        "cross_seed_mean_score": 63.73,
+        "cross_seed_avg_std": 9.26
+      },
+      {
         "model_id": "Gemini-4-Hydrogen",
-        "multiseed_games": 1,
-        "cross_seed_mean_score": 75.57,
-        "cross_seed_avg_std": 9.58
+        "multiseed_games": 26,
+        "cross_seed_mean_score": 67.49,
+        "cross_seed_avg_std": 9.45
+      },
+      {
+        "model_id": "Orchestrator-Neon",
+        "multiseed_games": 26,
+        "cross_seed_mean_score": 68.59,
+        "cross_seed_avg_std": 9.5
       },
       {
         "model_id": "Gemini-Helium",
-        "multiseed_games": 5,
-        "cross_seed_mean_score": 64.48,
-        "cross_seed_avg_std": 13
+        "multiseed_games": 26,
+        "cross_seed_mean_score": 68.58,
+        "cross_seed_avg_std": 11.06
+      },
+      {
+        "model_id": "Orchestrator-Carbon",
+        "multiseed_games": 26,
+        "cross_seed_mean_score": 65.36,
+        "cross_seed_avg_std": 11.16
       }
     ]
   },
@@ -603,6 +605,8 @@
     "magpie_champions_seed2.jsonl",
     "magpie_champions_seed3_fast.jsonl",
     "magpie_champions_seed3_vault11.jsonl",
+    "magpie_champions_seed4_fast.jsonl",
+    "magpie_champions_seed4_vault11.jsonl",
     "magpie_champions_vault11.jsonl",
     "magpie_expanded_tiers23.jsonl",
     "magpie_expanded_tiers23_seed2.jsonl",
@@ -610,9 +614,15 @@
     "magpie_finals_node9.jsonl",
     "magpie_finals_pve6.jsonl",
     "magpie_finals_vault11.jsonl",
+    "magpie_ood100_extra50.jsonl",
     "magpie_ood20.jsonl",
     "magpie_ood20_seed2.jsonl",
     "magpie_ood50_extra30.jsonl",
+    "magpie_ood50_extra30_seed2.jsonl",
+    "multiseed_seed2_native6.jsonl",
+    "multiseed_seed2_pve6.jsonl",
+    "multiseed_seed2_vault11_gemini6.jsonl",
+    "multiseed_seed3_node9.jsonl",
     "native6_wave1_groupA.jsonl",
     "native6_wave2_finals_shardA.jsonl",
     "native6_wave2_finals_shardB.jsonl",
@@ -630,6 +640,7 @@
     "ood20_wave3_nas_shardB.jsonl",
     "ood20_wave3_nas_shardC.jsonl",
     "ood20_wave3_nas_shardD.jsonl",
+    "ood50_extra30_gemini6.jsonl",
     "pve6_wave1_groupA.jsonl",
     "pve6_wave2_finals_shardA.jsonl",
     "pve6_wave2_finals_shardC.jsonl",
@@ -723,8 +734,8 @@
     "total_models": 15,
     "verified_models_count": 10,
     "max_verified_rd": 28.55,
-    "total_live_calls": 4973,
-    "total_tokens": 3502815,
+    "total_live_calls": 6626,
+    "total_tokens": 4583755,
     "total_usd_est": 0.433837
   }
 }

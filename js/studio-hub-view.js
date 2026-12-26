@@ -126,7 +126,7 @@
       if (!node || !node.getAttribute) continue;
       var attr = node.getAttribute("data-theme") || node.getAttribute("data-ma-page-theme");
       if (attr === "dark" || attr === "light") return attr;
-      if (node.classList && node.classList.contains("dark")) return "dark";
+      if (node.classList && (node.classList.contains("dark") || node.classList.contains("top8-dark-canvas"))) return "dark";
     }
     if (docEl && docEl.getAttribute("data-theme") === "light") return "light";
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
@@ -1130,6 +1130,7 @@
       ".mash-root[data-theme=\"dark\"],",
       "html[data-theme=\"dark\"] .mash-root,",
       "body[data-theme=\"dark\"] .mash-root,",
+      "body.top8-dark-canvas .mash-root,",
       "html.dark .mash-root,",
       "body.dark .mash-root {",
       "  --mash-page: #0B0D10;",

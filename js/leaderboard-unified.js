@@ -3539,4 +3539,398 @@
     _normalizeReplayPayload: testHelpers.normalizeReplayPayload,
     _testHelpers: testHelpers
   };
+
+  /* =========================================================================
+     MotionArena v3 Grand Sweep Matrix Extension (15-Model Speed-vs-Score,
+     OOD-50 Blind Arcade, Multi-Seed Stability & Dark-Mode Parity Sync)
+     ========================================================================= */
+  (function initV3SweepMatrixExtension() {
+    if (typeof document === "undefined" || root.__MA_V3_SWEEP_MATRIX_LOADED__) return;
+    root.__MA_V3_SWEEP_MATRIX_LOADED__ = true;
+
+    var swmState = {
+      activeTab: "speed_score",
+      data: null,
+      loading: false,
+      panelEl: null,
+      lastTheme: null
+    };
+
+    function swmClamp(v, lo, hi) {
+      var n = Number(v);
+      if (!isFinite(n)) return lo;
+      return n < lo ? lo : (n > hi ? hi : n);
+    }
+
+    function isDarkMode() {
+      try {
+        var dt = document.documentElement && document.documentElement.getAttribute("data-theme");
+        if (dt === "dark") return true;
+        if (document.body && document.body.classList.contains("top8-dark-canvas")) return true;
+      } catch (_) {}
+      return false;
+    }
+
+    function syncCore6Theme() {
+      var dark = isDarkMode();
+      var mv3Root = document.querySelector("#maV3LeaderboardMount .mv3-root");
+      if (mv3Root) {
+        var desired = dark ? "dark" : "light";
+        if (mv3Root.getAttribute("data-theme") !== desired) {
+          mv3Root.setAttribute("data-theme", desired);
+        }
+      }
+    }
+
+    function fetchV3LeaderboardData() {
+      if (swmState.loading) return;
+      if (root.MotionArenaV3 && root.MotionArenaV3.leaderboard && Array.isArray(root.MotionArenaV3.leaderboard.official_main_board)) {
+        swmState.data = root.MotionArenaV3.leaderboard;
+        renderSweepPanel();
+      }
+      if (typeof fetch !== "function" || (root.location && root.location.protocol === "file:")) return;
+      swmState.loading = true;
+      fetch("/api/v3/bench/leaderboard", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
+        .then(function (json) {
+          swmState.loading = false;
+          if (json && Array.isArray(json.official_main_board)) {
+            swmState.data = json;
+            renderSweepPanel();
+          }
+        })
+        .catch(function () {
+          fetch("benchmark/v3_leaderboard.json", { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (json) {
+              swmState.loading = false;
+              if (json && Array.isArray(json.official_main_board)) {
+                swmState.data = json;
+                renderSweepPanel();
+              }
+            })
+            .catch(function () { swmState.loading = false; });
+        });
+    }
+
+    function fmtSec(ms) {
+      var n = Number(ms);
+      if (!isFinite(n) || n <= 0) return "—";
+      return (n / 1000).toFixed(2) + "s";
+    }
+
+    function renderSpeedScatterSvg(models) {
+      var dark = isDarkMode();
+      var w = 860;
+      var h = 236;
+      var padL = 50;
+      var padR = 24;
+      var padT = 18;
+      var padB = 34;
+      var plotW = w - padL - padR;
+      var plotH = h - padT - padB;
+
+      var pts = models.filter(function (m) {
+        return isFinite(Number(m.avg_wall_ms)) && Number(m.avg_wall_ms) > 0 && isFinite(Number(m.avg_score_norm));
+      });
+      if (!pts.length) return "";
+
+      var maxSec = 10;
+      var minSc = 100;
+      var maxSc = 0;
+      pts.forEach(function (m) {
+        var sec = Number(m.avg_wall_ms) / 1000;
+        var sc = Number(m.avg_score_norm);
+        if (sec > maxSec) maxSec = sec;
+        if (sc < minSc) minSc = sc;
+        if (sc > maxSc) maxSc = sc;
+      });
+      maxSec = Math.ceil((maxSec * 1.1) / 5) * 5;
+      minSc = Math.max(0, Math.floor((minSc - 4) / 5) * 5);
+      maxSc = Math.min(100, Math.ceil((maxSc + 4) / 5) * 5);
+      if (maxSc <= minSc) maxSc = minSc + 20;
+
+      function xAt(sec) { return padL + (swmClamp(sec, 0, maxSec) / maxSec) * plotW; }
+      function yAt(sc) { return padT + (1 - ((swmClamp(sc, minSc, maxSc) - minSc) / (maxSc - minSc))) * plotH; }
+
+      var gridCol = dark ? "#2B3038" : "#E6E7E8";
+      var axisCol = dark ? "#9AA1A8" : "#646669";
+      var fastCol = dark ? "#7FA4C0" : "#2C5270";
+      var deepCol = dark ? "#E0A458" : "#9A5B13";
+      var inkCol = dark ? "#F3F4F6" : "#202123";
+
+      var out = ['<svg class="ma-swm-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="15 模型平均延迟与综合得分分布图">'];
+      // Horizontal grid lines
+      for (var gy = 0; gy <= 4; gy++) {
+        var scVal = minSc + ((maxSc - minSc) * gy) / 4;
+        var yy = yAt(scVal).toFixed(1);
+        out.push('<line x1="' + padL + '" y1="' + yy + '" x2="' + (w - padR) + '" y2="' + yy + '" stroke="' + gridCol + '" stroke-width="1"/>');
+        out.push('<text x="' + (padL - 8) + '" y="' + yy + '" fill="' + axisCol + '" font-size="10.5" text-anchor="end" dominant-baseline="middle">' + scVal.toFixed(0) + '</text>');
+      }
+      // Vertical 8s Speed Tier divider
+      if (8 < maxSec) {
+        var x8 = xAt(8).toFixed(1);
+        out.push('<line x1="' + x8 + '" y1="' + padT + '" x2="' + x8 + '" y2="' + (padT + plotH) + '" stroke="' + fastCol + '" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>');
+        out.push('<text x="' + (Number(x8) + 5) + '" y="' + (padT + 10) + '" fill="' + fastCol + '" font-size="10" font-weight="600">8s 快打分界线</text>');
+      }
+      // X axis ticks
+      for (var gx = 0; gx <= 5; gx++) {
+        var sVal = (maxSec * gx) / 5;
+        var xx = xAt(sVal).toFixed(1);
+        out.push('<text x="' + xx + '" y="' + (padT + plotH + 16) + '" fill="' + axisCol + '" font-size="10.5" text-anchor="middle">' + sVal.toFixed(0) + 's</text>');
+      }
+      out.push('<text x="' + (padL + plotW / 2) + '" y="' + (h - 4) + '" fill="' + axisCol + '" font-size="10.5" text-anchor="middle">平均单步耗时（越左越快）→</text>');
+
+      // Plot points with simple greedy vertical label offset to avoid collisions
+      var placed = [];
+      pts.slice().sort(function (a, b) { return Number(b.avg_score_norm) - Number(a.avg_score_norm); }).forEach(function (m) {
+        var sec = Number(m.avg_wall_ms) / 1000;
+        var sc = Number(m.avg_score_norm);
+        var cx = xAt(sec);
+        var cy = yAt(sc);
+        var isFast = sec < 8;
+        var col = isFast ? fastCol : deepCol;
+        out.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (m.pareto_optimal ? '5.5' : '4.5') + '" fill="' + col + '" opacity="0.92"/>');
+        if (m.pareto_optimal) {
+          out.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8.5" fill="none" stroke="' + col + '" stroke-width="1.2" opacity="0.5"/>');
+        }
+        var labelY = cy - 9;
+        var anchor = cx > (w - 150) ? "end" : "start";
+        var labelX = anchor === "end" ? cx - 8 : cx + 8;
+        for (var tries = 0; tries < 6; tries++) {
+          var hit = false;
+          for (var pi = 0; pi < placed.length; pi++) {
+            if (Math.abs(placed[pi].x - labelX) < 118 && Math.abs(placed[pi].y - labelY) < 13) {
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) break;
+          labelY += (tries % 2 === 0 ? 13 : -13 * (tries + 1) / 2);
+          labelY = swmClamp(labelY, padT + 11, padT + plotH - 6);
+        }
+        placed.push({ x: labelX, y: labelY });
+        out.push('<text x="' + labelX.toFixed(1) + '" y="' + labelY.toFixed(1) + '" fill="' + inkCol + '" font-size="10.5" font-weight="500" text-anchor="' + anchor + '">' + esc(m.model_id) + '</text>');
+      });
+
+      out.push("</svg>");
+      return out.join("");
+    }
+
+    function renderSweepPanel() {
+      var hostSec = document.getElementById("maV3LeaderboardSection");
+      var v3Mount = document.getElementById("maV3LeaderboardMount");
+      if (!hostSec || !v3Mount) return;
+
+      syncCore6Theme();
+
+      var panel = document.getElementById("maV3SweepMatrixPanel");
+      if (!panel) {
+        panel = document.createElement("section");
+        panel.id = "maV3SweepMatrixPanel";
+        panel.className = "ma-swm-section";
+        panel.setAttribute("aria-label", "15 模型 Speed-vs-Score、OOD-50 盲测与多随机种子稳定性矩阵");
+        v3Mount.parentElement.insertBefore(panel, v3Mount.nextSibling);
+      }
+      swmState.panelEl = panel;
+
+      // Hide automatically if v3 mount is hidden (user switched to v2 tab)
+      if (v3Mount.classList.contains("hidden")) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+
+      var d = swmState.data;
+      if (!d || !Array.isArray(d.official_main_board)) {
+        panel.innerHTML = '<div class="ma-swm-head"><div><h2 class="ma-swm-title">全量实测矩阵 · 15 模型 / OOD-50 / 多随机种子稳定性</h2><p class="ma-swm-sub">正在同步最新实测聚合数据…</p></div></div>';
+        return;
+      }
+
+      var sweep = d.agy_full_sweep_summary || {};
+      var cov = sweep.coverage || {};
+      var totals = sweep.totals || {};
+      var msModels = (sweep.multiseed_consistency && Array.isArray(sweep.multiseed_consistency.models))
+        ? sweep.multiseed_consistency.models : [];
+      var msByModel = {};
+      msModels.forEach(function (m) { msByModel[m.model_id] = m; });
+
+      var magpieBoard = sweep.magpie_champions_board || {};
+      var ood20 = d.ood20_sub_board || {};
+      var magpieOod = ood20.magpie_ood20 || {};
+      var agyOodStd = Array.isArray(ood20.model_standings) ? ood20.model_standings : [];
+      var agyOodExt = ood20.agy_ood50_extended || {};
+      var models15 = d.official_main_board || [];
+
+      var grandGames = cov.grand_total_games_covered || ((cov.tier_s_all_covered || 55) + (cov.ood_total_covered || 0));
+      var oodTotalGames = cov.ood_total_covered || magpieOod.games_covered || ood20.games_covered || 20;
+      var msGames = (sweep.multiseed_consistency && sweep.multiseed_consistency.games_with_multiple_seeds) || 55;
+      var liveMatches = totals.live_matches || 0;
+      var liveCalls = d.total_live_calls || totals.live_calls || 0;
+
+      var tabs = [
+        { id: "speed_score", label: "15 模型 · Speed vs Score" },
+        { id: "ood50", label: "OOD-" + oodTotalGames + " 盲测副榜" },
+        { id: "multiseed", label: "多随机种子稳定性 (" + msGames + " 款)" },
+        { id: "magpie55", label: "Magpie 55 款冠军榜" }
+      ];
+
+      var bodyHtml = "";
+      if (swmState.activeTab === "speed_score") {
+        var fastCount = models15.filter(function (m) { return Number(m.avg_wall_ms) > 0 && Number(m.avg_wall_ms) < 8000; }).length;
+        bodyHtml =
+          '<div class="ma-swm-scatter-box">' +
+            '<div class="ma-swm-scatter-head">' +
+              '<span><strong>Speed vs Score 前沿分布</strong> · 全部 ' + models15.length + ' 个官方模型（快打档 &lt;8s：' + fastCount + ' 款 · 深度档 ≥8s：' + (models15.length - fastCount) + ' 款）</span>' +
+              '<span>钢蓝 = 快打档 (&lt;8s) · 琥珀 = 深度档 (≥8s) · 外环 = Pareto 最优</span>' +
+            '</div>' +
+            renderSpeedScatterSvg(models15) +
+          '</div>' +
+          '<div class="ma-swm-table-wrap"><table class="ma-swm-table"><thead><tr>' +
+            '<th>#</th><th>模型 / 厂商</th><th class="is-num">Glicko-2 ± RD</th><th class="is-num">综合均分</th><th class="is-num">胜率 (胜-平-负)</th><th class="is-num">平均耗时 (速度)</th><th class="is-num">多随机种子稳定度</th>' +
+          '</tr></thead><tbody>' +
+          models15.map(function (m, idx) {
+            var sec = Number(m.avg_wall_ms) / 1000;
+            var isFast = isFinite(sec) && sec > 0 && sec < 8;
+            var speedPct = isFinite(sec) && sec > 0 ? swmClamp(100 - (sec / 48) * 100, 12, 100) : 0;
+            var ms = msByModel[m.model_id];
+            var stabText = ms && isFinite(Number(ms.cross_seed_avg_std))
+              ? ((100 - Number(ms.cross_seed_avg_std)).toFixed(1) + ' (σ=' + Number(ms.cross_seed_avg_std).toFixed(1) + ', ' + ms.multiseed_games + 'g)')
+              : '单种子';
+            return '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td><span class="ma-swm-model">' + esc(m.model_id) + '</span> <span class="ma-swm-pill">' + esc(m.provider || '—') + '</span>' + (m.verified_official ? ' <span class="ma-swm-pill is-steel">Verified</span>' : '') + '</td>' +
+              '<td class="is-num"><strong>' + Number(m.rating || 0).toFixed(1) + '</strong> ±' + Number(m.rd || 0).toFixed(1) + '</td>' +
+              '<td class="is-num"><strong>' + Number(m.avg_score_norm || 0).toFixed(1) + '</strong></td>' +
+              '<td class="is-num">' + (Number(m.win_rate || 0) * 100).toFixed(1) + '% (' + (m.wins || 0) + '-' + (m.draws || 0) + '-' + (m.losses || 0) + ')</td>' +
+              '<td class="is-num"><span class="ma-swm-pill ' + (isFast ? 'is-steel' : 'is-amber') + '">' + fmtSec(m.avg_wall_ms) + '</span><span class="ma-swm-bar" aria-hidden="true"><span class="' + (isFast ? '' : 'is-amber') + '" style="width:' + speedPct.toFixed(0) + '%;"></span></span></td>' +
+              '<td class="is-num">' + esc(stabText) + '</td>' +
+              '</tr>';
+          }).join("") +
+          '</tbody></table></div>';
+      } else if (swmState.activeTab === "ood50") {
+        var magRows = Array.isArray(magpieOod.model_standings) ? magpieOod.model_standings : [];
+        bodyHtml =
+          '<div class="ma-swm-split">' +
+            '<div class="ma-swm-card">' +
+              '<h3 class="ma-swm-card-title"><span>Magpie 盲测副榜 · OOD-' + (magpieOod.games_covered || 50) + '</span><span class="ma-swm-pill is-steel">0 污染 · 排除 h5-17 · $0 API</span></h3>' +
+              '<div class="ma-swm-table-wrap"><table class="ma-swm-table"><thead><tr><th>#</th><th>模型</th><th class="is-num">OOD Elo ± RD</th><th class="is-num">均分</th><th class="is-num">胜场/局</th><th class="is-num">均耗时</th></tr></thead><tbody>' +
+              (magRows.length ? magRows.map(function (r, idx) {
+                return '<tr><td>' + (r.rank || idx + 1) + '</td><td class="ma-swm-model">' + esc(r.model_id) + '</td>' +
+                  '<td class="is-num"><strong>' + Number(r.ood_glicko2_rating || 0).toFixed(1) + '</strong> ±' + Number(r.ood_glicko2_rd || 0).toFixed(1) + '</td>' +
+                  '<td class="is-num">' + Number(r.avg_score_norm || 0).toFixed(2) + '</td>' +
+                  '<td class="is-num">' + (r.wins || 0) + ' / ' + (r.games_played || 0) + '</td>' +
+                  '<td class="is-num">' + fmtSec(r.avg_latency_ms) + '</td></tr>';
+              }).join("") : '<tr><td colspan="6">暂无 Magpie OOD 记录</td></tr>') +
+              '</tbody></table></div>' +
+            '</div>' +
+            '<div class="ma-swm-card">' +
+              '<h3 class="ma-swm-card-title"><span>AGY 盲测副榜 · OOD-' + (ood20.games_covered || 16) + ' / 20' + (agyOodExt.games_covered ? (' (+Ext ' + agyOodExt.games_covered + ')') : '') + '</span><span class="ma-swm-pill is-amber">物理隔离于主榜 Glicko-2</span></h3>' +
+              '<div class="ma-swm-table-wrap"><table class="ma-swm-table"><thead><tr><th>#</th><th>模型</th><th class="is-num">OOD Elo ± RD</th><th class="is-num">均分</th><th class="is-num">胜场/局</th><th class="is-num">均耗时</th></tr></thead><tbody>' +
+              (agyOodStd.length ? agyOodStd.map(function (r, idx) {
+                return '<tr><td>' + (r.rank || idx + 1) + '</td><td class="ma-swm-model">' + esc(r.model_id) + '</td>' +
+                  '<td class="is-num"><strong>' + Number(r.ood_glicko2_rating || 0).toFixed(1) + '</strong> ±' + Number(r.ood_glicko2_rd || 0).toFixed(1) + '</td>' +
+                  '<td class="is-num">' + Number(r.avg_score_norm || 0).toFixed(2) + '</td>' +
+                  '<td class="is-num">' + (r.wins || 0) + ' / ' + (r.games_played || 0) + '</td>' +
+                  '<td class="is-num">' + fmtSec(r.avg_latency_ms) + '</td></tr>';
+              }).join("") : '<tr><td colspan="6">暂无 AGY OOD 记录</td></tr>') +
+              '</tbody></table></div>' +
+            '</div>' +
+          '</div>';
+      } else if (swmState.activeTab === "multiseed") {
+        bodyHtml =
+          '<div class="ma-swm-table-wrap"><table class="ma-swm-table"><thead><tr>' +
+            '<th>#</th><th>官方模型</th><th class="is-num">多种子覆盖游戏</th><th class="is-num">跨种子均分</th><th class="is-num">跨种子标准差 (σ)</th><th class="is-num">稳定度指数 (100 − σ)</th>' +
+          '</tr></thead><tbody>' +
+          (msModels.length ? msModels.map(function (m, idx) {
+            var std = Number(m.cross_seed_avg_std || 0);
+            var stab = swmClamp(100 - std, 0, 100);
+            return '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td class="ma-swm-model">' + esc(m.model_id) + '</td>' +
+              '<td class="is-num"><strong>' + (m.multiseed_games || 0) + '</strong> 款</td>' +
+              '<td class="is-num">' + Number(m.cross_seed_mean_score || 0).toFixed(2) + '</td>' +
+              '<td class="is-num">±' + std.toFixed(2) + '</td>' +
+              '<td class="is-num"><strong>' + stab.toFixed(2) + '</strong><span class="ma-swm-bar" aria-hidden="true"><span style="width:' + stab.toFixed(0) + '%;"></span></span></td>' +
+              '</tr>';
+          }).join("") : '<tr><td colspan="6">暂无多随机种子复现记录</td></tr>') +
+          '</tbody></table></div>';
+      } else {
+        var mStd = Array.isArray(magpieBoard.model_standings) ? magpieBoard.model_standings : [];
+        bodyHtml =
+          '<div class="ma-swm-table-wrap"><table class="ma-swm-table"><thead><tr>' +
+            '<th>#</th><th>Magpie 冠军模型</th><th class="is-num">Magpie Elo ± RD</th><th class="is-num">覆盖游戏 / 局数</th><th class="is-num">胜场</th><th class="is-num">均分</th><th class="is-num">合法率</th><th class="is-num">均耗时</th>' +
+          '</tr></thead><tbody>' +
+          (mStd.length ? mStd.map(function (r, idx) {
+            return '<tr>' +
+              '<td>' + (r.rank || idx + 1) + '</td>' +
+              '<td><span class="ma-swm-model">' + esc(r.model_id) + '</span> <span class="ma-swm-pill">' + esc(r.provider || '—') + '</span></td>' +
+              '<td class="is-num"><strong>' + Number(r.magpie_glicko2_rating || 0).toFixed(1) + '</strong> ±' + Number(r.magpie_glicko2_rd || 0).toFixed(1) + '</td>' +
+              '<td class="is-num">' + (r.games_covered || 0) + ' 款 · ' + (r.matches_played || 0) + ' 局</td>' +
+              '<td class="is-num"><strong>' + (r.wins || 0) + '</strong></td>' +
+              '<td class="is-num">' + Number(r.avg_score_norm || 0).toFixed(2) + '</td>' +
+              '<td class="is-num">' + (Number(r.valid_action_rate || 0) * 100).toFixed(2) + '%</td>' +
+              '<td class="is-num"><span class="ma-swm-pill is-steel">' + fmtSec(r.avg_latency_ms) + '</span></td>' +
+              '</tr>';
+          }).join("") : '<tr><td colspan="8">暂无 Magpie 55 款记录</td></tr>') +
+          '</tbody></table></div>';
+      }
+
+      panel.innerHTML =
+        '<div class="ma-swm-head">' +
+          '<div>' +
+            '<h2 class="ma-swm-title">全量真机大榜矩阵 · 15 官方模型 · OOD-' + oodTotalGames + ' 盲测 · 多随机种子稳定性</h2>' +
+            '<p class="ma-swm-sub">数据源：benchmark/v3_leaderboard.json（100% 真机实时回执 · 排除 h5-17 · 增量 API 成本 $0.00）</p>' +
+          '</div>' +
+          '<div class="ma-swm-tabs" role="tablist" aria-label="全量评测维度切换">' +
+            tabs.map(function (t) {
+              return '<button type="button" role="tab" class="ma-swm-tab" data-swm-tab="' + t.id + '" aria-selected="' + (swmState.activeTab === t.id ? "true" : "false") + '">' + esc(t.label) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="ma-swm-kpis" aria-label="全量实测覆盖概览">' +
+          '<div class="ma-swm-kpi"><div class="ma-swm-kpi-k">实测唯一真机游戏</div><div class="ma-swm-kpi-v">' + grandGames + ' 款</div><div class="ma-swm-kpi-n">' + (cov.tier_s_all_covered || 55) + ' Tier-S + ' + oodTotalGames + ' OOD 盲测</div></div>' +
+          '<div class="ma-swm-kpi"><div class="ma-swm-kpi-k">官方参评模型</div><div class="ma-swm-kpi-v">' + models15.length + ' 款</div><div class="ma-swm-kpi-n">8 AGY + 7 Magpie · 全部 RD ≤ 36</div></div>' +
+          '<div class="ma-swm-kpi"><div class="ma-swm-kpi-k">累计真机对局 / 调用</div><div class="ma-swm-kpi-v">' + fmtInt(liveMatches) + ' 局</div><div class="ma-swm-kpi-n">' + fmtInt(liveCalls) + ' 次实时推理调用</div></div>' +
+          '<div class="ma-swm-kpi"><div class="ma-swm-kpi-k">多随机种子复现</div><div class="ma-swm-kpi-v">' + msGames + ' / 55</div><div class="ma-swm-kpi-n">' + ((sweep.multiseed_consistency && sweep.multiseed_consistency.extra_seed_matches) || 0) + ' 局跨种子稳定性实测</div></div>' +
+        '</div>' +
+        bodyHtml;
+
+      panel.querySelectorAll("[data-swm-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          swmState.activeTab = btn.getAttribute("data-swm-tab") || "speed_score";
+          renderSweepPanel();
+        });
+      });
+    }
+
+    function bootV3Sweep() {
+      swmState.lastTheme = isDarkMode() ? "dark" : "light";
+      syncCore6Theme();
+      renderSweepPanel();
+      fetchV3LeaderboardData();
+      if (typeof MutationObserver === "function") {
+        var obs = new MutationObserver(function () {
+          syncCore6Theme();
+          var curTheme = isDarkMode() ? "dark" : "light";
+          var themeChanged = curTheme !== swmState.lastTheme;
+          swmState.lastTheme = curTheme;
+          if (swmState.panelEl) {
+            var v3Mount = document.getElementById("maV3LeaderboardMount");
+            if (v3Mount) swmState.panelEl.style.display = v3Mount.classList.contains("hidden") ? "none" : "block";
+            if (themeChanged && swmState.activeTab === "speed_score" && swmState.data) renderSweepPanel();
+          }
+        });
+        if (document.documentElement) obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+        var v3Mnt = document.getElementById("maV3LeaderboardMount");
+        if (v3Mnt) obs.observe(v3Mnt, { attributes: true, attributeFilter: ["class"], childList: true });
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(bootV3Sweep, 80); }, { once: true });
+    } else {
+      setTimeout(bootV3Sweep, 80);
+    }
+  })();
 })(typeof window !== "undefined" ? window : globalThis);

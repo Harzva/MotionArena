@@ -1,12 +1,12 @@
 # MotionArena s7 — 8-Model AGY Full-32 Tier-S & OOD-20 Live Sweep Report
 
-- **Generated At (UTC)**: `2026-12-26T18:32:19.978Z`
+- **Generated At (UTC)**: `2026-12-26T19:31:05.904Z`
 - **Sweep Stage**: `wave2_partial`
 - **Rule Semver**: `3.0.0` | **Billing Channel**: Zero-API-Cost Dual Subscription (`$0.00`)
 - **Tier-S Coverage**: **24/32** Group A · **32/32** Group B · **6/32** Cross-Finals (**6/32** complete 3-stage)
 - **OOD-20 Blind Arcade Coverage**: **16/20** Tier-B games (quarantined exclusions verified: `0` present)
-- **Sweep Volume**: **366** live matches · **4,331** real live decisions · **3,072,445** tokens (`$0.00` incremental API cost)
-- **Unified v3 Leaderboard Totals**: **15** official models (**10** verified `RD <= 55`, `3/3` compliance) · **4,973** total live calls
+- **Sweep Volume**: **510** live matches · **5,984** real live decisions · **4,153,385** tokens (`$0.00` incremental API cost)
+- **Unified v3 Leaderboard Totals**: **15** official models (**10** verified `RD <= 55`, `3/3` compliance) · **6,626** total live calls
 
 ## 1. Bucket Coverage Breakdown
 
@@ -18,7 +18,7 @@
 | `vault11` | 11 | 9/11 | 11/11 | 0/11 | — |
 | `ood20` | 20 | — | — | — | 16/20 |
 | `expanded23` | 23 | — | 23/23 (6-Gemini) | — | — |
-| `ood_ext` | 30 | — | — | — | 30/30 (OOD-50 Ext) |
+| `ood_ext` | 80 | — | — | — | 80/80 (OOD-50 Ext) |
 
 ## 2. 8-Model Tier-S Glicko-2 Standings (Wave-Batched Glickman 2012)
 
@@ -43,57 +43,57 @@
 | Rank | Model | Provider | Verified | Glicko-2 | RD | Matches | Live Calls | Pareto |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1 | Claude Opus 5.5 | Anthropic | YES | 1615.98 | 28.55 | 45 | 114 | YES |
-| 2 | Gemini-4-Neon | Google | YES | 1567.58 | 22.40 | 68 | 160 | YES |
-| 3 | Gemini-4-Carbon | Google | YES | 1548.30 | 22.37 | 68 | 159 | YES |
-| 4 | Gemini-4-Hydrogen | Google | YES | 1537.28 | 23.38 | 74 | 178 | YES |
-| 5 | DeepSeek-V4.1-Flash | DeepSeek | YES | 1460.60 | 17.10 | 210 | 544 | YES |
-| 6 | GLM-5.4 | Zhipu | YES | 1459.33 | 17.13 | 210 | 542 | YES |
-| 7 | Qwen4-Max | Alibaba | YES | 1457.95 | 16.95 | 242 | 647 | — |
-| 8 | Qwen3.8-Flash | Alibaba | YES | 1457.51 | 16.98 | 189 | 466 | — |
+| 2 | Gemini-4-Neon | Google | YES | 1576.47 | 19.25 | 94 | 243 | YES |
+| 3 | Gemini-4-Carbon | Google | YES | 1552.56 | 19.24 | 94 | 243 | YES |
+| 4 | Gemini-4-Hydrogen | Google | YES | 1543.91 | 19.65 | 100 | 262 | YES |
+| 5 | DeepSeek-V4.1-Flash | DeepSeek | YES | 1473.63 | 15.41 | 242 | 654 | YES |
+| 6 | Qwen4-Max | Alibaba | YES | 1466.08 | 15.30 | 274 | 757 | YES |
+| 7 | GLM-5.4 | Zhipu | YES | 1453.79 | 15.43 | 242 | 651 | YES |
+| 8 | Qwen3.8-Flash | Alibaba | YES | 1441.77 | 15.36 | 221 | 575 | — |
 | 9 | Qwen3.8-Max | Alibaba | YES | 1457.58 | 23.60 | 77 | 234 | — |
 | 10 | DeepSeek-V4-Pro | DeepSeek | YES | 1411.00 | 27.23 | 56 | 157 | — |
-| 11 | Orchestrator-Neon | Google | PROVISIONAL | 1583.30 | 26.29 | 58 | 168 | — |
+| 11 | Orchestrator-Neon | Google | PROVISIONAL | 1572.67 | 20.80 | 84 | 252 | — |
 | 12 | Claude Sonnet 5.5 | Anthropic | PROVISIONAL | 1586.06 | 28.53 | 45 | 114 | YES |
-| 13 | Orchestrator-Carbon | Google | PROVISIONAL | 1567.72 | 26.43 | 58 | 166 | — |
-| 14 | Gemini-Helium | Google | PROVISIONAL | 1534.93 | 25.90 | 60 | 176 | — |
+| 13 | Orchestrator-Carbon | Google | PROVISIONAL | 1563.36 | 20.83 | 84 | 250 | — |
+| 14 | Gemini-Helium | Google | PROVISIONAL | 1527.21 | 20.64 | 86 | 260 | — |
 | 15 | GLM-5.3 | Zhipu | PROVISIONAL | 1449.47 | 35.90 | 32 | 110 | — |
 
 ## 4. Per-Game Tier-S Champions & Match Records (32 Flagship Games)
 
 | Game ID | Title | Bucket | Stage | Group A Winner | Group B Winner | Cross-Finals Champion | Score | Models | Calls |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
-| `botstudio-caravan` | 驿路通商 | `node9` | `wave2` | Gemini-4-Neon (99.2) | Gemini-Helium (100.0) | Pending | 100.00 | 15 | 84 |
-| `botstudio-rails` | 铁道计划 | `node9` | `final` | Gemini-4-Neon (100.0) | Gemini-Helium (100.0) | Gemini-4-Neon (98.1) | 98.13 | 15 | 96 |
-| `botstudio-tycoon` | 大富翁商业环盘 | `node9` | `wave2` | Claude Opus 5.5 (99.7) | Orchestrator-Neon (99.7) | Pending | 99.74 | 15 | 80 |
-| `botstudio-lantern-watch` | 灯塔守夜 | `node9` | `wave2` | Gemini-4-Carbon (86.3) | Gemini-4-Hydrogen (100.0) | Pending | 100.00 | 15 | 84 |
-| `botstudio-mahjong` | 四人麻将 (136张) | `node9` | `wave2` | Claude Sonnet 5.5 (100.0) | Orchestrator-Neon (98.3) | Pending | 100.00 | 15 | 81 |
-| `botstudio-sealed-bid` | 暗标拍卖会 (8藏品) | `node9` | `wave2` | — | Orchestrator-Carbon (100.0) | Pending | 100.00 | 11 | 72 |
-| `botstudio-doudizhu` | 复式斗地主 | `node9` | `wave2` | — | Gemini-4-Hydrogen (89.7) | Pending | 89.67 | 11 | 72 |
-| `botstudio-zuma` | 祖玛·遗迹弹珠 | `node9` | `wave2` | — | Orchestrator-Carbon (92.6) | Pending | 92.57 | 11 | 72 |
-| `botstudio-tank-code-as-policy` | 弹射坦克 (Code-as-Policy) | `node9` | `wave2` | — | Orchestrator-Neon (98.0) | Pending | 98.00 | 11 | 84 |
-| `pve_gomoku` | 五子棋 9×9 人机对战 | `pve6` | `wave2` | Gemini-4-Neon (96.5) | Orchestrator-Neon (97.0) | Pending | 97.00 | 15 | 105 |
-| `pve_gametheory` | 囚徒困境 · 5 轮博弈 | `pve6` | `final` | Gemini-4-Carbon (68.3) | Orchestrator-Neon (45.0) | Gemini-Helium (55.0) | 55.00 | 15 | 160 |
-| `pve_debate` | AI 奇葩说 · 3 轮人机辩论 | `pve6` | `wave2` | — | Orchestrator-Neon (88.5) | Pending | 88.54 | 11 | 96 |
-| `pve_xmas_gift` | 圣诞偷礼盲盒大战 | `pve6` | `wave2` | — | Gemini-Helium (98.0) | Pending | 98.00 | 11 | 72 |
-| `pve_blizzard` | 圣诞夜暴风雪篝火求生 | `pve6` | `final` | Claude Opus 5.5 (72.3) | Gemini-Helium (72.3) | Gemini-Helium (72.3) | 72.25 | 15 | 128 |
-| `pve_magic_tower` | 经典魔塔 3F 极速竞速 | `pve6` | `wave2` | Claude Opus 5.5 (89.7) | Orchestrator-Neon (100.0) | Pending | 100.00 | 15 | 140 |
-| `native-tentacle-wars` | 细菌大战 · 触手切断进化 | `native6` | `final` | Claude Sonnet 5.5 (88.3) | Orchestrator-Carbon (92.1) | Claude Sonnet 5.5 (89.3) | 89.25 | 15 | 128 |
-| `native-red-alert-rts` | 红色警戒2 · 温带河谷遭遇战 | `native6` | `wave2` | Claude Opus 5.5 (91.6) | Gemini-4-Hydrogen (96.8) | Pending | 96.84 | 15 | 112 |
-| `native-warcraft-rts` | 魔兽争霸3 · 失落的神庙 | `native6` | `final` | Gemini-4-Carbon (87.0) | Gemini-Helium (89.4) | Gemini-4-Neon (88.5) | 88.55 | 15 | 128 |
-| `native-outdoor-br` | 四模型户外荒野吃鸡 | `native6` | `wave2` | Claude Opus 5.5 (90.6) | Gemini-4-Hydrogen (84.7) | Pending | 90.57 | 15 | 111 |
-| `native-vampire-survivor` | 绝境幸存者 · 360° 割草进化 | `native6` | `final` | Claude Sonnet 5.5 (98.7) | Orchestrator-Carbon (98.9) | Orchestrator-Neon (96.8) | 96.81 | 15 | 128 |
-| `native-urban-purge` | 装甲纵队 · 城市清剿尸潮 | `native6` | `wave2` | Claude Sonnet 5.5 (99.0) | Orchestrator-Carbon (100.0) | Pending | 100.00 | 15 | 112 |
-| `wakr-ra2-gonghui` | 红色警戒2 · 共和国之辉 | `vault11` | `wave2` | Gemini-4-Neon (92.8) | Gemini-4-Hydrogen (78.3) | Pending | 92.75 | 15 | 72 |
-| `p80-04-pvz` | 植物大战僵尸 18关 | `vault11` | `wave2` | Gemini-4-Neon (100.0) | Gemini-Helium (100.0) | Pending | 100.00 | 15 | 72 |
-| `p80-52-tank` | 经典 FC 坦克大战 | `vault11` | `wave2` | Claude Opus 5.5 (100.0) | Orchestrator-Neon (96.8) | Pending | 100.00 | 15 | 72 |
-| `p80-02-bunengsi` | 一个都不能死 | `vault11` | `wave2` | Claude Opus 5.5 (100.0) | Orchestrator-Neon (77.7) | Pending | 100.00 | 15 | 72 |
-| `p80-59-shenjingmao` | 围住神经猫 | `vault11` | `wave2` | Gemini-4-Neon (94.0) | Gemini-Helium (100.0) | Pending | 100.00 | 15 | 72 |
-| `p80-58-3dboxing` | 3D拳王拳击 | `vault11` | `wave2` | Gemini-4-Carbon (80.0) | Gemini-Helium (80.0) | Pending | 80.00 | 15 | 72 |
-| `p80-63-squishybird` | 压扁像素小鸟 | `vault11` | `wave2` | Claude Sonnet 5.5 (74.1) | Gemini-Helium (68.1) | Pending | 74.14 | 15 | 72 |
-| `p431-cjmla` | 超级马里奥 H5 | `vault11` | `wave2` | Gemini-4-Carbon (87.7) | Gemini-Helium (80.0) | Pending | 87.74 | 15 | 72 |
-| `p431-cutfruit` | 切水果 纯净版 | `vault11` | `wave2` | Claude Opus 5.5 (96.0) | Gemini-4-Hydrogen (100.0) | Pending | 100.00 | 15 | 72 |
-| `p80-65-xiangqi` | 中国象棋 AI对战 | `vault11` | `wave2` | — | Gemini-4-Hydrogen (100.0) | Pending | 100.00 | 11 | 60 |
-| `waky-musket-brawl` | 火枪大乱斗 | `vault11` | `wave2` | — | Orchestrator-Carbon (100.0) | Pending | 100.00 | 11 | 60 |
+| `botstudio-caravan` | 驿路通商 | `node9` | `wave2` | Gemini-4-Neon (99.2) | Gemini-Helium (100.0) | Pending | 100.00 | 15 | 120 |
+| `botstudio-rails` | 铁道计划 | `node9` | `final` | Gemini-4-Neon (100.0) | Gemini-Helium (100.0) | Gemini-4-Neon (98.1) | 98.13 | 15 | 132 |
+| `botstudio-tycoon` | 大富翁商业环盘 | `node9` | `wave2` | Claude Opus 5.5 (99.7) | Orchestrator-Neon (99.7) | Pending | 99.74 | 15 | 91 |
+| `botstudio-lantern-watch` | 灯塔守夜 | `node9` | `wave2` | Gemini-4-Carbon (86.3) | Gemini-4-Hydrogen (100.0) | Pending | 100.00 | 15 | 96 |
+| `botstudio-mahjong` | 四人麻将 (136张) | `node9` | `wave2` | Claude Sonnet 5.5 (100.0) | Orchestrator-Neon (98.3) | Pending | 100.00 | 15 | 93 |
+| `botstudio-sealed-bid` | 暗标拍卖会 (8藏品) | `node9` | `wave2` | — | Orchestrator-Carbon (100.0) | Pending | 100.00 | 11 | 84 |
+| `botstudio-doudizhu` | 复式斗地主 | `node9` | `wave2` | — | Gemini-4-Hydrogen (89.7) | Pending | 89.67 | 13 | 108 |
+| `botstudio-zuma` | 祖玛·遗迹弹珠 | `node9` | `wave2` | — | Orchestrator-Carbon (92.6) | Pending | 92.57 | 11 | 84 |
+| `botstudio-tank-code-as-policy` | 弹射坦克 (Code-as-Policy) | `node9` | `wave2` | — | Orchestrator-Neon (98.0) | Pending | 98.00 | 11 | 99 |
+| `pve_gomoku` | 五子棋 9×9 人机对战 | `pve6` | `wave2` | Gemini-4-Neon (96.5) | Orchestrator-Neon (97.0) | Pending | 97.00 | 15 | 144 |
+| `pve_gametheory` | 囚徒困境 · 5 轮博弈 | `pve6` | `final` | Gemini-4-Carbon (68.3) | Orchestrator-Neon (45.0) | Gemini-Helium (55.0) | 55.00 | 15 | 210 |
+| `pve_debate` | AI 奇葩说 · 3 轮人机辩论 | `pve6` | `wave2` | — | Orchestrator-Neon (88.5) | Pending | 88.54 | 13 | 136 |
+| `pve_xmas_gift` | 圣诞偷礼盲盒大战 | `pve6` | `wave2` | — | Gemini-Helium (98.0) | Pending | 98.00 | 13 | 108 |
+| `pve_blizzard` | 圣诞夜暴风雪篝火求生 | `pve6` | `final` | Claude Opus 5.5 (72.3) | Gemini-Helium (72.3) | Gemini-Helium (72.3) | 72.25 | 15 | 168 |
+| `pve_magic_tower` | 经典魔塔 3F 极速竞速 | `pve6` | `wave2` | Claude Opus 5.5 (89.7) | Orchestrator-Neon (100.0) | Pending | 100.00 | 15 | 190 |
+| `native-tentacle-wars` | 细菌大战 · 触手切断进化 | `native6` | `final` | Claude Sonnet 5.5 (88.3) | Orchestrator-Carbon (92.1) | Claude Sonnet 5.5 (89.3) | 89.25 | 15 | 168 |
+| `native-red-alert-rts` | 红色警戒2 · 温带河谷遭遇战 | `native6` | `wave2` | Claude Opus 5.5 (91.6) | Gemini-4-Hydrogen (96.8) | Pending | 96.84 | 15 | 152 |
+| `native-warcraft-rts` | 魔兽争霸3 · 失落的神庙 | `native6` | `final` | Gemini-4-Carbon (87.0) | Gemini-Helium (89.4) | Gemini-4-Neon (88.5) | 88.55 | 15 | 168 |
+| `native-outdoor-br` | 四模型户外荒野吃鸡 | `native6` | `wave2` | Claude Opus 5.5 (90.6) | Gemini-4-Hydrogen (84.7) | Pending | 90.57 | 15 | 151 |
+| `native-vampire-survivor` | 绝境幸存者 · 360° 割草进化 | `native6` | `final` | Claude Sonnet 5.5 (98.7) | Orchestrator-Carbon (98.9) | Orchestrator-Neon (96.8) | 96.81 | 15 | 168 |
+| `native-urban-purge` | 装甲纵队 · 城市清剿尸潮 | `native6` | `wave2` | Claude Sonnet 5.5 (99.0) | Orchestrator-Carbon (100.0) | Pending | 100.00 | 15 | 152 |
+| `wakr-ra2-gonghui` | 红色警戒2 · 共和国之辉 | `vault11` | `wave2` | Gemini-4-Neon (92.8) | Gemini-4-Hydrogen (78.3) | Pending | 92.75 | 15 | 96 |
+| `p80-04-pvz` | 植物大战僵尸 18关 | `vault11` | `wave2` | Gemini-4-Neon (100.0) | Gemini-Helium (100.0) | Pending | 100.00 | 15 | 96 |
+| `p80-52-tank` | 经典 FC 坦克大战 | `vault11` | `wave2` | Claude Opus 5.5 (100.0) | Orchestrator-Neon (96.8) | Pending | 100.00 | 15 | 96 |
+| `p80-02-bunengsi` | 一个都不能死 | `vault11` | `wave2` | Claude Opus 5.5 (100.0) | Orchestrator-Neon (77.7) | Pending | 100.00 | 15 | 96 |
+| `p80-59-shenjingmao` | 围住神经猫 | `vault11` | `wave2` | Gemini-4-Neon (94.0) | Gemini-Helium (100.0) | Pending | 100.00 | 15 | 96 |
+| `p80-58-3dboxing` | 3D拳王拳击 | `vault11` | `wave2` | Gemini-4-Carbon (80.0) | Gemini-Helium (80.0) | Pending | 80.00 | 15 | 96 |
+| `p80-63-squishybird` | 压扁像素小鸟 | `vault11` | `wave2` | Claude Sonnet 5.5 (74.1) | Gemini-Helium (68.1) | Pending | 74.14 | 15 | 96 |
+| `p431-cjmla` | 超级马里奥 H5 | `vault11` | `wave2` | Gemini-4-Carbon (87.7) | Gemini-Helium (80.0) | Pending | 87.74 | 15 | 96 |
+| `p431-cutfruit` | 切水果 纯净版 | `vault11` | `wave2` | Claude Opus 5.5 (96.0) | Gemini-4-Hydrogen (100.0) | Pending | 100.00 | 15 | 96 |
+| `p80-65-xiangqi` | 中国象棋 AI对战 | `vault11` | `wave2` | — | Gemini-4-Hydrogen (100.0) | Pending | 100.00 | 13 | 84 |
+| `waky-musket-brawl` | 火枪大乱斗 | `vault11` | `wave2` | — | Orchestrator-Carbon (100.0) | Pending | 100.00 | 13 | 84 |
 | `s431-zwdzjs` | 植物大战僵尸 | `expanded23` | `wave2_expanded` | Gemini-4-Carbon (91.3) | Gemini-Helium (91.1) | Pending | 91.25 | 10 | 28 |
 | `sy80-45` | 锅打灰太狼 | `expanded23` | `wave2_expanded` | Gemini-4-Neon (49.0) | Gemini-4-Hydrogen (49.0) | Pending | 49.00 | 10 | 28 |
 | `sy80-24` | 俄罗斯方块 | `expanded23` | `wave2_expanded` | Gemini-4-Carbon (45.0) | Gemini-Helium (45.0) | Pending | 45.00 | 10 | 28 |
@@ -154,10 +154,10 @@
 
 | Rank | Model | Provider | Magpie Glicko-2 | RD | Games | Wins | Avg Score | Valid Action % | Avg Latency (ms) |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | DeepSeek-V4.1-Flash | DeepSeek | 1524.41 | 20.05 | 55 | 36 | 66.01 | 99.6% | 4035 |
-| 2 | Qwen4-Max | Alibaba | 1518.92 | 19.73 | 55 | 30 | 67.46 | 100.0% | 4664 |
-| 3 | GLM-5.4 | Zhipu | 1519.10 | 20.07 | 55 | 72 | 64.88 | 99.6% | 1425 |
-| 4 | Qwen3.8-Flash | Alibaba | 1516.76 | 20.36 | 55 | 30 | 67.08 | 100.0% | 4824 |
+| 1 | DeepSeek-V4.1-Flash | DeepSeek | 1544.14 | 19.08 | 55 | 49 | 67.86 | 99.7% | 4105 |
+| 2 | Qwen4-Max | Alibaba | 1531.31 | 18.88 | 55 | 40 | 68.44 | 100.0% | 4793 |
+| 3 | GLM-5.4 | Zhipu | 1509.13 | 19.09 | 55 | 79 | 65.58 | 99.7% | 1440 |
+| 4 | Qwen3.8-Flash | Alibaba | 1493.94 | 19.25 | 55 | 32 | 66.14 | 100.0% | 5013 |
 | 5 | Qwen3.8-Max | Alibaba | 1518.20 | 34.18 | 32 | 12 | 68.07 | 100.0% | 13768 |
 | 6 | GLM-5.3 | Zhipu | 1525.55 | 44.84 | 32 | 6 | 72.83 | 100.0% | 2447 |
 | 7 | DeepSeek-V4-Pro | DeepSeek | 1444.89 | 44.84 | 32 | 9 | 62.77 | 100.0% | 1494 |

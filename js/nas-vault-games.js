@@ -22,61 +22,132 @@
   window.__NAS_VAULT_GAMES_LOADED__ = true;
 
   // ---------------------------------------------------------------------------
-  // 1. Styles (Midnight Slate + Ice Cyan + Amber Accent; ZERO dark/military green)
+  // 1. Styles (Codex Gray Light + Carbon Dark Parity; ZERO dark/military green, ZERO AI dark-blue)
   // ---------------------------------------------------------------------------
   if (!document.getElementById('nas-vault-addon-style')) {
     const st = document.createElement('style');
     st.id = 'nas-vault-addon-style';
     st.textContent = `
-      #h5IframeContainer.hidden {
+      #h5IframeContainer.hidden,
+      #h5VaultTimelineDrawer.hidden,
+      #h5VaultShortcutBar.hidden,
+      #h5VaultObsToast.hidden {
         display: none !important;
       }
-      #h5VaultLockstepBar {
+      #h5VaultHudStack {
+        --vh-bg: rgba(255, 255, 255, 0.94);
+        --vh-surface: #F3F4F6;
+        --vh-hover: #E8EAED;
+        --vh-ink: #202123;
+        --vh-muted: #646669;
+        --vh-cta-bg: #191C1D;
+        --vh-cta-ink: #FFFFFF;
+        --vh-steel: #2B5B84;
+        --vh-steel-soft: #EBF1F6;
+        --vh-amber: #9A5B13;
+        --vh-amber-soft: #F8F0E5;
+        --vh-hairline: #E3E5E8;
         position: absolute;
         left: 8px;
+        right: 8px;
         bottom: 8px;
         z-index: 25;
         display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        pointer-events: none;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      }
+      html[data-theme="dark"] #h5VaultHudStack,
+      body.top8-dark-canvas #h5VaultHudStack {
+        --vh-bg: rgba(24, 27, 31, 0.94);
+        --vh-surface: #22262B;
+        --vh-hover: #2C3138;
+        --vh-ink: #F2F3F5;
+        --vh-muted: #9DA3AA;
+        --vh-cta-bg: #F2F3F5;
+        --vh-cta-ink: #111315;
+        --vh-steel: #6CA0CC;
+        --vh-steel-soft: #1B2834;
+        --vh-amber: #E0A458;
+        --vh-amber-soft: #2D2418;
+        --vh-hairline: #2C3138;
+      }
+      #h5VaultLockstepBar {
+        pointer-events: auto;
+        display: flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: space-between;
         gap: 6px;
-        padding: 4px 8px;
+        padding: 5px 8px;
         border-radius: 8px;
-        background: rgba(15, 23, 42, 0.90);
+        background: var(--vh-bg);
         backdrop-filter: blur(8px);
-        color: #e2e8f0;
+        color: var(--vh-ink);
         font-size: 11px;
-        line-height: 1.2;
+        line-height: 1.25;
+      }
+      .vh-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .vh-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: var(--vh-surface);
+        color: var(--vh-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .vh-chip strong {
+        color: var(--vh-ink);
+        font-weight: 650;
+      }
+      .vh-chip[data-tone="steel"] {
+        background: var(--vh-steel-soft);
+        color: var(--vh-steel);
+      }
+      .vh-chip[data-tone="amber"] {
+        background: var(--vh-amber-soft);
+        color: var(--vh-amber);
       }
       #h5VaultLockstepBar button {
         border: 0;
         box-shadow: none;
-        background: rgba(255, 255, 255, 0.08);
-        color: #f1f5f9;
+        background: var(--vh-surface);
+        color: var(--vh-ink);
         padding: 4px 8px;
         border-radius: 6px;
         font-size: 11px;
         font-weight: 600;
         cursor: pointer;
-        transition: background-color 120ms ease;
+        transition: background-color 120ms ease, color 120ms ease;
       }
       #h5VaultLockstepBar button:hover {
-        background: rgba(56, 189, 248, 0.24);
-        color: #ffffff;
+        background: var(--vh-hover);
       }
       #h5VaultLockstepBar button[data-primary="true"] {
-        background: #0284c7;
-        color: #ffffff;
-      }
-      #h5VaultLockstepBar button[data-primary="true"]:hover {
-        background: #0ea5e9;
+        background: var(--vh-cta-bg);
+        color: var(--vh-cta-ink);
       }
       #h5VaultLockstepBar button[data-frozen="true"] {
-        background: #d97706;
-        color: #ffffff;
+        background: var(--vh-amber-soft);
+        color: var(--vh-amber);
       }
-      #h5VaultLockstepBar button:focus-visible {
-        outline: 2px solid #38bdf8;
+      #h5VaultLockstepBar button[aria-expanded="true"] {
+        background: var(--vh-steel-soft);
+        color: var(--vh-steel);
+      }
+      #h5VaultLockstepBar button:focus-visible,
+      #h5VaultTimelineDrawer button:focus-visible {
+        outline: 2px solid var(--vh-ink);
         outline-offset: 2px;
       }
       .vault-status-dot {
@@ -84,41 +155,150 @@
         width: 7px;
         height: 7px;
         border-radius: 9999px;
-        background: #38bdf8;
-        margin-right: 4px;
+        background: var(--vh-steel);
+        flex-shrink: 0;
       }
       .vault-status-dot[data-frozen="true"] {
-        background: #fbbf24;
+        background: var(--vh-amber);
       }
-      #h5VaultObsToast {
-        position: absolute;
-        left: 8px;
-        bottom: 44px;
-        z-index: 26;
-        max-width: min(92%, 440px);
-        padding: 6px 10px;
+      #h5VaultTimelineDrawer {
+        pointer-events: auto;
+        padding: 8px 10px;
         border-radius: 8px;
-        background: rgba(15, 23, 42, 0.94);
-        color: #e0f2fe;
+        background: var(--vh-bg);
+        backdrop-filter: blur(8px);
+        color: var(--vh-ink);
+        font-size: 11px;
+        line-height: 1.4;
+      }
+      .vh-tl-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-weight: 650;
+      }
+      .vh-tl-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .vh-tl-pill {
+        border: 0;
+        box-shadow: none;
+        background: var(--vh-surface);
+        color: var(--vh-muted);
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 10.5px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        cursor: pointer;
+      }
+      .vh-tl-pill[aria-pressed="true"] {
+        background: var(--vh-steel-soft);
+        color: var(--vh-steel);
+        font-weight: 650;
+      }
+      .vh-tl-detail {
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: var(--vh-surface);
+        color: var(--vh-ink);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 10.5px;
         white-space: pre-wrap;
         word-break: break-word;
       }
-      @media (max-width: 480px) {
-        #h5IframeContainer.hidden {
-        display: none !important;
+      #h5VaultShortcutBar {
+        pointer-events: auto;
+        align-self: flex-start;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: var(--vh-bg);
+        backdrop-filter: blur(8px);
+        color: var(--vh-muted);
+        font-size: 11px;
       }
-      #h5VaultLockstepBar {
+      .vh-kbd {
+        display: inline-block;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--vh-surface);
+        color: var(--vh-ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        font-weight: 650;
+        margin-right: 3px;
+      }
+      #h5VaultObsToast {
+        pointer-events: auto;
+        align-self: flex-start;
+        max-width: min(100%, 480px);
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: var(--vh-bg);
+        color: var(--vh-ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10.5px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .vh-quick-strip {
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--ma-surface, #F9F9F9);
+        color: var(--ma-heading, #202123);
+      }
+      html[data-theme="dark"] .vh-quick-strip,
+      body.top8-dark-canvas .vh-quick-strip {
+        background: #181B1F;
+        color: #F2F3F5;
+      }
+      .vh-quick-btn {
+        border: 0;
+        box-shadow: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: #FFFFFF;
+        color: #202123;
+        cursor: pointer;
+        transition: background-color 120ms ease;
+      }
+      .vh-quick-btn:hover { background: #EEEFEF; }
+      html[data-theme="dark"] .vh-quick-btn,
+      body.top8-dark-canvas .vh-quick-btn {
+        background: #242930;
+        color: #F2F3F5;
+      }
+      html[data-theme="dark"] .vh-quick-btn:hover,
+      body.top8-dark-canvas .vh-quick-btn:hover { background: #2F353E; }
+      @media (prefers-reduced-motion: reduce) {
+        #h5VaultLockstepBar *, .vh-quick-btn { transition: none !important; }
+      }
+      @media (max-width: 480px) {
+        #h5VaultHudStack {
           left: 4px;
           right: 4px;
           bottom: 4px;
           gap: 4px;
+        }
+        #h5VaultLockstepBar {
+          gap: 4px;
           padding: 4px 6px;
         }
         #h5VaultLockstepBar button {
-          padding: 3px 6px;
+          padding: 4px 6px;
           font-size: 10px;
+          min-height: 32px;
         }
       }
     `;
@@ -156,11 +336,11 @@
       c.height = 180;
       const ctx = c.getContext('2d');
       const palettes = {
-        chronodivide_ra2: ['#0f172a', '#991b1b', '#f59e0b'],
-        dom_css: ['#0f172a', '#1d4ed8', '#fbbf24'],
-        canvas2d_multi: ['#111827', '#b45309', '#38bdf8'],
-        egret: ['#0f172a', '#4f46e5', '#38bdf8'],
-        canvas2d: ['#0f172a', '#0369a1', '#f43f5e']
+        chronodivide_ra2: ['#181B1F', '#A33131', '#E0A458'],
+        dom_css: ['#181B1F', '#2B5B84', '#E0A458'],
+        canvas2d_multi: ['#181B1F', '#9A5B13', '#6CA0CC'],
+        egret: ['#181B1F', '#6E4B78', '#6CA0CC'],
+        canvas2d: ['#181B1F', '#2B5B84', '#E07070']
       };
       const pal = palettes[g.engine] || palettes.canvas2d;
       ctx.fillStyle = pal[0];
@@ -213,67 +393,210 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Compact Lockstep Control Bar Inside `#h5IframeContainer`
+  // 4. Codex Gray Spectator HUD, Lockstep Controls & AI Timeline Inside `#h5IframeContainer`
   // ---------------------------------------------------------------------------
+  function activeModelLabel() {
+    try {
+      if (state && state.activeModel) return String(state.activeModel);
+      const sel = document.getElementById('modelSelect') || document.getElementById('p1ModelSelect');
+      if (sel && sel.value) return String(sel.value).slice(0, 20);
+    } catch (_) {}
+    return 'Human / AI';
+  }
+
+  function activeSeedLabel() {
+    try {
+      if (state && state.seed) return String(state.seed);
+      const m = (window.location && window.location.search || '').match(/[?&]seed=(\d+)/);
+      if (m && m[1]) return m[1];
+    } catch (_) {}
+    return '20261227';
+  }
+
+  function styleHudPill(pill) {
+    if (!pill) return;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark' || document.body.classList.contains('top8-dark-canvas');
+    pill.style.background = dark ? 'rgba(24, 27, 31, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+    pill.style.borderColor = 'transparent';
+    pill.style.border = '0';
+    pill.style.boxShadow = 'none';
+    pill.style.color = dark ? '#F2F3F5' : '#202123';
+    pill.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+  }
+
   function ensureLockstepBar() {
     const wrap = document.getElementById('h5IframeContainer');
     if (!wrap || document.getElementById('h5VaultLockstepBar')) return;
 
-    // Restyle existing bridge HUD pill to clean ice-cyan (no dark/military green)
-    const hudPill = document.getElementById('h5BridgeHudPill');
-    if (hudPill) {
-      hudPill.style.background = 'rgba(15, 23, 42, 0.90)';
-      hudPill.style.borderColor = 'rgba(56, 189, 248, 0.35)';
-      hudPill.style.color = '#7dd3fc';
-    }
+    styleHudPill(document.getElementById('h5BridgeHudPill'));
 
-    const bar = document.createElement('div');
-    bar.id = 'h5VaultLockstepBar';
-    bar.innerHTML = `
-      <span id="h5VaultClockLabel" class="font-mono-code"><span id="h5VaultDot" class="vault-status-dot"></span>Realtime</span>
-      <button type="button" id="btnVaultLockToggle" data-primary="true" title="启用/关闭 Lockstep 帧冻结时钟">⏸ 冻结时钟</button>
-      <button type="button" id="btnVaultStep15" title="在冻结状态下推进 15 帧 (0.25s)">⏭ +15帧</button>
-      <button type="button" id="btnVaultSnapObs" title="读取当前 universal.v2 结构化观测与画面字节数">📸 观测</button>
-      <button type="button" id="btnVaultRestart" title="重载当前 H5 游戏">🔄 重启</button>
-    `;
-    wrap.appendChild(bar);
+    const stack = document.createElement('div');
+    stack.id = 'h5VaultHudStack';
 
     const toast = document.createElement('div');
     toast.id = 'h5VaultObsToast';
     toast.className = 'hidden';
-    wrap.appendChild(toast);
+
+    const timelineDrawer = document.createElement('div');
+    timelineDrawer.id = 'h5VaultTimelineDrawer';
+    timelineDrawer.className = 'hidden';
+    timelineDrawer.setAttribute('role', 'region');
+    timelineDrawer.setAttribute('aria-label', 'AI 观测轨迹回放');
+
+    const shortcutBar = document.createElement('div');
+    shortcutBar.id = 'h5VaultShortcutBar';
+    shortcutBar.className = 'hidden';
+    shortcutBar.setAttribute('role', 'region');
+    shortcutBar.setAttribute('aria-label', 'H5 观战快捷键速查');
+    shortcutBar.innerHTML = `
+      <span><kbd class="vh-kbd">Alt+P</kbd>冻结/恢复</span>
+      <span><kbd class="vh-kbd">Alt+.</kbd>+15帧</span>
+      <span><kbd class="vh-kbd">Alt+O</kbd>观测快照</span>
+      <span><kbd class="vh-kbd">Alt+T</kbd>AI 轨迹</span>
+      <span><kbd class="vh-kbd">Alt+R</kbd>重启</span>
+      <span><kbd class="vh-kbd">Alt+/</kbd>收起</span>
+    `;
+
+    const bar = document.createElement('div');
+    bar.id = 'h5VaultLockstepBar';
+    bar.setAttribute('aria-label', 'Universal H5 观战遥测与锁步控制条');
+    bar.innerHTML = `
+      <div class="vh-group">
+        <span id="h5VaultClockLabel" class="vh-chip" data-tone="steel"><span id="h5VaultDot" class="vault-status-dot"></span><strong>60 fps</strong> · Live</span>
+        <span id="h5VaultScoreChip" class="vh-chip">得分 <strong>0</strong></span>
+        <span id="h5VaultSeedChip" class="vh-chip font-mono-code">Seed <strong>#${activeSeedLabel()}</strong></span>
+        <span id="h5VaultModelChip" class="vh-chip">模型 <strong>${activeModelLabel()}</strong></span>
+      </div>
+      <div class="vh-group">
+        <button type="button" id="btnVaultLockToggle" data-primary="true" title="启用/关闭 Lockstep 帧冻结时钟 (Alt+P)">⏸ 冻结</button>
+        <button type="button" id="btnVaultStep15" title="在冻结状态下推进 15 帧 (Alt+.)">⏭ +15f</button>
+        <button type="button" id="btnVaultSnapObs" title="抓取并记录一次结构化观测快照 (Alt+O)">📸 观测</button>
+        <button type="button" id="btnVaultTimeline" aria-expanded="false" title="展开 AI 观测与动作轨迹定位器 (Alt+T)">📜 轨迹</button>
+        <button type="button" id="btnVaultShortcuts" aria-expanded="false" title="显示快捷键速查 (Alt+/)">⌨</button>
+        <button type="button" id="btnVaultRestart" title="重载当前 H5 游戏 (Alt+R)">🔄</button>
+      </div>
+    `;
+    stack.appendChild(toast);
+    stack.appendChild(timelineDrawer);
+    stack.appendChild(shortcutBar);
+    stack.appendChild(bar);
+    wrap.appendChild(stack);
+
+    const obsHistory = [];
+    let selectedObsIdx = -1;
+    let rollingFps = 60;
+    let rafFrames = 0;
+    let rafLast = performance.now();
+
+    function tickFps(now) {
+      rafFrames++;
+      if (now - rafLast >= 800) {
+        rollingFps = Math.max(1, Math.min(120, Math.round((rafFrames * 1000) / (now - rafLast))));
+        rafFrames = 0;
+        rafLast = now;
+      }
+      if (!document.hidden && document.getElementById('h5VaultLockstepBar')) {
+        requestAnimationFrame(tickFps);
+      }
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tickFps);
 
     let toastTimer = null;
     function showObsToast(msg) {
       toast.textContent = msg;
       toast.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 5000);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+    }
+
+    function renderTimelineDrawer() {
+      if (timelineDrawer.classList.contains('hidden')) return;
+      if (!obsHistory.length) {
+        timelineDrawer.innerHTML =
+          '<div class="vh-tl-head"><span>AI 观测轨迹定位器（0 条快照）</span><span style="color:var(--vh-muted);font-weight:400;">点击「📸 观测」或推进步进自动记录</span></div>';
+        return;
+      }
+      const idx = (selectedObsIdx >= 0 && selectedObsIdx < obsHistory.length) ? selectedObsIdx : (obsHistory.length - 1);
+      const cur = obsHistory[idx];
+      const pills = obsHistory.map((item, i) =>
+        `<button type="button" class="vh-tl-pill" data-obs-idx="${i}" aria-pressed="${i === idx ? 'true' : 'false'}">#${i + 1} · ${item.score}分</button>`
+      ).join('');
+      timelineDrawer.innerHTML = `
+        <div class="vh-tl-head">
+          <span>AI 观测与动作轨迹（#${idx + 1} / ${obsHistory.length}）</span>
+          <span style="color:var(--vh-muted);font-weight:400;">${cur.time} · ${cur.mode}</span>
+        </div>
+        <div class="vh-tl-pills">${pills}</div>
+        <div class="vh-tl-detail">${cur.detail}</div>
+      `;
+      timelineDrawer.querySelectorAll('[data-obs-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedObsIdx = Number(btn.getAttribute('data-obs-idx'));
+          renderTimelineDrawer();
+        });
+      });
+    }
+
+    function pushObsSnapshot(obs, note) {
+      const ls = (obs && obs.lockstep) || {};
+      const entry = {
+        time: ls.enabled ? `${Math.round(ls.virtual_time_ms || 0)}ms (${ls.frame_count || 0}f)` : `${rollingFps}fps`,
+        score: obs ? (obs.detected_score || 0) : 0,
+        mode: ls.enabled ? (ls.paused ? 'FROZEN' : 'STEP') : 'LIVE',
+        detail:
+          `bridge=${(obs && obs.bridge) || 'c2.v1'} | engine=${(obs && obs.engine_detected) || 'c2'} | score=${(obs && obs.detected_score) || 0} (${(obs && obs.score_source) || 'auto'})` +
+          ` | layers=${(obs && obs.canvas_layers) || 1} | btns=${((obs && obs.clickable_buttons) || []).length}` +
+          (note ? `\nnote: ${note}` : '')
+      };
+      obsHistory.push(entry);
+      if (obsHistory.length > 14) obsHistory.shift();
+      selectedObsIdx = obsHistory.length - 1;
+      renderTimelineDrawer();
     }
 
     function refreshLockstepBarUI() {
+      styleHudPill(document.getElementById('h5BridgeHudPill'));
       const bridge = typeof getActiveH5Bridge === 'function' ? getActiveH5Bridge() : null;
-      const dot = document.getElementById('h5VaultDot');
       const label = document.getElementById('h5VaultClockLabel');
+      const scoreChip = document.getElementById('h5VaultScoreChip');
+      const seedChip = document.getElementById('h5VaultSeedChip');
+      const modelChip = document.getElementById('h5VaultModelChip');
       const toggleBtn = document.getElementById('btnVaultLockToggle');
+
+      if (seedChip) seedChip.innerHTML = `Seed <strong>#${activeSeedLabel()}</strong>`;
+      if (modelChip) modelChip.innerHTML = `模型 <strong>${activeModelLabel()}</strong>`;
+
       if (!bridge || typeof bridge.getLockstepState !== 'function') {
-        if (label) label.innerHTML = '<span id="h5VaultDot" class="vault-status-dot"></span>C2 v1';
+        if (label) {
+          label.setAttribute('data-tone', 'steel');
+          label.innerHTML = `<span id="h5VaultDot" class="vault-status-dot"></span><strong>${rollingFps} fps</strong> · C2`;
+        }
         return;
       }
       const ls = bridge.getLockstepState();
       const frozen = Boolean(ls && ls.enabled && ls.paused);
-      if (dot) dot.setAttribute('data-frozen', frozen ? 'true' : 'false');
       if (label) {
+        label.setAttribute('data-tone', frozen ? 'amber' : 'steel');
         label.innerHTML = `<span id="h5VaultDot" class="vault-status-dot" data-frozen="${frozen ? 'true' : 'false'}"></span>` +
-          (ls.enabled ? `Lockstep ${Math.round(ls.virtual_time_ms)}ms (${ls.frame_count}f)` : 'Realtime 60fps');
+          (ls.enabled
+            ? `<strong>Lockstep</strong> ${Math.round(ls.virtual_time_ms)}ms (${ls.frame_count}f)`
+            : `<strong>${rollingFps} fps</strong> · Live`);
+      }
+      if (scoreChip && typeof bridge.getObservation === 'function') {
+        try {
+          const lightObs = bridge.getObservation({ captureFrame: false });
+          if (lightObs && lightObs.detected_score !== undefined) {
+            scoreChip.innerHTML = `得分 <strong>${lightObs.detected_score}</strong>`;
+          }
+        } catch (_) {}
       }
       if (toggleBtn) {
         toggleBtn.setAttribute('data-frozen', frozen ? 'true' : 'false');
-        toggleBtn.textContent = ls.enabled ? '▶ 恢复实时' : '⏸ 冻结时钟';
+        toggleBtn.textContent = ls.enabled ? '▶ 恢复' : '⏸ 冻结';
       }
     }
 
-    bar.querySelector('#btnVaultLockToggle').addEventListener('click', () => {
+    function doToggleLockstep() {
       const bridge = typeof getActiveH5Bridge === 'function' ? getActiveH5Bridge() : null;
       if (!bridge || typeof bridge.setLockstep !== 'function') {
         showObsToast('当前游戏为旧版 C2 桥接，仅 Vault 游戏支持 Lockstep 时钟冻结。');
@@ -282,32 +605,68 @@
       const cur = bridge.getLockstepState();
       const next = bridge.setLockstep(!cur.enabled, true);
       refreshLockstepBarUI();
+      const obs = typeof bridge.getObservation === 'function' ? bridge.getObservation({ captureFrame: false }) : null;
+      pushObsSnapshot(obs, next.enabled ? 'Lockstep 冻结时钟' : '恢复 60fps 实时');
       showObsToast(next.enabled
         ? `⏸ Lockstep 已冻结在 ${next.virtual_time_ms} ms（大模型思考期间游戏时钟零漂移）`
         : '▶ 已恢复 60fps 实时运行');
-    });
+    }
 
-    bar.querySelector('#btnVaultStep15').addEventListener('click', async () => {
+    async function doStep15() {
       const bridge = typeof getActiveH5Bridge === 'function' ? getActiveH5Bridge() : null;
       if (!bridge || typeof bridge.stepFrames !== 'function') return;
       if (!bridge.getLockstepState().enabled) bridge.setLockstep(true, true);
       const next = await bridge.stepFrames(15);
       refreshLockstepBarUI();
+      const obs = typeof bridge.getObservation === 'function' ? bridge.getObservation({ captureFrame: false }) : null;
+      pushObsSnapshot(obs, '单步推进 +15f');
       showObsToast(`⏭ 已步进 +15 帧 -> 虚拟时钟 ${next.virtual_time_ms} ms（累计 ${next.frame_count} 帧）`);
-    });
+    }
 
-    bar.querySelector('#btnVaultSnapObs').addEventListener('click', () => {
+    function doSnapObs() {
       const bridge = typeof getActiveH5Bridge === 'function' ? getActiveH5Bridge() : null;
       if (!bridge) { showObsToast('Bridge 尚未就绪'); return; }
       const obs = bridge.getObservation({ captureFrame: true, maxWidth: 640 });
       refreshLockstepBarUI();
-      showObsToast(
-        `bridge=${obs.bridge || 'c2.v1'} | engine=${obs.engine_detected || 'c2'} | score=${obs.detected_score} (${obs.score_source || 'auto'})\n` +
-        `canvas_layers=${obs.canvas_layers || 1} | btns=${(obs.clickable_buttons || []).length} | frame=${obs.frame_jpeg_b64 ? Math.round(obs.frame_jpeg_b64.length / 1024) + 'KB' : obs.frame_capture_mode}`
-      );
-    });
+      pushObsSnapshot(obs, `手动抓取快照 (${obs.frame_jpeg_b64 ? Math.round(obs.frame_jpeg_b64.length / 1024) + 'KB' : obs.frame_capture_mode})`);
+      toast.classList.add('hidden');
+      const tlBtn = bar.querySelector('#btnVaultTimeline');
+      timelineDrawer.classList.remove('hidden');
+      shortcutBar.classList.add('hidden');
+      if (tlBtn) tlBtn.setAttribute('aria-expanded', 'true');
+      const scBtn = bar.querySelector('#btnVaultShortcuts');
+      if (scBtn) scBtn.setAttribute('aria-expanded', 'false');
+      renderTimelineDrawer();
+    }
 
-    bar.querySelector('#btnVaultRestart').addEventListener('click', () => {
+    function doToggleTimeline() {
+      const open = timelineDrawer.classList.contains('hidden');
+      timelineDrawer.classList.toggle('hidden', !open);
+      if (open) {
+        toast.classList.add('hidden');
+        shortcutBar.classList.add('hidden');
+        const scBtn = bar.querySelector('#btnVaultShortcuts');
+        if (scBtn) scBtn.setAttribute('aria-expanded', 'false');
+      }
+      const tlBtn = bar.querySelector('#btnVaultTimeline');
+      if (tlBtn) tlBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      renderTimelineDrawer();
+    }
+
+    function doToggleShortcuts() {
+      const open = shortcutBar.classList.contains('hidden');
+      shortcutBar.classList.toggle('hidden', !open);
+      if (open) {
+        toast.classList.add('hidden');
+        timelineDrawer.classList.add('hidden');
+        const tlBtn = bar.querySelector('#btnVaultTimeline');
+        if (tlBtn) tlBtn.setAttribute('aria-expanded', 'false');
+      }
+      const scBtn = bar.querySelector('#btnVaultShortcuts');
+      if (scBtn) scBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function doRestart() {
       const bridge = typeof getActiveH5Bridge === 'function' ? getActiveH5Bridge() : null;
       if (bridge && typeof bridge.executeTool === 'function') {
         bridge.executeTool('restart_game()', 'user clicked restart');
@@ -315,6 +674,26 @@
         const fr = document.getElementById('h5GameFrame');
         if (fr && fr.contentWindow) fr.contentWindow.location.reload();
       }
+    }
+
+    bar.querySelector('#btnVaultLockToggle').addEventListener('click', doToggleLockstep);
+    bar.querySelector('#btnVaultStep15').addEventListener('click', doStep15);
+    bar.querySelector('#btnVaultSnapObs').addEventListener('click', doSnapObs);
+    bar.querySelector('#btnVaultTimeline').addEventListener('click', doToggleTimeline);
+    bar.querySelector('#btnVaultShortcuts').addEventListener('click', doToggleShortcuts);
+    bar.querySelector('#btnVaultRestart').addEventListener('click', doRestart);
+
+    // Alt-modified shortcuts never conflict with H5 game keys (WASD / Space / Arrows / Enter)
+    window.addEventListener('keydown', (ev) => {
+      if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (wrap.classList.contains('hidden')) return;
+      const k = String(ev.key || '').toLowerCase();
+      if (k === 'p') { ev.preventDefault(); doToggleLockstep(); }
+      else if (ev.key === '.') { ev.preventDefault(); doStep15(); }
+      else if (k === 'o') { ev.preventDefault(); doSnapObs(); }
+      else if (k === 't') { ev.preventDefault(); doToggleTimeline(); }
+      else if (ev.key === '/' || ev.key === '?') { ev.preventDefault(); doToggleShortcuts(); }
+      else if (k === 'r') { ev.preventDefault(); doRestart(); }
     });
 
     // Lightweight HUD sync when H5 viewport is visible
@@ -396,12 +775,12 @@
       if (!host || !host.parentElement) continue;
       const strip = document.createElement('div');
       strip.id = t.stripId;
-      strip.className = 'mb-3 p-2.5 rounded-xl bg-slate-900/90 border border-sky-500/25';
+      strip.className = 'vh-quick-strip';
       const picks = vaultCatalog.games.slice(0, t.count);
       strip.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-bold text-sky-300 tracking-wide">⚡ NAS Top ${vaultCatalog.games.length} 爆款库 · Lockstep V2 已挂载</span>
-          <span class="text-[10px] font-mono-code text-slate-400">同源代理 · 零改写注入</span>
+          <span class="text-xs font-bold tracking-wide">⚡ NAS Top ${vaultCatalog.games.length} 爆款库 · Lockstep V2 已挂载</span>
+          <span class="text-[10px] font-mono-code opacity-75">同源代理 · 零改写注入</span>
         </div>
         <div class="flex flex-wrap gap-1.5" data-vault-btns="1"></div>
       `;
@@ -409,8 +788,7 @@
       for (const g of picks) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-sky-600/30 text-slate-100 transition-colors cursor-pointer';
-        btn.style.border = '0';
+        btn.className = 'vh-quick-btn';
         btn.textContent = `${g.icon || '🎮'} ${g.title}`;
         btn.addEventListener('click', () => openVaultGameById(g.id));
         btnBox.appendChild(btn);

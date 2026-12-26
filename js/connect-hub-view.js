@@ -81,16 +81,21 @@
   var OFFICIAL_MODELS = [
     'Qwen4-Max',
     'Qwen4-35B',
+    'Qwen3.8-Max',
+    'Qwen3.8-Flash',
     'DeepSeek-V4.1-Flash',
     'DeepSeek-V4-Pro',
     'GLM-5.4',
-    'Qwen3.8-Max',
+    'GLM-5.3',
     'GPT-6.3',
     'Claude Opus 5.5',
     'Claude Sonnet 5.5',
+    'Orchestrator-Neon',
+    'Orchestrator-Carbon',
     'Gemini-4-Neon',
     'Gemini-4-Carbon',
-    'Gemini-4-Hydrogen'
+    'Gemini-4-Hydrogen',
+    'Gemini-Helium'
   ];
 
   var PATHS = [
@@ -283,6 +288,9 @@
     if (opts && (opts.theme === 'dark' || opts.theme === 'light')) return opts.theme;
     var docTheme = document.documentElement.getAttribute('data-theme');
     if (docTheme === 'dark' || docTheme === 'light') return docTheme;
+    if (document.body && document.body.classList && document.body.classList.contains('top8-dark-canvas')) {
+      return 'dark';
+    }
     if (containerEl) {
       var closest = containerEl.closest ? containerEl.closest('[data-theme]') : null;
       if (closest) {
@@ -373,7 +381,7 @@
       '  overflow-x: clip;',
       '  color-scheme: light;',
       '}',
-      '.ma-v2-connect[data-theme="dark"] {',
+      '.ma-v2-connect[data-theme="dark"], html[data-theme="dark"] .ma-v2-connect, body.top8-dark-canvas .ma-v2-connect {',
       '  --mc-canvas: #0B0D10;',
       '  --mc-surface: #14171C;',
       '  --mc-surface-alt: #1E232B;',
@@ -1310,16 +1318,22 @@
     root.addEventListener('change', onInput);
     root.addEventListener('keydown', onKeydown);
 
-    // Sync theme automatically when host toggles data-theme on <html>
+    // Sync theme automatically when host toggles data-theme on <html> or .top8-dark-canvas on <body>
     if (typeof MutationObserver === 'function') {
       themeObserver = new MutationObserver(function () {
         if (destroyed) return;
         var docTheme = document.documentElement.getAttribute('data-theme');
+        if (docTheme !== 'dark' && docTheme !== 'light' && document.body && document.body.classList && document.body.classList.contains('top8-dark-canvas')) {
+          docTheme = 'dark';
+        }
         if ((docTheme === 'dark' || docTheme === 'light') && docTheme !== state.theme) {
           applyTheme(docTheme, false);
         }
       });
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      if (document.body) {
+        themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
     }
 
     activeController = {

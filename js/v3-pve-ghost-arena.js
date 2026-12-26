@@ -341,6 +341,86 @@
     };
   }
 
+  function extractGhostMilestones(traj) {
+    if (!traj || !Array.isArray(traj.player_frames) || !Array.isArray(traj.ghost_frames) || traj.steps <= 0) return [];
+    var pf = traj.player_frames;
+    var gf = traj.ghost_frames;
+    var n = Math.min(pf.length, gf.length) - 1;
+    if (n <= 1) return [{ tick: 0, label: '开局 T0', kind: 'start' }];
+
+    var swapTick = -1;
+    var prevSign = pf[0].score_norm - gf[0].score_norm;
+    var maxDangerTick = Math.min(n, Math.max(1, Math.round(n * 0.6)));
+    var maxDangerVal = -1;
+    var maxGapTick = Math.min(n, Math.max(1, Math.round(n * 0.4)));
+    var maxGapVal = -1;
+
+    for (var i = 1; i <= n; i++) {
+      var diff = pf[i].score_norm - gf[i].score_norm;
+      if (swapTick === -1 && i >= 3 && ((prevSign <= 0 && diff > 0.015) || (prevSign >= 0 && diff < -0.015))) {
+        swapTick = i;
+      }
+      if (pf[i].danger_index > maxDangerVal) {
+        maxDangerVal = pf[i].danger_index;
+        maxDangerTick = i;
+      }
+      if (Math.abs(diff) > maxGapVal) {
+        maxGapVal = Math.abs(diff);
+        maxGapTick = i;
+      }
+      prevSign = diff;
+    }
+
+    var out = [{ tick: 0, label: '开局 T0', kind: 'start' }];
+    var seen = { 0: true };
+    function pushUnique(tk, lbl, kind) {
+      if (tk < 0 || tk > n || seen[tk]) return;
+      seen[tk] = true;
+      out.push({ tick: tk, label: lbl + ' T' + tk, kind: kind });
+    }
+    if (swapTick > 0) pushUnique(swapTick, '首次易主', 'swap');
+    else pushUnique(maxGapTick, '最大分差', 'gap');
+    pushUnique(maxDangerTick, '最高危点', 'danger');
+    pushUnique(n, '终局结算', 'end');
+    out.sort(function (a, b) { return a.tick - b.tick; });
+    return out;
+  }
+
+  function describeGhostTickInsight(traj, tick, game) {
+    var idx = clamp(Number(tick || 0), 0, traj.steps);
+    var p = traj.player_frames[idx] || traj.player_frames[0];
+    var g = traj.ghost_frames[idx] || traj.ghost_frames[0];
+    var prevP = traj.player_frames[Math.max(0, idx - 1)] || p;
+    var prevG = traj.ghost_frames[Math.max(0, idx - 1)] || g;
+    var diff = p.score_norm - g.score_norm;
+    var gSlope = g.score_norm - prevG.score_norm;
+    var pSlope = p.score_norm - prevP.score_norm;
+
+    var stance = '均衡推进';
+    if (p.terminal_state) {
+      stance = diff >= 0 ? '终局锁定领先优势' : '终局幽灵反超收官';
+    } else if (g.danger_index >= 0.65 || p.danger_index >= 0.65) {
+      stance = g.danger_index < p.danger_index ? '高危窗口 · 幽灵保守避险稳分' : '高危博弈 · 双方极限承压';
+    } else if (gSlope > pSlope + 0.008) {
+      stance = '幽灵提速追击 · 单步效率走高';
+    } else if (pSlope > gSlope + 0.008) {
+      stance = '玩家节奏压制 · 扩大标量分差';
+    } else if (idx <= 3) {
+      stance = '开局同种子起跑 · 建立初始态势';
+    }
+
+    var diffStr = (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(3);
+    var leadText = diff >= 0.005 ? ('玩家领先 ' + diffStr) : (diff <= -0.005 ? ('幽灵领先 ' + diffStr) : '双方胶着 0.000');
+    return {
+      diff: diff,
+      diffStr: diffStr,
+      leadTone: diff >= 0.005 ? 'info' : (diff <= -0.005 ? 'warn' : 'normal'),
+      leadText: leadText,
+      stance: stance,
+      summary: traj.ghost_model + ' · T' + idx + '（' + (game ? game.title_zh : traj.game_id) + '）· ' + stance + ' · danger ' + p.danger_index.toFixed(3) + ' · 玩家胜率 ' + Math.round(p.win_prob * 100) + '%'
+    };
+  }
+
   function evaluateHeartbeat(prev, next) {
     if (!next || !isFinite(next.t_wall_ms) || !isFinite(next.t_virtual_ms) || !isFinite(next.tick)) {
       return { ok: false, code: 'invalid_telemetry', drift_ms: 0, label: '异常遥测' };
@@ -488,7 +568,7 @@
       '  margin: 0;',
       '  padding: 0;',
       '}',
-      '.ma-v3-pve[data-theme="dark"] {',
+      '.ma-v3-pve[data-theme="dark"], html[data-theme="dark"] .ma-v3-pve:not([data-theme="light"]) {',
       '  --bg-page: #111315;',
       '  --bg-surface: #181B1F;',
       '  --bg-hover: #22262B;',
@@ -602,7 +682,7 @@
       '  min-width: 0;',
       '}',
       '.ma-field-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-heading); margin-bottom: 5px; }',
-      '.ma-input, .ma-select {',
+      '.ma-input {',
       '  width: 100%;',
       '  background: var(--bg-page);',
       '  color: var(--ink-heading);',
@@ -613,6 +693,21 @@
       '  font-size: 12.5px;',
       '  line-height: 1.3;',
       '}',
+      '.ma-select {',
+      '  width: 100%;',
+      '  background: var(--bg-page);',
+      '  color: var(--ink-heading);',
+      '  border: 0;',
+      '  box-shadow: none;',
+      '  border-radius: 6px;',
+      '  padding: 7px 10px;',
+      '  font-family: inherit;',
+      '  font-size: 12.5px;',
+      '  line-height: 1.3;',
+      '  cursor: pointer;',
+      '}',
+      '.ma-select:hover { background: var(--bg-hover); }',
+      '.ma-panel .ma-input { border: 0; background: var(--bg-page); }',
       '.ma-input::placeholder { color: var(--ink-secondary); }',
       '.ma-filter-group { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0 8px; }',
       '.ma-filter-btn {',
@@ -693,8 +788,111 @@
       '.ma-status-pill[data-tone="warn"] { background: var(--amber-soft); color: var(--amber); }',
       '.ma-status-pill[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }',
       '.ma-status-pill[data-tone="info"] { background: var(--ghost-soft); color: var(--ghost-accent); }',
-      '.ma-canvas-wrap { position: relative; width: 100%; height: 204px; border-radius: 6px; background: var(--canvas-bg); overflow: hidden; }',
+      '.ma-canvas-wrap { position: relative; width: 100%; height: 210px; border-radius: 6px; background: var(--canvas-bg); overflow: hidden; cursor: ew-resize; }',
       '.ma-canvas-wrap canvas { display: block; width: 100%; height: 100%; }',
+      /* Non-blocking Spectator HUD Telemetry Strip & AI Ghost Timeline Scrubber */
+      '.ma-hud-strip {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px;',
+      '  flex-wrap: wrap;',
+      '  padding: 7px 10px;',
+      '  margin-bottom: 8px;',
+      '  border-radius: 6px;',
+      '  background: var(--bg-page);',
+      '  font-size: 11.5px;',
+      '}',
+      '.ma-hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }',
+      '.ma-hud-chip {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 4px;',
+      '  padding: 2px 7px;',
+      '  border-radius: 4px;',
+      '  background: var(--bg-surface);',
+      '  color: var(--ink-body);',
+      '  font-weight: 500;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-hud-chip strong { color: var(--ink-heading); font-weight: 650; }',
+      '.ma-hud-chip[data-tone="info"] { background: var(--ghost-soft); color: var(--ghost-accent); }',
+      '.ma-hud-chip[data-tone="warn"] { background: var(--amber-soft); color: var(--amber); }',
+      '.ma-hud-chip[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }',
+      '.ma-hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ghost-accent); display: inline-block; flex-shrink: 0; }',
+      '.ma-hud-dot[data-state="paused"] { background: var(--slate-muted); }',
+      '.ma-scrubber-box {',
+      '  margin-top: 8px;',
+      '  padding: 8px 10px;',
+      '  border-radius: 6px;',
+      '  background: var(--bg-page);',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 6px;',
+      '}',
+      '.ma-scrubber-row { display: flex; align-items: center; gap: 10px; }',
+      '.ma-scrubber {',
+      '  flex: 1 1 auto;',
+      '  width: 100%;',
+      '  height: 20px;',
+      '  margin: 0;',
+      '  border: 0;',
+      '  background: transparent;',
+      '  accent-color: var(--ghost-accent);',
+      '  cursor: pointer;',
+      '}',
+      '.ma-scrubber:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }',
+      '.ma-milestone-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }',
+      '.ma-milestone-btn {',
+      '  appearance: none;',
+      '  border: 0;',
+      '  box-shadow: none;',
+      '  background: var(--bg-surface);',
+      '  color: var(--ink-secondary);',
+      '  font-family: inherit;',
+      '  font-size: 11px;',
+      '  font-weight: 500;',
+      '  padding: 3px 7px;',
+      '  border-radius: 4px;',
+      '  cursor: pointer;',
+      '}',
+      '.ma-milestone-btn:hover { background: var(--bg-hover); color: var(--ink-heading); }',
+      '.ma-milestone-btn[aria-pressed="true"] { background: var(--ghost-soft); color: var(--ghost-accent); font-weight: 650; }',
+      '.ma-milestone-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }',
+      '.ma-thought-line {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px;',
+      '  flex-wrap: wrap;',
+      '  font-size: 11.5px;',
+      '  color: var(--ink-body);',
+      '  padding-top: 4px;',
+      '  border-top: 1px solid var(--hairline);',
+      '}',
+      '.ma-shortcut-sheet {',
+      '  margin-top: 8px;',
+      '  padding: 7px 10px;',
+      '  border-radius: 6px;',
+      '  background: var(--bg-page);',
+      '  display: flex;',
+      '  align-items: center;',
+      '  gap: 10px;',
+      '  flex-wrap: wrap;',
+      '  font-size: 11.5px;',
+      '  color: var(--ink-secondary);',
+      '}',
+      '.ma-shortcut-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }',
+      '.ma-kbd {',
+      '  display: inline-block;',
+      '  padding: 1px 5px;',
+      '  border-radius: 4px;',
+      '  background: var(--bg-selected);',
+      '  color: var(--ink-heading);',
+      '  font-family: var(--mono);',
+      '  font-size: 10.5px;',
+      '  font-weight: 600;',
+      '}',
       '.ma-canvas-caption { margin: 6px 2px 0; font-size: 11px; color: var(--ink-secondary); text-align: right; line-height: 1.4; }',
       '.ma-telemetry-grid {',
       '  display: grid;',
@@ -792,7 +990,7 @@
       '  .ma-title { font-size: 16px; }',
       '}',
       '@media (max-width: 768px) {',
-      '  .ma-btn, .ma-filter-btn, .ma-tab, .ma-game-item { min-height: 44px; min-width: 44px; }',
+      '  .ma-btn, .ma-filter-btn, .ma-tab, .ma-game-item, .ma-milestone-btn { min-height: 44px; min-width: 44px; }',
       '  .ma-input, .ma-select { font-size: 16px; min-height: 44px; }',
       '}',
       '@media (max-width: 640px) {',
@@ -859,6 +1057,9 @@
       trajectory: traj,
       tick: initialTick,
       playing: false,
+      playbackSpeed: 1,
+      liveFps: 60,
+      shortcutsOpen: false,
       settled: false,
       heartbeat: { ok: true, code: 'healthy', drift_ms: 120, label: '心跳正常', strikes: 0 },
       lastWallMs: 0,
@@ -1010,17 +1211,27 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Ghost shaded area up to curTick
-    ctx.beginPath();
-    ctx.moveTo(xAt(0), yAt(0));
-    for (var gi = 0; gi <= curTick; gi++) {
-      var gf = traj.ghost_frames[gi];
-      ctx.lineTo(xAt(gf.tick), yAt(gf.score_norm));
+    // Differential lead/lag band between player and ghost up to curTick
+    if (curTick >= 1) {
+      for (var bi = 0; bi < curTick; bi++) {
+        var p0 = traj.player_frames[bi];
+        var p1 = traj.player_frames[bi + 1];
+        var g0 = traj.ghost_frames[bi];
+        var g1 = traj.ghost_frames[bi + 1];
+        if (!p0 || !p1 || !g0 || !g1) continue;
+        var lead = ((p0.score_norm + p1.score_norm) - (g0.score_norm + g1.score_norm)) >= 0;
+        ctx.beginPath();
+        ctx.moveTo(xAt(p0.tick), yAt(p0.score_norm));
+        ctx.lineTo(xAt(p1.tick), yAt(p1.score_norm));
+        ctx.lineTo(xAt(g1.tick), yAt(g1.score_norm));
+        ctx.lineTo(xAt(g0.tick), yAt(g0.score_norm));
+        ctx.closePath();
+        ctx.fillStyle = lead
+          ? (isDark ? 'rgba(108, 160, 204, 0.14)' : 'rgba(43, 91, 132, 0.09)')
+          : (isDark ? 'rgba(224, 164, 88, 0.15)' : 'rgba(154, 91, 19, 0.10)');
+        ctx.fill();
+      }
     }
-    ctx.lineTo(xAt(curTick), yAt(0));
-    ctx.closePath();
-    ctx.fillStyle = ghostFill;
-    ctx.fill();
 
     // Ghost dashed line up to curTick
     ctx.beginPath();
@@ -1045,6 +1256,28 @@
     ctx.strokeStyle = playerColor;
     ctx.lineWidth = 2.4;
     ctx.stroke();
+
+    // Milestone inflection diamonds along track
+    var milestones = extractGhostMilestones(traj);
+    for (var mi = 0; mi < milestones.length; mi++) {
+      var ms = milestones[mi];
+      if (ms.kind === 'start' || ms.kind === 'end') continue;
+      var mf = traj.player_frames[ms.tick];
+      if (!mf) continue;
+      var mx = xAt(ms.tick);
+      var my = yAt(mf.score_norm);
+      ctx.save();
+      ctx.fillStyle = ms.kind === 'danger' ? dangerColor : warnColor;
+      ctx.globalAlpha = ms.tick <= curTick ? 0.92 : 0.42;
+      ctx.beginPath();
+      ctx.moveTo(mx, my - 4.5);
+      ctx.lineTo(mx + 4.5, my);
+      ctx.lineTo(mx, my + 4.5);
+      ctx.lineTo(mx - 4.5, my);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Current cursor vertical line
     var cx = Math.round(xAt(curTick)) + 0.5;
@@ -1192,29 +1425,33 @@
       addLog(game.paid_pve_allowed ? '冻结' : 'L0', 'switch:' + game.game_id, game.paid_pve_allowed ? '上限冻结 60' : '零成本免费局', game.paid_pve_allowed ? '-60 / +60' : '0');
     }
 
-    function stepOnce() {
-      if (state.tick >= state.trajectory.steps) {
-        stopTimers();
+    function stepBy(delta) {
+      var nextTick = clamp(state.tick + delta, 0, state.trajectory.steps);
+      if (nextTick === state.tick) {
+        if (delta > 0) stopTimers();
         render();
         return;
       }
-      state.tick += 1;
+      var prevTick = state.tick;
+      state.tick = nextTick;
       var frames = currentFrames();
-      var prev = { t_wall_ms: state.lastWallMs || 0, t_virtual_ms: (state.tick - 1) * 500, tick: state.tick - 1 };
-      var next = { t_wall_ms: (state.lastWallMs || 0) + 520, t_virtual_ms: state.tick * 500, tick: state.tick };
+      var prev = { t_wall_ms: state.lastWallMs || 0, t_virtual_ms: prevTick * 500, tick: prevTick };
+      var next = { t_wall_ms: (state.lastWallMs || 0) + Math.max(120, Math.round(520 / Math.max(1, state.playbackSpeed))), t_virtual_ms: state.tick * 500, tick: state.tick };
       state.lastWallMs = next.t_wall_ms;
-      var hb = evaluateHeartbeat(prev, next);
-      state.heartbeat = {
-        ok: hb.ok,
-        code: hb.code,
-        drift_ms: hb.drift_ms,
-        label: hb.label,
-        strikes: hb.ok ? state.heartbeat.strikes : state.heartbeat.strikes + 1
-      };
+      if (delta > 0) {
+        var hb = evaluateHeartbeat(prev, next);
+        state.heartbeat = {
+          ok: hb.ok,
+          code: hb.code,
+          drift_ms: hb.drift_ms,
+          label: hb.label,
+          strikes: hb.ok ? state.heartbeat.strikes : state.heartbeat.strikes + 1
+        };
+      }
       if (frames.player.terminal_state) {
         stopTimers();
       }
-      if (state.apiMode === 'live' && state.ledger.matchId && state.tick % 10 === 0) {
+      if (delta > 0 && state.apiMode === 'live' && state.ledger.matchId && state.tick % 10 === 0) {
         callApi('POST', '/api/v3/pve/session/' + encodeURIComponent(state.ledger.matchId) + '/heartbeat', {
           t_wall_ms: next.t_wall_ms,
           t_virtual_ms: next.t_virtual_ms,
@@ -1224,6 +1461,32 @@
         }).catch(function () {});
       }
       render();
+    }
+
+    function stepOnce() {
+      stepBy(1);
+    }
+
+    function scrubToTick(targetTick) {
+      stopTimers();
+      state.tick = clamp(Math.round(Number(targetTick || 0)), 0, state.trajectory.steps);
+      render();
+    }
+
+    function cycleSpeed(explicitSpeed) {
+      var speeds = [1, 2, 4];
+      if (explicitSpeed && speeds.indexOf(explicitSpeed) >= 0) {
+        state.playbackSpeed = explicitSpeed;
+      } else {
+        var idx = speeds.indexOf(state.playbackSpeed);
+        state.playbackSpeed = speeds[(idx + 1) % speeds.length];
+      }
+      if (state.playing) {
+        stopTimers();
+        togglePlay();
+      } else {
+        render();
+      }
     }
 
     function togglePlay() {
@@ -1239,13 +1502,15 @@
       }
       state.playing = true;
       var reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var baseMs = reduced ? 420 : Math.max(55, Math.round(220 / Math.max(1, state.playbackSpeed)));
+      state.liveFps = reduced ? 24 : 60;
       playTimer = setInterval(function () {
         if (destroyed) {
           stopTimers();
           return;
         }
         stepOnce();
-      }, reduced ? 420 : 220);
+      }, baseMs);
       render();
     }
 
@@ -1587,6 +1852,8 @@
       }
 
       var modeTagText = state.apiMode === 'live' ? '实时接口' : '本地预览数据';
+      var milestones = extractGhostMilestones(state.trajectory);
+      var tickInsight = describeGhostTickInsight(state.trajectory, state.tick, game);
 
       container.innerHTML =
         '<div class="ma-shell">' +
@@ -1664,8 +1931,36 @@
                     '<span class="ma-status-pill" data-tone="' + hbTone + '">' + escapeHtml(state.heartbeat.label) + ' (' + (state.heartbeat.drift_ms >= 0 ? '+' : '') + state.heartbeat.drift_ms + 'ms)</span>' +
                   '</div>' +
                 '</div>' +
-                '<div class="ma-canvas-wrap" id="maCanvasWrap"><canvas id="maGhostCanvas" aria-label="玩家与幽灵双轨标量得分曲线"></canvas></div>' +
-                '<p class="ma-canvas-caption">底部柱条 = danger_index（纯标量公开流 · 零暗牌泄露）</p>' +
+                '<div class="ma-hud-strip" aria-label="实时观战遥测条">' +
+                  '<div class="ma-hud-group ma-num">' +
+                    '<span class="ma-hud-chip"><span class="ma-hud-dot" data-state="' + (state.playing ? 'live' : 'paused') + '"></span><strong>' + (state.playing ? (state.liveFps + ' fps') : '就绪') + '</strong> · ' + state.playbackSpeed + '×</span>' +
+                    '<span class="ma-hud-chip" data-tone="' + tickInsight.leadTone + '">得分差 <strong>' + escapeHtml(tickInsight.leadText) + '</strong></span>' +
+                    '<span class="ma-hud-chip ma-mono">Seed <strong>#' + escapeHtml(state.seed) + '</strong></span>' +
+                    '<span class="ma-hud-chip">锚点 <strong>' + escapeHtml(state.trajectory.ghost_model) + '</strong></span>' +
+                  '</div>' +
+                  '<div class="ma-hud-group">' +
+                    '<button type="button" class="ma-btn ma-btn-quiet" id="maBtnSpeed" aria-label="切换回放倍速">' + state.playbackSpeed + '× 倍速</button>' +
+                    '<button type="button" class="ma-btn ma-btn-quiet" id="maBtnShortcuts" aria-expanded="' + (state.shortcutsOpen ? 'true' : 'false') + '">⌨ 快捷键</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ma-canvas-wrap" id="maCanvasWrap"><canvas id="maGhostCanvas" aria-label="玩家与幽灵双轨标量得分曲线，可点击拖动定位时间轴"></canvas></div>' +
+                '<div class="ma-scrubber-box" aria-label="AI 幽灵决策时间轴定位器">' +
+                  '<div class="ma-scrubber-row">' +
+                    '<span class="ma-mono" style="font-size:11px;color:var(--ink-secondary);flex-shrink:0;">T' + state.tick + '/' + state.trajectory.steps + '</span>' +
+                    '<input type="range" class="ma-scrubber" id="maGhostScrubber" min="0" max="' + state.trajectory.steps + '" value="' + state.tick + '" aria-label="拖动定位 AI 幽灵回放帧">' +
+                    '<span class="ma-mono" style="font-size:11px;color:var(--ink-secondary);flex-shrink:0;">' + (state.tick * 0.5).toFixed(1) + 's</span>' +
+                  '</div>' +
+                  '<div class="ma-milestone-row" role="group" aria-label="关键转折节点跳转">' +
+                    milestones.map(function (ms) {
+                      var activeMs = Math.abs(state.tick - ms.tick) <= 1;
+                      return '<button type="button" class="ma-milestone-btn ma-num" data-jump-tick="' + ms.tick + '" aria-pressed="' + (activeMs ? 'true' : 'false') + '">' + escapeHtml(ms.label) + '</button>';
+                    }).join('') +
+                  '</div>' +
+                  '<div class="ma-thought-line">' +
+                    '<span><strong style="color:var(--ink-heading);">幽灵态势研判：</strong>' + escapeHtml(tickInsight.summary) + '</span>' +
+                    '<span class="ma-mono" style="color:var(--ink-secondary);">纯标量公开流 · 0 暗牌泄露</span>' +
+                  '</div>' +
+                '</div>' +
                 '<div class="ma-telemetry-grid" aria-label="Telemetry Pulse 遥测读数">' +
                   '<div class="ma-tele-cell"><div class="ma-tele-k">score_norm</div><div class="ma-tele-v ma-num">' + frames.player.score_norm.toFixed(3) + '</div></div>' +
                   '<div class="ma-tele-cell"><div class="ma-tele-k">progress_pct</div><div class="ma-tele-v ma-num">' + frames.player.progress_pct.toFixed(1) + '%</div></div>' +
@@ -1681,6 +1976,18 @@
                   '<button type="button" class="ma-btn ma-btn-quiet" id="maBtnSettle">结算并生成战力卡</button>' +
                   '<button type="button" class="ma-btn" id="maBtnReset">重置</button>' +
                 '</div>' +
+                (state.shortcutsOpen
+                  ? '<div class="ma-shortcut-sheet" id="maShortcutSheet" role="region" aria-label="快捷键速查">' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">Space</kbd> 播放/暂停</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">←</kbd><kbd class="ma-kbd">→</kbd> 单步帧</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">Shift+←/→</kbd> ±10帧</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">1</kbd><kbd class="ma-kbd">2</kbd><kbd class="ma-kbd">4</kbd> 倍速</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">S</kbd> 结算战力卡</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">R</kbd> 重置</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">D</kbd> 深浅主题</span>' +
+                    '<span class="ma-shortcut-item"><kbd class="ma-kbd">?</kbd> 收起速查</span>' +
+                    '</div>'
+                  : '') +
                 (state.copyToast ? '<div class="ma-toast" role="status" data-tone="' + (state.copyToast.indexOf('拦截') >= 0 ? 'warn' : 'normal') + '">' + escapeHtml(state.copyToast) + '</div>' : '') +
               '</section>' +
 
@@ -1869,6 +2176,43 @@
       var btnReset = container.querySelector('#maBtnReset');
       if (btnReset) btnReset.addEventListener('click', resetArena);
 
+      var btnSpeed = container.querySelector('#maBtnSpeed');
+      if (btnSpeed) btnSpeed.addEventListener('click', function () { cycleSpeed(); });
+
+      var btnShortcuts = container.querySelector('#maBtnShortcuts');
+      if (btnShortcuts) {
+        btnShortcuts.addEventListener('click', function () {
+          state.shortcutsOpen = !state.shortcutsOpen;
+          render();
+        });
+      }
+
+      var scrubber = container.querySelector('#maGhostScrubber');
+      if (scrubber) {
+        scrubber.addEventListener('input', function (e) {
+          scrubToTick(e.target.value);
+        });
+      }
+
+      var msBtns = container.querySelectorAll('[data-jump-tick]');
+      Array.prototype.forEach.call(msBtns, function (btn) {
+        btn.addEventListener('click', function () {
+          scrubToTick(btn.getAttribute('data-jump-tick'));
+        });
+      });
+
+      var ghostCanvas = container.querySelector('#maGhostCanvas');
+      if (ghostCanvas) {
+        ghostCanvas.addEventListener('click', function (ev) {
+          var rect = ghostCanvas.getBoundingClientRect();
+          var padL = 42;
+          var padR = 16;
+          var plotW = Math.max(40, rect.width - padL - padR);
+          var ratio = clamp((ev.clientX - rect.left - padL) / plotW, 0, 1);
+          scrubToTick(Math.round(ratio * state.trajectory.steps));
+        });
+      }
+
       var btnEpoch = container.querySelector('#maBtnEpochCommit');
       if (btnEpoch) btnEpoch.addEventListener('click', function () { commitEpoch(false); });
       var btnEpochDup = container.querySelector('#maBtnEpochDup');
@@ -1981,8 +2325,42 @@
       scheduleRedraw();
     }
 
+    function onKeyDown(ev) {
+      if (destroyed || !container || !container.isConnected) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+        togglePlay();
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        stepBy(ev.shiftKey ? 10 : 1);
+      } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        stepBy(ev.shiftKey ? -10 : -1);
+      } else if (ev.key === '1' || ev.key === '2' || ev.key === '4') {
+        cycleSpeed(Number(ev.key));
+      } else if (ev.key === 's' || ev.key === 'S') {
+        settleAndGenerateCard();
+      } else if (ev.key === 'r' || ev.key === 'R') {
+        resetArena();
+      } else if (ev.key === 'd' || ev.key === 'D') {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        container.setAttribute('data-theme', state.theme);
+        if (opts.standalone && typeof document.documentElement !== 'undefined') {
+          document.documentElement.setAttribute('data-theme', state.theme);
+        }
+        render();
+      } else if (ev.key === '?') {
+        state.shortcutsOpen = !state.shortcutsOpen;
+        render();
+      }
+    }
+
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('resize', onWindowResize);
+      window.addEventListener('keydown', onKeyDown);
     }
 
     leaseTimer = setInterval(function () {
@@ -2030,6 +2408,7 @@
         if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
         if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
           window.removeEventListener('resize', onWindowResize);
+          window.removeEventListener('keydown', onKeyDown);
         }
         container.innerHTML = '';
       }

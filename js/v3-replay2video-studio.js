@@ -1120,12 +1120,12 @@
       '  background:var(--r2v-bg);color:var(--r2v-ink);min-height:100vh;line-height:1.5;',
       '  -webkit-font-smoothing:antialiased;box-sizing:border-box;',
       '}',
-      '.r2v-root[data-theme="dark"]{',
+      '.r2v-root[data-theme="dark"],html[data-theme="dark"] .r2v-root:not([data-theme="light"]),body.top8-dark-canvas .r2v-root:not([data-theme="light"]){',
       '  --r2v-bg:#111315;--r2v-surface:#181B1F;--r2v-hover:#21252A;--r2v-selected:#282D34;',
       '  --r2v-head:#F3F4F6;--r2v-ink:#D1D5DB;--r2v-muted:#9CA3AF;--r2v-line:#2A2F36;',
       '  --r2v-cta-bg:#F3F4F6;--r2v-cta-hover:#E5E7EB;--r2v-cta-fg:#111315;',
       '  --r2v-accent:#60A5FA;--r2v-accent-soft:#1D2735;--r2v-danger:#F87171;--r2v-danger-soft:#2B1D1F;',
-      '  --r2v-steel:#93B4D1;--r2v-focus:#60A5FA;',
+      '  --r2v-steel:#93B4D1;--r2v-focus:#60A5FA;color-scheme:dark;',
       '}',
       '.r2v-root *,.r2v-root *::before,.r2v-root *::after{box-sizing:border-box;}',
       '.r2v-shell{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start;max-width:1480px;margin:0 auto;}',
@@ -1339,8 +1339,22 @@
     var catalog = (Array.isArray(options.catalog) && options.catalog.length > 0 ? options.catalog : DEFAULT_CATALOG).slice();
     var powerCards = (Array.isArray(options.powerCards) && options.powerCards.length > 0 ? options.powerCards : DEFAULT_POWER_CARDS).map(computeSixAxes);
 
+    function detectHostTheme() {
+      if (typeof document === "undefined") return "light";
+      var docEl = document.documentElement;
+      if (docEl && docEl.getAttribute) {
+        var dt = docEl.getAttribute("data-theme");
+        if (dt === "dark" || dt === "light") return dt;
+      }
+      var bodyEl = document.body;
+      if (bodyEl && bodyEl.classList && (bodyEl.classList.contains("top8-dark-canvas") || bodyEl.classList.contains("dark"))) {
+        return "dark";
+      }
+      return "light";
+    }
+
     var state = {
-      theme: options.theme === "dark" ? "dark" : "light",
+      theme: (options.theme === "dark" || options.theme === "light") ? options.theme : detectHostTheme(),
       modeLabel: isFileProto ? "离线自包含 (file://)" : "本地自动探测",
       searchQuery: "",
       filter: "all",
@@ -1363,8 +1377,25 @@
 
     var queueCtrl = createQueueController({ maxJobs: 3, windowMs: 10 * 60 * 1000 });
     var chartResizeObs = null;
+    var hostThemeObs = null;
     var toastTimer = null;
     var lastFocusBeforeDrawer = null;
+
+    if (typeof MutationObserver === "function" && typeof document !== "undefined") {
+      hostThemeObs = new MutationObserver(function () {
+        var nextHostTheme = detectHostTheme();
+        if (nextHostTheme !== state.theme) {
+          state.theme = nextHostTheme;
+          render();
+        }
+      });
+      if (document.documentElement) {
+        hostThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+      }
+      if (document.body) {
+        hostThemeObs.observe(document.body, { attributes: true, attributeFilter: ["data-theme", "class"] });
+      }
+    }
 
     var root = document.createElement("div");
     root.className = "r2v-root";
@@ -2102,6 +2133,7 @@
     return {
       unmount: function () {
         if (chartResizeObs) chartResizeObs.disconnect();
+        if (hostThemeObs) hostThemeObs.disconnect();
         if (typeof document !== "undefined") document.removeEventListener("keydown", onKeydown);
         containerEl.innerHTML = "";
       },
