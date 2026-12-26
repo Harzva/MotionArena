@@ -120,6 +120,7 @@
     ledgerShowAll: false,
     ledgerOpen: false,
     tierBOpen: false,
+    philosophyOpen: false,
     search: '',
     selectedPresets: {}, // engine_id -> preset_id
     expandedEngines: {}, // engine_id -> boolean
@@ -1459,6 +1460,30 @@
       '.ma-sheet-note { font-size: 12px; color: var(--ma-muted); margin: 0; }',
       '.ma-sheet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }',
       '.ma-empty { padding: 28px 16px; text-align: center; background: var(--ma-surface); border-radius: 9px; color: var(--ma-muted); font-size: 13px; }',
+      /* Architecture Philosophy Collapsible Section (Codex Gray, zero green, zero bloat) */
+      '.ma-arch-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; background: var(--ma-bg); border-top: 1px solid var(--ma-hairline); }',
+      '.ma-arch-lead { margin: 0; font-size: 13px; color: var(--ma-body); line-height: 1.6; }',
+      '.ma-arch-lead strong { color: var(--ma-heading); }',
+      '.ma-arch-layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }',
+      '.ma-arch-card { background: var(--ma-surface); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }',
+      '.ma-arch-kicker { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-muted); }',
+      '.ma-arch-title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ma-heading); }',
+      '.ma-arch-desc { margin: 0; font-size: 12px; color: var(--ma-body); line-height: 1.55; }',
+      '.ma-arch-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }',
+      '.ma-arch-step { background: var(--ma-surface); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }',
+      '.ma-arch-step-num { font-family: var(--ma-font-mono); font-size: 11px; font-weight: 700; color: var(--ma-heading); }',
+      '.ma-arch-step-txt { font-size: 11.5px; color: var(--ma-body); line-height: 1.45; }',
+      '.ma-arch-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }',
+      '.ma-arch-mode { background: var(--ma-surface); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }',
+      '.ma-arch-code { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-heading); background: var(--ma-bg); padding: 4px 7px; border-radius: 4px; word-break: break-word; }',
+      '.ma-arch-axis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }',
+      '@media (max-width: 900px) {',
+      '  .ma-arch-layers, .ma-arch-modes, .ma-arch-axis { grid-template-columns: minmax(0, 1fr); }',
+      '  .ma-arch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '}',
+      '@media (max-width: 560px) {',
+      '  .ma-arch-flow { grid-template-columns: minmax(0, 1fr); }',
+      '}',
       '.ma-footer-note { font-size: 11.5px; color: var(--ma-muted); padding-top: 8px; border-top: 1px solid var(--ma-hairline); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }',
       /* Embedded Editorial Gallery Mode (used inside main #viewArena without duplicate chrome) */
       '.ma-portal-root.ma-portal-embedded { min-height: 0; background: transparent; }',
@@ -2557,6 +2582,70 @@
         '</section>'
       : '';
 
+    var totalPlayable = (summary.tier_s || 0) + (summary.tier_b || 0);
+    var h5TotalCount = Math.max(0, totalPlayable - 21);
+    var philosophySectionHtml =
+      '<section class="ma-section" id="maPhilosophySection" aria-labelledby="maPhilosophyHeading">' +
+        '<details class="ma-tier-b-details" id="maPhilosophyDetails"' + (state.philosophyOpen ? ' open' : '') + '>' +
+          '<summary class="ma-tier-b-summary" id="maPhilosophyHeading">' +
+            '<span>架构思想 · 为什么 ' + totalPlayable + ' 款游戏 ≠ ' + totalPlayable + ' 个工具 <span class="ma-nav-count ma-tabular">(题库 / 统一手柄 / 4 套考场底座)</span></span>' +
+            '<span class="ma-section-note">' + (state.philosophyOpen ? '点击收起' : '点击展开核心原理') + '</span>' +
+          '</summary>' +
+          (state.philosophyOpen
+            ? '<div class="ma-arch-body">' +
+                '<p class="ma-arch-lead"><strong>核心原则：游戏是题库，工具是统一手柄，Harness 是考场底座与智能体脚手架。</strong> 就像人类换 357 款游戏依然只用同一套键盘与鼠标，模型无需背诵 357 套专属工具——新游戏零改造成本入库，工具面恒定极简，分数彼此可比。</p>' +
+                '<div class="ma-arch-layers">' +
+                  '<div class="ma-arch-card">' +
+                    '<span class="ma-arch-kicker">LAYER 1 · ENVIRONMENT</span>' +
+                    '<h3 class="ma-arch-title">游戏 = 题库（' + totalPlayable + ' 道考卷）</h3>' +
+                    '<p class="ma-arch-desc">覆盖算血规划、实时微操、空间布局、概率博弈、社会心智与零样本泛化 6 大维度。只负责出题与客观裁定，不向模型注入自定义工具。</p>' +
+                  '</div>' +
+                  '<div class="ma-arch-card">' +
+                    '<span class="ma-arch-kicker">LAYER 2 · ACTION PROTOCOL</span>' +
+                    '<h3 class="ma-arch-title">工具 = 统一手柄（恒定 1~6 原语）</h3>' +
+                    '<p class="ma-arch-desc">全部 ' + h5TotalCount + ' 款 H5 复用同一套 6 个键鼠原语；15 款 Node/PvE 回合核仅需返回 1 个合法 action_id。即使扩到 1,000 款游戏，工具面也不膨胀。</p>' +
+                  '</div>' +
+                  '<div class="ma-arch-card">' +
+                    '<span class="ma-arch-kicker">LAYER 3 · EVAL &amp; AGENT HARNESS</span>' +
+                    '<h3 class="ma-arch-title">Harness = 4 套考场底座 + 双轴变量</h3>' +
+                    '<p class="ma-arch-desc">Node、PvE、Native 60Hz 与 Universal H5 四套底座充当模型的眼睛与双手；测模型时锁死同一脚手架，测脚手架时锁死同一模型。</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ma-arch-flow" aria-label="4步零OCR真机控制闭环">' +
+                  '<div class="ma-arch-step"><span class="ma-arch-step-num">01 · 零 OCR 读题</span><span class="ma-arch-step-txt">暂停游戏时钟，直接从 DOM / 引擎桥提取关卡、分数、按钮相对坐标 (nx, ny) 与实体状态 JSON。</span></div>' +
+                  '<div class="ma-arch-step"><span class="ma-arch-step-num">02 · 模型交答题卡</span><span class="ma-arch-step-txt">模型隔离于浏览器之外，仅审阅题面 JSON 并输出严格极简动作 JSON（禁止调壳或读文件）。</span></div>' +
+                  '<div class="ma-arch-step"><span class="ma-arch-step-num">03 · 真机注入执行</span><span class="ma-arch-step-txt">Harness 校验合法性后恢复时钟，通过引擎原生桥或 Playwright 真实键鼠事件替模型操作。</span></div>' +
+                  '<div class="ma-arch-step"><span class="ma-arch-step-num">04 · 物理演进记分</span><span class="ma-arch-step-txt">真实推进游戏物理帧，采集 score_delta、像素进度指纹与存活状态，全量写入开源 JSONL 日志。</span></div>' +
+                '</div>' +
+                '<div class="ma-arch-modes">' +
+                  '<div class="ma-arch-mode">' +
+                    '<span class="ma-arch-kicker">通用 H5 / 街机 / Vault（' + h5TotalCount + ' 款 · 94%）</span>' +
+                    '<code class="ma-arch-code">click_object · click_norm · drag_norm · press_key · hold_keys · wait_ticks</code>' +
+                  '</div>' +
+                  '<div class="ma-arch-mode">' +
+                    '<span class="ma-arch-kicker">Node 真核 &amp; PvE 回合（15 款）</span>' +
+                    '<code class="ma-arch-code">legal_actions 菜单选单 -&gt; {"action_id": "a0", "reason": "..."}</code>' +
+                  '</div>' +
+                  '<div class="ma-arch-mode">' +
+                    '<span class="ma-arch-kicker">原生 60Hz 竞技母引擎（6 款）</span>' +
+                    '<code class="ma-arch-code">宏观策略步进 / Code-as-Policy 策略函数毫秒级托管</code>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ma-arch-axis">' +
+                  '<div class="ma-arch-mode">' +
+                    '<span class="ma-arch-kicker">实验轴 A · 测模型能力（Bench-369）</span>' +
+                    '<span class="ma-arch-desc">强制锁死同一 Agent Harness + 同一工具白名单 + 同一随机种子，仅替换大模型，纯粹检验推理与规划上限。</span>' +
+                  '</div>' +
+                  '<div class="ma-arch-mode">' +
+                    '<span class="ma-arch-kicker">实验轴 B · 测智能体框架（Cross-Harness）</span>' +
+                    '<span class="ma-arch-desc">强制锁死同一模型基座 + 同一考题种子，仅替换脚手架（ReAct / Plan-Exec / Reflexion / Code-as-Policy），量化工程增益。</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            : '') +
+        '</details>' +
+      '</section>';
+
     var benchFilterBannerHtml = (state.dimensionFilter || state.waveFilter != null)
       ? '<div class="ma-bench-filter-bar">' +
           '<span class="ma-tabular">Bench-369 筛选生效：' +
@@ -2610,6 +2699,7 @@
             tierSSectionHtml +
             enginesSectionHtml +
             tierBSectionHtml +
+            philosophySectionHtml +
             '<footer class="ma-footer-note">' +
               '<span>MotionArena v3.1 · 零 OCR 确定性博弈评测基准（共 ' + (summary.tier_s + summary.tier_b) + ' 款可跑）</span>' +
               '<span class="ma-tabular">Tier-S ' + summary.tier_s + ' · 母引擎 ' + summary.parent_engines + ' (' + summary.folded_variants + ' 预设) · Tier-B ' + summary.tier_b + ' · Tier-D ' + summary.tier_d + '</span>' +
@@ -2695,6 +2785,16 @@
     if (enginesDetailsEl) {
       enginesDetailsEl.addEventListener('toggle', function () {
         state.enginesOpen = !!enginesDetailsEl.open;
+      });
+    }
+    var philDetailsEl = state.container.querySelector('#maPhilosophyDetails');
+    if (philDetailsEl) {
+      philDetailsEl.addEventListener('toggle', function () {
+        var nextOpen = !!philDetailsEl.open;
+        if (nextOpen !== state.philosophyOpen) {
+          state.philosophyOpen = nextOpen;
+          renderFull();
+        }
       });
     }
 
