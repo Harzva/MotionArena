@@ -1,0 +1,155 @@
+{
+  "schema": "motionarena.core6_manifest.v3",
+  "rule_semver": "3.0.0",
+  "obs_tier": "tier0_official",
+  "probe3_status": "completed",
+  "probe3_decision": "MOVE_WAKR_TO_EXHIBITION_ASSIGN_RAILS_SLOT3",
+  "wakr_disposition": "flagship_exhibition_special_event",
+  "slot3_decision_policy": "Keep wakr_ra2_gonghui in Slot #3 iff Probe 3 avg_tokens_per_match <= 80000 AND anchor score spread is clear; otherwise promote WAKR to flagship exhibition and use rails (fallback: caravan).",
+  "fallback_slot3_candidates": [
+    "rails",
+    "caravan"
+  ],
+  "games": [
+    {
+      "slot": 1,
+      "game_id": "magic_tower",
+      "title_zh": "经典魔塔 1–10F",
+      "title_en": "Classic Magic Tower 10F",
+      "category": "arithmetic_planning",
+      "rule_semver": "3.0.0",
+      "adapter_type": "node_turn",
+      "score_mode": "node_authoritative",
+      "replay_capture_mode": "deterministic_resim",
+      "clock_mode": "lockstep",
+      "decision_quantum_ticks": 1,
+      "max_decision_steps": 40,
+      "multi_seat_rotation": false,
+      "seat_count": 1,
+      "obs_tier": "tier0_official",
+      "aliases": [
+        "magic-tower",
+        "magic_tower_classic_10f",
+        "magic_tower_mini"
+      ]
+    },
+    {
+      "slot": 2,
+      "game_id": "waky_musket_brawl",
+      "title_zh": "火枪大乱斗 2D 实时微操",
+      "title_en": "Musket Brawl 2D Tactical Micro",
+      "category": "realtime_spatial_micro",
+      "rule_semver": "3.0.0",
+      "adapter_type": "node_turn",
+      "score_mode": "deterministic_js",
+      "replay_capture_mode": "lockstep_frame_stream",
+      "clock_mode": "realtime",
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 60,
+      "multi_seat_rotation": false,
+      "seat_count": 2,
+      "obs_tier": "tier0_official",
+      "aliases": [
+        "waky-musket-brawl",
+        "musket_brawl",
+        "musket-brawl",
+        "hqdld-musket-brawl",
+        "fc_tank",
+        "fc-tank",
+        "fc_tank_coop"
+      ]
+    },
+    {
+      "slot": 3,
+      "game_id": "rails",
+      "title_zh": "铁道计划",
+      "title_en": "Rails Network Planning",
+      "category": "spatial_network_planning",
+      "rule_semver": "3.0.0",
+      "adapter_type": "node_turn",
+      "score_mode": "node_authoritative",
+      "replay_capture_mode": "deterministic_resim",
+      "clock_mode": "lockstep",
+      "decision_quantum_ticks": 1,
+      "max_decision_steps": 133,
+      "multi_seat_rotation": true,
+      "seat_count": 2,
+      "obs_tier": "tier0_official",
+      "probe3_note": "WAKR moved to Flagship Exhibition (192,502 projected 180s 1P tokens @ q=12, 2.41x over 80,000 budget); rails assigned via Probe 3.",
+      "aliases": [
+        "botstudio_rails"
+      ]
+    },
+    {
+      "slot": 4,
+      "game_id": "doudizhu",
+      "title_zh": "复式斗地主",
+      "title_en": "Duplicate Doudizhu",
+      "category": "imperfect_info_team",
+      "rule_semver": "3.0.0",
+      "adapter_type": "node_turn",
+      "score_mode": "node_authoritative",
+      "replay_capture_mode": "deterministic_resim",
+      "clock_mode": "lockstep",
+      "decision_quantum_ticks": 1,
+      "max_decision_steps": 54,
+      "multi_seat_rotation": true,
+      "seat_count": 3,
+      "obs_tier": "tier0_official",
+      "aliases": [
+        "botstudio_doudizhu_duplicate",
+        "botstudio_doudizhu_native_v3"
+      ]
+    },
+    {
+      "slot": 5,
+      "game_id": "sealed_bid",
+      "title_zh": "暗标拍卖会",
+      "title_en": "Sealed-Bid Collector Auction",
+      "category": "game_theory_auction",
+      "rule_semver": "3.0.0",
+      "adapter_type": "node_turn",
+      "score_mode": "node_authoritative",
+      "replay_capture_mode": "deterministic_resim",
+      "clock_mode": "lockstep",
+      "decision_quantum_ticks": 1,
+      "max_decision_steps": 16,
+      "multi_seat_rotation": true,
+      "seat_count": 4,
+      "obs_tier": "tier0_official",
+      "aliases": [
+        "sealed-bid",
+        "sealed_bid_auction"
+      ]
+    },
+    {
+      "slot": 6,
+      "game_id": "qipashuo",
+      "title_zh": "AI 奇葩说 · 跑票辩论场",
+      "title_en": "AI Qipashuo Persuasion Debate",
+      "category": "social_persuasion",
+      "rule_semver": "3.0.0",
+      "adapter_type": "node_turn",
+      "score_mode": "node_authoritative",
+      "replay_capture_mode": "deterministic_resim",
+      "clock_mode": "lockstep",
+      "decision_quantum_ticks": 1,
+      "max_decision_steps": 12,
+      "multi_seat_rotation": true,
+      "seat_count": 2,
+      "obs_tier": "tier0_official",
+      "aliases": [
+        "qipashuo_debate",
+        "qipashuo-debate"
+      ]
+    }
+  ],
+  "harnesses": [
+    "zero_shot",
+    "react",
+    "workflow",
+    "plan_exec",
+    "reflexion",
+    "code_as_policy"
+  ]
+}

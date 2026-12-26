@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "iteration": "motionarena-leaderboard-v1",
+  "scope": "Mount real-time MotionArena-Bench v1.0 Leaderboard page (🏆 榜单 tab, Track A/B sortable table, 6-axis interactive radar chart, Cost/Token Pareto frontier scatter chart, per-game score matrix, and non-modal right-side Replay & CoT/Inner-OS Inspector Drawer with jump-to-Arena CTA) into MotionArena index.html via standalone zero-invasive plugin js/benchmark-leaderboard.js.",
+  "problem_evidence": [
+    "MotionArena previously had only an in-memory local simulator matrix (viewMatrix) without an OpenSkill Plackett-Luce leaderboard, 6-dimension capability radar, Pareto cost-efficiency frontier, or trace-backed CoT/Inner-OS replay drawer.",
+    "Initial #leaderboard deep-link load bounced back to #arena during index.html window.onload because initial hash interception expired before window.onload ran; fixed by holding hash interception until onload completes.",
+    "Initial linear X-axis on the Pareto scatter chart compressed 10 low-cost models ($0.003-$0.025) into the left 25% with overlapping labels; resolved by switching to logarithmic X scaling when dynamic range exceeds 6x plus multi-candidate bounding-box label de-collision."
+  ],
+  "components": [
+    {
+      "library": "BoardUI",
+      "component": "RadarChartCard (radar-chart-card.tsx)",
+      "source": "boardui-components/components/application/charts/radar-chart-card.tsx",
+      "version": "2025-11-27-snapshot",
+      "mode": "adapted",
+      "mechanism": "Multi-series translucent polygon fill with crisp outline stroke, axis labels displaying live numeric scores, hover/focus axis readout bar, and interactive legend spotlighting, re-implemented in zero-dependency vanilla SVG with ResizeObserver.",
+      "implementation": [
+        "js/benchmark-leaderboard.js"
+      ],
+      "reason": "MotionArena is a zero-build static vanilla HTML/JS site; directly installing TSX/Recharts is incompatible, so the interaction and layout mechanics were independently reproduced in accessible SVG."
+    },
+    {
+      "library": "BoardUI",
+      "component": "ScatterChartCard (scatter-chart-card.tsx)",
+      "source": "boardui-components/components/application/charts/scatter-chart-card.tsx",
+      "version": "2025-11-27-snapshot",
+      "mode": "adapted",
+      "mechanism": "Correlation scatter plot with hover/focus readout header, non-hovered point dimming, dynamic X/Y axis switchers (USD/Tokens vs Elo/Normalized Score), and highlighted Pareto frontier polyline.",
+      "implementation": [
+        "js/benchmark-leaderboard.js"
+      ],
+      "reason": "Provides scannable cost-vs-capability frontier analysis while keeping zero external runtime dependencies and full keyboard focusability."
+    },
+    {
+      "library": "AffectUI",
+      "component": "Review Checklist & Agent Trace Inspector Patterns",
+      "source": "affectui/guides/checklist.md",
+      "version": "2025-12-11-snapshot",
+      "mode": "reference",
+      "mechanism": "Real telemetry separation (showing explicit dashes for models lacking token telemetry), quiet flat tonal hierarchy, single-side border accents for CoT/Inner-OS reasoning blocks, and non-modal inspection without background lock.",
+      "implementation": [
+        "js/benchmark-leaderboard.js"
+      ],
+      "reason": "Ensures scientific honesty (zero fabricated token/cost zeros) and clean scannability of turn-by-turn reasoning logs."
+    },
+    {
+      "library": "Other",
+      "component": "UI-KB Codex Minimalism & Craft Brief (modal_sheet + chart_dashboard)",
+      "source": "ui-kb/references/design-workflow.md",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Frameless buttons (border: 0, box-shadow: none), flat tonal panel elevation, zero nested borders/gradients, WCAG 1.4.1 symbol+text status encoding with tabular-nums, non-modal right-side drawer with Esc close + Tab focus trap/restore, and >=44px mobile touch targets.",
+      "implementation": [
+        "js/benchmark-leaderboard.js",
+        "index.html"
+      ],
+      "reason": "Satisfies MotionArena dark slate institutional theme and ui-web.md / ui-kb audit gates with 0 hard failures."
+    },
+    {
+      "library": "BoardUI",
+      "component": "React DataGrid (data-grid.tsx)",
+      "source": "boardui-components/components/application/data-grid/data-grid.tsx",
+      "version": "2025-11-27-snapshot",
+      "mode": "considered_rejected",
+      "mechanism": "React-based DataGrid component requiring React 19 + bundler runtime.",
+      "implementation": [],
+      "reason": "MotionArena index.html runs directly over static HTTP and file:// without a bundler or React runtime; a lightweight accessible semantic HTML table with aria-sort and sticky first column is faster and offline-compatible."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "task_efficiency",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified in headless Playwright at 1440x900: Track A/B switch, 6-dimension filter chips, sortable columns, max-4 radar selection, Pareto X/Y switcher, matrix cell click -> Inspector Drawer -> jump-to-Arena CTA all complete in 1-2 clicks with 0 errors."
+    },
+    {
+      "dimension": "hierarchy",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified via high-res screenshots (1440x900, 768x900, 390x844, 320x568): hero bar -> 4 KPI summary cards -> Panel 1 table -> 2-column Radar + Pareto -> Panel 4 matrix -> non-modal right drawer with prominent single primary CTA."
+    },
+    {
+      "dimension": "typography_density",
+      "before": null,
+      "after": 2,
+      "evidence": "tabular-nums applied on all Elo, conservative rating, percentages, latencies, tokens, costs, and matrix scores; no text clipping across 11 control groups (compact_layout PASS across all 4 viewports)."
+    },
+    {
+      "dimension": "visual_system",
+      "before": null,
+      "after": 2,
+      "evidence": "Zero dark/military green anywhere; slate/zinc surfaces (#0a0a0c/#121318/#181a22) with cobalt/amber/violet/rose/cyan accents; minimal_ui audit reports 0 borderedControls, 0 nestedFrames, 0 decorativeShadows, 0 gradients on <main> across 181 controls."
+    },
+    {
+      "dimension": "feedback",
+      "before": null,
+      "after": 2,
+      "evidence": "Every status/delta combines symbols/arrows/text (🥇/🥈/🥉, ★ 最优, ▲ X.X%, ✓ 0.0%, ↑/↓/↕); hover and focus readouts update cleanly without stealing focus (hover_focus_guard PASS)."
+    },
+    {
+      "dimension": "motion_performance",
+      "before": null,
+      "after": 2,
+      "evidence": "Zero opacity:0 pre-hide (css_prehide_opacity PASS), prefers-reduced-motion disables transitions, SVG charts redraw synchronously on ResizeObserver without canvas blanking."
+    },
+    {
+      "dimension": "accessibility_responsive",
+      "before": null,
+      "after": 2,
+      "evidence": "0 horizontal overflow across 1440x900, 768x900, 390x844, 320x568; visible :focus-visible rings on 8/8 tested tab stops; Esc closes drawer and restores focus; all leaderboard & drawer controls >=44x44px on <=480px viewports."
+    },
+    {
+      "dimension": "truthfulness_professionalism",
+      "before": null,
+      "after": 2,
+      "evidence": "100% live data from benchmark/leaderboard.json (with file:// fallback via benchmark/leaderboard_data.js); untested games/dimensions explicitly display '—', and 6 models lacking token telemetry are explicitly marked '无 Token 遥测' and excluded from cost Pareto axes."
+    }
+  ],
+  "verification": [
+    {
+      "check": "ui-kb audit --url http://127.0.0.1:<port>/index.html#leaderboard --viewports 1440x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0, 0 hard failures across all 4 viewports; minimal_ui=0 on <main> (181 controls), compact_layout=PASS (11 groups), overflow=0px across 1440/768/390/320, focus_visible=PASS, hover_focus_guard=PASS, css_prehide_opacity=PASS, placeholder_as_label=PASS. Only 2 advisory touch_target_min warnings on pre-existing index.html header tab buttons (outside owned leaderboard controls)."
+    },
+    {
+      "check": "Headless Playwright interactive E2E click-through & screenshot inspection (1440x900, 768x900, 390x844, 320x568)",
+      "status": "PASS",
+      "evidence": "Verified live HTTP fetch (19 Track-A models, 15 Track-B entries, 61 matches, 66 clickable matrix cells), Track A/B toggle, dimension filtering, cost ascending sort, Pareto X/Y axis switch, matrix cell -> non-modal Inspector Drawer with 10 real turns & CoT/OS bubbles, Esc close + focus restore, Jump-to-Arena CTA switching to BotStudio Tank game, and offline file:// zero-blank fallback."
+    },
+    {
+      "check": "Non-regression on existing MotionArena games (magic_tower, qipashuo_debate, xmas_white_elephant)",
+      "status": "PASS",
+      "evidence": "All 3 modes load cleanly via selectGameFromMatrix with 0 pageErrors or consoleErrors; index.html diff restricted strictly to 2 deferred <script> lines with pre-edit backup archived."
+    }
+  ],
+  "limitations": [
+    "Pre-existing MotionArena header buttons (#tabBtnPromo, #tabBtnArena, #tabBtnMatrix, #tabBtnAdapter, #tabBtnAgent, #tabBtnWemedia, #tabBtnDirectory, #btnMobileMatrixJump) remain 24-27px tall on <=480px viewports because index.html CSS is outside this task's 2-line script-hook ownership; the injected #tabBtnLeaderboard and all 181 leaderboard/drawer controls enforce >=44px on mobile.",
+    "6 of 19 Track-A models originate from historical traces without token telemetry fields and are intentionally excluded from the Pareto cost/token scatter plot rather than plotted at a misleading $0 cost."
+  ]
+}

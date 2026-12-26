@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  MotionArena M4 Pulse Daemon Templates (TEMPLATE ONLY — DO NOT AUTO-INSTALL)
+  Replace placeholders before installing into your LaunchAgents directory:
+    __NODE_BIN__         : absolute path to Node.js >= 20 binary
+    __MOTIONARENA_ROOT__ : absolute path to MotionArena workspace root
+    __LOG_DIR__          : absolute path to writable log directory
+  Timezone note: launchd StartCalendarInterval uses local macOS wall clock (CST UTC+8).
+  Default safety mode keeps --dry-run enabled so production catalogs are never mutated.
+-->
+
+<!-- 1) Weekly IQ Canary — Every Sunday 03:00 CST -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.motionarena.pulse.weekly-iq-canary</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE_BIN__</string>
+    <string>__MOTIONARENA_ROOT__/upgrade-v3/s4-bench-harness/weekly_monthly_pulse.mjs</string>
+    <string>--mode</string>
+    <string>weekly</string>
+    <string>--dry-run</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__MOTIONARENA_ROOT__/upgrade-v3/s4-bench-harness</string>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key>
+    <integer>0</integer>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>__LOG_DIR__/motionarena-weekly-canary.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG_DIR__/motionarena-weekly-canary.err.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
+
+<!-- 2) Monthly OOD-5 Blind Rotation + 30-Day Tier-B Hygiene — 1st of Month 04:00 CST -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.motionarena.pulse.monthly-ood-hygiene</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE_BIN__</string>
+    <string>__MOTIONARENA_ROOT__/upgrade-v3/s4-bench-harness/weekly_monthly_pulse.mjs</string>
+    <string>--mode</string>
+    <string>all</string>
+    <string>--dry-run</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__MOTIONARENA_ROOT__/upgrade-v3/s4-bench-harness</string>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Day</key>
+    <integer>1</integer>
+    <key>Hour</key>
+    <integer>4</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>__LOG_DIR__/motionarena-monthly-ood-hygiene.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG_DIR__/motionarena-monthly-ood-hygiene.err.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

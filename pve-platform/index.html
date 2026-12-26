@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚔️ 人机对战台 v2.0（Human vs LLM Arena）· MotionArena</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23191C1D'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='17' fill='%23FFFFFF'%3EM%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-page: #FFFFFF;
+      --bg-surface: #F9F9F9;
+      --bg-subtle: #F3F3F3;
+      --bg-selected: #EEEFEF;
+      --bg-input: #FFFFFF;
+      --text-heading: #202123;
+      --text-body: #4E5052;
+      --text-muted: #646669;
+      --divider: #E5E6E8;
+      --input-line: #C8CBD0;
+      --cta-bg: #191C1D;
+      --cta-hover: #343839;
+      --cta-text: #FFFFFF;
+      --official-bg: #FEF6E7;
+      --official-ink: #8C4E0A;
+      --byok-bg: #EDF3FF;
+      --byok-ink: #1E40AF;
+      --live-bg: #EBF5FF;
+      --live-ink: #0B5394;
+      --live-accent: #0284C7;
+      --violet-bg: #F4F1FF;
+      --violet-ink: #5B21B6;
+      --frost-bg: #EFF8FF;
+      --frost-ink: #075985;
+      --fire-accent: #EA580C;
+      --danger-bg: #FEF2F2;
+      --danger-ink: #B42318;
+      --focus-ring: #2563EB;
+      --board-bg: #F4EFE6;
+      --board-line: #AFA799;
+      --board-hover: rgba(25, 28, 29, 0.12);
+      --stone-human: #191C1D;
+      --stone-human-ring: #191C1D;
+      --stone-ai: #FFFFFF;
+      --stone-ai-ring: #767A80;
+      --stone-last: #D94826;
+      --vote-human: #2563EB;
+      --vote-ai: #C27803;
+      --backdrop: rgba(17, 19, 21, 0.52);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #111315;
+      --bg-surface: #181B1F;
+      --bg-subtle: #20242B;
+      --bg-selected: #2B3039;
+      --bg-input: #111315;
+      --text-heading: #F2F4F7;
+      --text-body: #D0D5DD;
+      --text-muted: #98A2B3;
+      --divider: #2A2F37;
+      --input-line: #434B57;
+      --cta-bg: #F2F4F7;
+      --cta-hover: #FFFFFF;
+      --cta-text: #111315;
+      --official-bg: #2B2214;
+      --official-ink: #F5B951;
+      --byok-bg: #162338;
+      --byok-ink: #82B6FF;
+      --live-bg: #10253A;
+      --live-ink: #5CC8FF;
+      --live-accent: #38BDF8;
+      --violet-bg: #221A38;
+      --violet-ink: #C4B5FD;
+      --frost-bg: #122130;
+      --frost-ink: #7DD3FC;
+      --fire-accent: #FB923C;
+      --danger-bg: #2F1719;
+      --danger-ink: #F97066;
+      --focus-ring: #82B6FF;
+      --board-bg: #1E2126;
+      --board-line: #4C5361;
+      --board-hover: rgba(242, 244, 247, 0.14);
+      --stone-human: #12151A;
+      --stone-human-ring: #6E7785;
+      --stone-ai: #F2F4F7;
+      --stone-ai-ring: #98A2B3;
+      --stone-last: #F97066;
+      --vote-human: #5B9BFF;
+      --vote-ai: #E6A13B;
+      --backdrop: rgba(8, 10, 12, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a, button, input, select, textarea, [tabindex="0"], [role="tab"], [role="gridcell"] {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-body);
+      white-space: normal;
+      text-align: center;
+      transition: background-color 150ms cubic-bezier(0.2, 0.7, 0.3, 1), color 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    button:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-heading);
+    }
+
+    button:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
+      font-weight: 600;
+      padding: 8px 13px;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--cta-hover);
+      color: var(--cta-text);
+    }
+
+    .btn-soft {
+      background-color: var(--bg-subtle);
+      color: var(--text-heading);
+    }
+
+    .btn-soft:hover {
+      background-color: var(--bg-selected);
+    }
+
+    .btn-accent-soft {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+      font-weight: 600;
+    }
+
+    .btn-accent-soft:hover {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+      filter: brightness(0.95);
+    }
+
+    .btn-inline-link {
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .btn-danger-soft {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      font-weight: 600;
+    }
+
+    .btn-danger-soft:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      filter: brightness(0.96);
+    }
+
+    /* 1. Top Account & Quota Status Strip */
+    .top-strip {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--divider);
+      padding: 9px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-subtle);
+      color: var(--text-heading);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .back-link:hover {
+      background-color: var(--bg-selected);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .account-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .account-group {
+      display: contents;
+    }
+
+    .account-group[hidden] {
+      display: none !important;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .tag-byok {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+    }
+
+    .tag-official {
+      background-color: var(--official-bg);
+      color: var(--official-ink);
+    }
+
+    .tag-live {
+      background-color: var(--live-bg);
+      color: var(--live-ink);
+    }
+
+    .tag-violet {
+      background-color: var(--violet-bg);
+      color: var(--violet-ink);
+    }
+
+    .tag-neutral {
+      background-color: var(--bg-subtle);
+      color: var(--text-heading);
+    }
+
+    .tag-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+    }
+
+    .account-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-heading);
+    }
+
+    /* 2. Main 3-Column Workbench Shell */
+    .arena-shell {
+      display: grid;
+      grid-template-columns: 326px minmax(0, 1fr) 304px;
+      align-items: start;
+      min-height: calc(100vh - 54px);
+    }
+
+    /* Left Config Rail */
+    .config-rail {
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--divider);
+      padding: 12px 15px 24px;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: 0.01em;
+    }
+
+    .section-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Segmented Track Tabs (Flat Continuous Surface) */
+    .track-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .track-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      text-align: left;
+      color: var(--text-muted);
+    }
+
+    .track-tab-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: inherit;
+    }
+
+    .track-tab-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .track-tab[aria-selected="true"] {
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+    }
+
+    .track-tab[aria-selected="true"] .track-tab-sub {
+      color: var(--text-body);
+    }
+
+    /* Live Magpie Engine Control Panel inside Official Track */
+    .engine-panel {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+
+    .engine-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .engine-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 7px;
+    }
+
+    .engine-opt {
+      padding: 6px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .engine-opt[aria-pressed="true"] {
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+    }
+
+    .engine-caption {
+      margin: 6px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Notice Banner */
+    .callout-bar {
+      background-color: var(--official-bg);
+      color: var(--official-ink);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .callout-bar.is-byok {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+    }
+
+    .callout-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    /* Official Model List */
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .model-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      text-align: left;
+      background-color: transparent;
+    }
+
+    .model-row:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .model-row[aria-pressed="true"] {
+      background-color: var(--bg-selected);
+      color: var(--text-heading);
+    }
+
+    .model-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .model-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      word-break: break-word;
+    }
+
+    .model-tier {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .model-row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+
+    .cost-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background-color: var(--official-bg);
+      color: var(--official-ink);
+    }
+
+    .cost-chip.is-free {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+    }
+
+    .lock-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    /* BYOK Presets & Form */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      font-size: 12px;
+      padding: 5px 9px;
+      background-color: var(--bg-subtle);
+      color: var(--text-body);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      border: 0;
+      border-bottom: 1.5px solid var(--input-line);
+      border-radius: 6px 6px 2px 2px;
+      background-color: var(--bg-input);
+      color: var(--text-heading);
+      padding: 6px 9px;
+      font-size: 13px;
+      line-height: 1.4;
+      transition: border-color 140ms ease;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      border-bottom-color: var(--focus-ring);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 52px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background-color: var(--bg-page);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-heading);
+      cursor: pointer;
+      margin: 6px 0 8px;
+    }
+
+    .checkbox-row:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--focus-ring);
+      flex: 0 0 auto;
+    }
+
+    .field-note {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .privacy-note {
+      color: var(--byok-ink);
+      font-weight: 500;
+    }
+
+    .fighter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .saved-fighters-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .fighter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .fighter-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-subtle);
+    }
+
+    .fighter-item.is-active {
+      background-color: var(--bg-selected);
+    }
+
+    .fighter-info {
+      min-width: 0;
+      flex: 1 1 130px;
+    }
+
+    .fighter-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      word-break: break-word;
+    }
+
+    .fighter-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .fighter-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Center Playable Stage */
+    .stage-column {
+      background-color: var(--bg-page);
+      padding: 12px 18px 28px;
+      min-width: 0;
+    }
+
+    /* 6-Game Selector Grid (6x1 desktop -> 3x2 tablet -> 2x3 mobile, ZERO orphans!) */
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--bg-surface);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .game-tab {
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      line-height: 1.3;
+    }
+
+    .game-tab[aria-selected="true"] {
+      background-color: var(--bg-selected);
+      color: var(--text-heading);
+    }
+
+    .match-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 10px;
+      padding: 6px 0 10px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .opponent-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      min-width: 0;
+    }
+
+    .opponent-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+      word-break: break-word;
+    }
+
+    .match-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Per-turn Billing / Zero-fee Receipt Strip */
+    .receipt-strip {
+      margin: 10px 0 12px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      color: var(--text-heading);
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+    }
+
+    .receipt-strip.is-official {
+      background-color: var(--official-bg);
+      color: var(--official-ink);
+    }
+
+    .receipt-strip.is-byok {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+    }
+
+    .receipt-strip.is-live {
+      background-color: var(--live-bg);
+      color: var(--live-ink);
+    }
+
+    .receipt-strip.is-error {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+    }
+
+    .receipt-main {
+      font-weight: 600;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .game-panel {
+      background-color: var(--bg-surface);
+      border-radius: 10px;
+      padding: 13px;
+      min-width: 0;
+    }
+
+    .panel-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .panel-meta-row strong {
+      color: var(--text-heading);
+    }
+
+    /* ── Game 1: Gomoku 9x9 ── */
+    .gomoku-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .gomoku-frame {
+      width: min(100%, 396px);
+      background-color: var(--board-bg);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .gomoku-col-labels {
+      display: grid;
+      grid-template-columns: 18px repeat(9, minmax(0, 1fr));
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .gomoku-body {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .gomoku-row-labels {
+      display: grid;
+      grid-template-rows: repeat(9, 1fr);
+      align-items: center;
+      justify-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .gomoku-grid-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .gomoku-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .gomoku-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-rows: repeat(9, minmax(0, 1fr));
+      width: 100%;
+      height: 100%;
+    }
+
+    .gomoku-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gomoku-cell:hover::after {
+      content: "";
+      width: 58%;
+      height: 58%;
+      border-radius: 50%;
+      background-color: var(--board-hover);
+    }
+
+    .gomoku-cell.has-stone {
+      cursor: default;
+    }
+
+    .gomoku-cell.has-stone:hover::after {
+      content: none;
+    }
+
+    .stone-human-svg,
+    .stone-ai-svg {
+      width: 82%;
+      height: 82%;
+      display: block;
+    }
+
+    .gomoku-cell.is-win {
+      background-color: var(--official-bg);
+    }
+
+    /* ── Game 2: Prisoner's Dilemma ── */
+    .payoff-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-page);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .score-banner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .score-tile {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .score-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: 1.2;
+    }
+
+    .gt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gt-btn {
+      flex: 1 1 160px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .gt-btn-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .gt-btn-sub {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 400;
+    }
+
+    .gt-history {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gt-round-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-page);
+      font-size: 13px;
+    }
+
+    /* ── Game 3: Qipashuo Debate ── */
+    .debate-motion {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .debate-topic {
+      margin: 0 0 5px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: 1.4;
+    }
+
+    .debate-stances {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .vote-meter {
+      margin-bottom: 10px;
+    }
+
+    .vote-labels {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+      margin-bottom: 5px;
+    }
+
+    .vote-track {
+      height: 11px;
+      border-radius: 6px;
+      background-color: var(--vote-ai);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .vote-fill-human {
+      height: 100%;
+      background-color: var(--vote-human);
+      transition: width 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .debate-transcript {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .speech-item {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background-color: var(--bg-page);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .speech-item.is-ai {
+      background-color: var(--bg-subtle);
+    }
+
+    .speech-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      padding: 5px 9px;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+    }
+
+    .chip-btn:hover {
+      background-color: var(--bg-selected);
+    }
+
+    /* ── Game 4: Christmas Gift Steal (pve_xmas_gift) ── */
+    .xmas-seats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 11px;
+      align-items: start;
+    }
+
+    .xmas-seat-card {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .xmas-seat-card.is-human {
+      background-color: var(--byok-bg);
+    }
+
+    .xmas-seat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .xmas-seat-gift {
+      font-size: 12px;
+      color: var(--text-body);
+      line-height: 1.35;
+      min-height: 32px;
+      word-break: break-word;
+    }
+
+    .xmas-seat-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .xmas-gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    .xmas-gift-card {
+      background-color: var(--bg-page);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .xmas-gift-card.is-closed {
+      background-color: var(--official-bg);
+    }
+
+    .xmas-gift-card.is-mine {
+      background-color: var(--byok-bg);
+    }
+
+    .xmas-gift-card.is-locked {
+      background-color: var(--bg-subtle);
+    }
+
+    .xmas-gift-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .xmas-gift-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .xmas-gift-owner {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .xmas-gift-btn {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 9px;
+    }
+
+    .xmas-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-page);
+    }
+
+    .mini-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .mini-feed-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 10px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .mini-feed-row.is-alert {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      font-weight: 600;
+    }
+
+    /* ── Game 5: Blizzard Campfire Survival (pve_blizzard) ── */
+    .blizzard-canvas-wrap {
+      width: 100%;
+      height: 248px;
+      border-radius: 9px;
+      background-color: var(--bg-page);
+      overflow: hidden;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .blizzard-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .blizzard-survivors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    .survivor-card {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .survivor-card.is-human {
+      background-color: var(--byok-bg);
+    }
+
+    .survivor-card.is-dead {
+      background-color: var(--bg-subtle);
+      opacity: 0.78;
+    }
+
+    .survivor-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .temp-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .temp-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background-color: var(--fire-accent);
+      transition: width 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .temp-bar-fill.is-cool {
+      background-color: var(--live-accent);
+    }
+
+    .temp-bar-fill.is-critical {
+      background-color: var(--danger-ink);
+    }
+
+    .survivor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .blizzard-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bliz-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .shove-targets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ── Game 6: Classic Magic Tower Speedrun (pve_magic_tower) ── */
+    .tower-hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    .tower-hud-card {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tower-hud-card.is-human {
+      background-color: var(--byok-bg);
+    }
+
+    .tower-hud-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .tower-hp-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .tower-hp-fill {
+      height: 100%;
+      border-radius: 4px;
+      background-color: var(--vote-human);
+      transition: width 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .tower-hp-fill.is-ai {
+      background-color: var(--vote-ai);
+    }
+
+    .tower-hp-fill.is-low {
+      background-color: var(--danger-ink);
+    }
+
+    .tower-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .tower-rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    .tower-room-btn {
+      width: 100%;
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .tower-room-btn:hover:not(:disabled) {
+      background-color: var(--bg-selected);
+    }
+
+    .tower-room-btn.is-cleared {
+      background-color: var(--bg-subtle);
+      opacity: 0.65;
+    }
+
+    .tower-room-btn.is-boss {
+      background-color: var(--violet-bg);
+    }
+
+    .tower-room-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tower-room-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .tower-room-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .tower-dmg-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--official-bg);
+      color: var(--official-ink);
+    }
+
+    .tower-dmg-tag.is-safe {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+    }
+
+    .tower-dmg-tag.is-lethal {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+    }
+
+    /* AI Inner OS Bubble Panel */
+    .ai-os-panel {
+      background-color: var(--bg-surface);
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+
+    .ai-os-bubble {
+      margin: 7px 0 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+      font-size: 13px;
+      line-height: 1.55;
+      border-left: 3px solid var(--focus-ring);
+      word-break: break-word;
+    }
+
+    .turn-log {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .turn-log-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 10px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      font-size: 12px;
+    }
+
+    /* Right Telemetry & Community AI Arena Rail */
+    .telemetry-rail {
+      background-color: var(--bg-surface);
+      border-left: 1px solid var(--divider);
+      padding: 12px 15px 24px;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      min-width: 0;
+    }
+
+    .rail-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rail-tab {
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+    }
+
+    .rail-tab[aria-selected="true"] {
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+    }
+
+    .rail-block {
+      padding-bottom: 13px;
+      margin-bottom: 13px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .rail-block:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-page);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stat-v {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .stat-v.is-text {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .rank-list,
+    .ledger-list,
+    .community-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rank-row,
+    .ledger-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      font-size: 12px;
+    }
+
+    .community-card {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .community-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+    }
+
+    .community-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-heading);
+      word-break: break-word;
+    }
+
+    .community-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .community-persona {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .community-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ledger-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1 1 130px;
+    }
+
+    .ledger-title {
+      font-weight: 600;
+      color: var(--text-heading);
+      word-break: break-word;
+    }
+
+    .ledger-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ledger-delta {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .delta-plus {
+      color: var(--byok-ink);
+    }
+
+    .delta-minus {
+      color: var(--official-ink);
+    }
+
+    .delta-zero {
+      color: var(--text-muted);
+    }
+
+    .empty-note {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Accessible Modals (Auth + Battle Card) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: var(--backdrop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      width: min(100%, 420px);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      border-radius: 12px;
+      padding: 18px 20px 20px;
+      animation: modalScaleIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-dialog.is-card-modal {
+      width: min(100%, 500px);
+    }
+
+    @keyframes modalScaleIn {
+      from {
+        transform: scale(0.95);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .modal-close {
+      padding: 6px 10px;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .modal-desc {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .auth-tab {
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+    }
+
+    .auth-tab[aria-selected="true"] {
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+    }
+
+    .alert-box {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .modal-submit {
+      width: 100%;
+      padding: 10px 14px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .battle-card-preview-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bg-surface);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .battle-card-canvas {
+      display: block;
+      width: min(100%, 340px);
+      height: auto;
+      aspect-ratio: 4 / 5;
+      border-radius: 8px;
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .sr-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 6px 0 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1359px) {
+      .game-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1239px) {
+      .arena-shell {
+        grid-template-columns: 312px minmax(0, 1fr);
+      }
+
+      .telemetry-rail {
+        grid-column: 1 / -1;
+        position: static;
+        border-left: 0;
+        border-top: 1px solid var(--divider);
+      }
+
+      .telemetry-split {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+
+      .telemetry-split .rail-block {
+        border-bottom: 0;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .arena-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .config-rail {
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--divider);
+      }
+
+      .telemetry-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .xmas-seats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .game-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .xmas-gifts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tower-rooms-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .blizzard-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-strip {
+        padding: 9px 12px;
+      }
+
+      .config-rail,
+      .stage-column,
+      .telemetry-rail {
+        padding: 12px;
+      }
+
+      button,
+      .back-link,
+      .checkbox-row,
+      [role="button"],
+      input[type="submit"] {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      .gomoku-frame {
+        padding: 6px;
+      }
+
+      .tower-hud-grid,
+      .blizzard-survivors-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      button,
+      .back-link,
+      .field-input,
+      .field-textarea,
+      .modal-dialog {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    /* MotionArena v3 Frameless Expansion Workbench (PvE Ghost + 9 BotStudio Node Kernels) */
+    .v3-expansion-shell {
+      border-top: 1px solid var(--divider);
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    .v3-exp-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 18px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .v3-exp-copy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+      min-width: 0;
+    }
+
+    .v3-exp-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+    }
+
+    .v3-exp-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .v3-exp-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+    }
+
+    .v3-exp-tab {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .v3-exp-tab:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-heading);
+    }
+
+    .v3-exp-tab[aria-selected="true"] {
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+    }
+
+    .v3-exp-stage {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: clip;
+    }
+
+    .v3-exp-stage .ma-root,
+    .v3-exp-stage .ma-v3-root,
+    .v3-exp-stage .ma-v3-shell,
+    .v3-exp-stage .ma-v3-sidebar,
+    .v3-exp-stage .ma-v3-stage {
+      min-height: auto;
+    }
+
+    @media (max-width: 480px) {
+      .v3-exp-bar {
+        padding: 10px 12px;
+      }
+
+      .v3-exp-tab {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Account & Quota Status Strip -->
+  <header class="top-strip">
+    <div class="brand-group">
+      <a id="backToArenaLink" class="back-link" href="http://127.0.0.1:8788/#promo">← 返回 MotionArena</a>
+      <a id="top8LabQuickLink" class="back-link" href="/arena#top8">Top-8 竞技实验室 ↗</a>
+      <h1 class="brand-title">⚔️ 人机对战台</h1>
+      <span class="brand-sub">Human vs LLM Arena v2.0 · 6 大实机对战</span>
+    </div>
+
+    <div class="account-strip" role="region" aria-label="账号与额度状态">
+      <div id="guestStrip" class="account-group">
+        <span class="status-tag tag-byok">游客模式 · BYOK 免登直玩 / 0 平台费</span>
+        <button id="openAuthModalBtn" type="button" class="btn-primary">登录 / 注册领 100 点官方额度</button>
+      </div>
+
+      <div id="authedStrip" class="account-group" hidden>
+        <div class="account-meta">
+          <span id="navUsername" class="status-tag tag-neutral">玩家</span>
+          <span class="status-tag tag-official">🪙 余额 <strong id="navBalance" class="num">100</strong> 点</span>
+          <span class="status-tag tag-byok">Elo <strong id="navElo" class="num">1200</strong></span>
+        </div>
+        <button id="topupDemoBtn" type="button" class="btn-soft">充值体验点数</button>
+        <button id="logoutBtn" type="button">退出登录</button>
+      </div>
+
+      <button id="themeToggleBtn" type="button" class="btn-soft" aria-pressed="false">深色模式</button>
+    </div>
+  </header>
+
+  <!-- 2. Main Workbench -->
+  <main class="arena-shell">
+    <!-- Left Rail: Dual-Track AI Opponent Config Panel -->
+    <aside class="config-rail" aria-label="双轨 AI 对手配置面板">
+      <div class="section-head">
+        <h2 class="section-title">双轨 AI 对手配置</h2>
+        <span class="section-caption">官方额度 / 自带订阅</span>
+      </div>
+
+      <div class="track-tabs" role="tablist" aria-label="选择 AI 计费通道">
+        <button id="tabOfficial" type="button" class="track-tab" role="tab" aria-selected="true" aria-controls="panelOfficial">
+          <span class="track-tab-title">🪙 官方托管模型</span>
+          <span class="track-tab-sub">需登录 · 按回合扣额度</span>
+        </button>
+        <button id="tabByok" type="button" class="track-tab" role="tab" aria-selected="false" aria-controls="panelByok">
+          <span class="track-tab-title">🔑 自带订阅 / BYOK</span>
+          <span class="track-tab-sub">免登直连 · 0 平台费</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Official Managed Models -->
+      <section id="panelOfficial" role="tabpanel" aria-labelledby="tabOfficial">
+        <!-- Live Magpie Official Engine Status Pill & Switch -->
+        <div class="engine-panel" aria-label="官方托管模型推理引擎">
+          <div class="engine-head">
+            <span id="magpieStatusPill" class="status-tag tag-live">⚡ 探测 Magpie 网关中…</span>
+          </div>
+          <div id="engineModeSwitch" class="engine-switch" role="group" aria-label="选择官方推理模式">
+            <button id="engineLiveBtn" type="button" class="engine-opt" data-engine-mode="live" aria-pressed="true">⚡ 真实大模型推理 (Live)</button>
+            <button id="engineSandboxBtn" type="button" class="engine-opt" data-engine-mode="sandbox" aria-pressed="false">🧪 极速本地演示 (Sandbox)</button>
+          </div>
+          <p id="engineModeCaption" class="engine-caption">官方付费模型支持经本机 Magpie 真实大模型推理，也可切至极速沙盒演示。</p>
+        </div>
+
+        <div id="officialLockNotice" class="callout-bar">
+          <div><strong>需登录后使用官方额度</strong>：官方旗舰模型消耗平台真实算力，注册即赠 <strong class="num">100</strong> 点官方体验额度；不登录也可切到 BYOK 免登直玩。</div>
+          <div class="callout-actions">
+            <button id="noticeLoginBtn" type="button" class="btn-inline-link">登录领 100 点</button>
+            <button id="noticeSwitchByokBtn" type="button" class="btn-inline-link">切到 BYOK 免登直玩</button>
+          </div>
+        </div>
+
+        <div id="officialModelList" class="model-list" role="group" aria-label="官方托管模型列表"></div>
+      </section>
+
+      <!-- Tab 2: BYOK Custom AI -->
+      <section id="panelByok" role="tabpanel" aria-labelledby="tabByok" hidden>
+        <div class="callout-bar is-byok">
+          <strong>免登直连 · 平台费 ¥0</strong>：支持自有订阅 API、本地 Ollama 或零密钥离线试玩；可勾选公开挂擂接受他人踢馆。
+        </div>
+
+        <div class="section-head">
+          <span class="section-title">快速预设</span>
+          <span class="section-caption">一键填充接口</span>
+        </div>
+        <div id="byokPresetStrip" class="preset-strip" role="group" aria-label="BYOK 接口预设">
+          <button type="button" class="preset-btn" data-preset="offline" aria-pressed="true">离线试玩</button>
+          <button type="button" class="preset-btn" data-preset="openrouter" aria-pressed="false">OpenRouter</button>
+          <button type="button" class="preset-btn" data-preset="dashscope" aria-pressed="false">阿里云百炼</button>
+          <button type="button" class="preset-btn" data-preset="deepseek" aria-pressed="false">DeepSeek 官方</button>
+          <button type="button" class="preset-btn" data-preset="ollama" aria-pressed="false">本地 Ollama</button>
+        </div>
+
+        <form id="byokForm" novalidate>
+          <div class="field-group">
+            <label for="byokBaseUrl" class="field-label">接口 Base URL</label>
+            <input id="byokBaseUrl" name="base_url" type="url" class="field-input" value="demo://offline" placeholder="https://openrouter.ai/api/v1 或 demo://offline" />
+          </div>
+
+          <div class="field-group">
+            <label for="byokModelId" class="field-label">模型 Model ID</label>
+            <input id="byokModelId" name="model_id" type="text" class="field-input" value="byok-offline-tactician" placeholder="例如 deepseek/deepseek-chat 或 qwen2.5:14b" />
+          </div>
+
+          <div class="field-group">
+            <label for="byokApiKey" class="field-label">API Key（离线试玩 / 本地 Ollama 可留空）</label>
+            <input id="byokApiKey" name="api_key" type="password" autocomplete="off" class="field-input" placeholder="sk-..." aria-describedby="byokKeyPrivacyNote" />
+            <p id="byokKeyPrivacyNote" class="field-note privacy-note">🔒 仅存当前浏览器内存，绝不上传服务端落盘</p>
+          </div>
+
+          <div class="field-group">
+            <label for="fighterName" class="field-label">自定义 AI 选手名称</label>
+            <input id="fighterName" name="fighter_name" type="text" class="field-input" value="冷面战术师 · 零费版" placeholder="给你的 AI 选手起个名字" />
+          </div>
+
+          <div class="field-group">
+            <label for="fighterPrompt" class="field-label">性格 / 战术 System Prompt</label>
+            <textarea id="fighterPrompt" name="persona_prompt" class="field-textarea" rows="3" placeholder="描述 AI 的风格、激进程度或辩论人格">冷静计算每一步得失，优先抢占中路要冲，落子与发言简短犀利。</textarea>
+          </div>
+
+          <label class="checkbox-row" for="fighterIsPublic">
+            <input id="fighterIsPublic" name="is_public" type="checkbox" />
+            <span>公开挂擂（允许他人踢馆）</span>
+          </label>
+
+          <div class="fighter-actions">
+            <button id="saveFighterBtn" type="submit" class="btn-soft">保存到「我的自定义 AI 选手」</button>
+          </div>
+          <p id="fighterStatus" class="field-note" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="saved-fighters-wrap">
+          <div class="section-head">
+            <h3 class="section-title">我的自定义 AI 选手</h3>
+            <span id="fighterCountLabel" class="section-caption num">0 位</span>
+          </div>
+          <div id="customFighterList" class="fighter-list"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Column: Playable Human-vs-LLM Arena Stage -->
+    <section class="stage-column" aria-label="实时可玩人机对战主舞台">
+      <div class="game-tabs" role="tablist" aria-label="切换人机对战游戏">
+        <button id="gameTabGomoku" type="button" class="game-tab" role="tab" data-game="pve_gomoku" aria-selected="true" aria-controls="stageGomoku">⚫ 五子棋 9×9</button>
+        <button id="gameTabGameTheory" type="button" class="game-tab" role="tab" data-game="pve_gametheory" aria-selected="false" aria-controls="stageGameTheory">⚖️ 囚徒困境</button>
+        <button id="gameTabDebate" type="button" class="game-tab" role="tab" data-game="pve_debate" aria-selected="false" aria-controls="stageDebate">🎙️ 奇葩说</button>
+        <button id="gameTabXmas" type="button" class="game-tab" role="tab" data-game="pve_xmas_gift" aria-selected="false" aria-controls="stageXmasGift">🎄 圣诞偷礼盲盒</button>
+        <button id="gameTabBlizzard" type="button" class="game-tab" role="tab" data-game="pve_blizzard" aria-selected="false" aria-controls="stageBlizzard">❄️ 暴风雪求生</button>
+        <button id="gameTabTower" type="button" class="game-tab" role="tab" data-game="pve_magic_tower" aria-selected="false" aria-controls="stageMagicTower">🏰 经典魔塔</button>
+      </div>
+
+      <div class="match-bar">
+        <div class="opponent-summary">
+          <span id="activeOpponentSummary" class="opponent-title">当前对手：Qwen4-Max（官方 · 5 点/回合）</span>
+          <span id="matchStateBadge" class="status-tag tag-neutral">待开局</span>
+        </div>
+        <div class="match-actions" role="group" aria-label="对局与导出操作">
+          <button id="startMatchBtn" type="button" class="btn-primary">开始新对局</button>
+          <button id="openBattleCardBtn" type="button" class="btn-soft" disabled aria-describedby="matchExportHint">📸 生成战绩炫耀卡</button>
+          <button id="exportJsonlBtn" type="button" class="btn-soft" disabled aria-describedby="matchExportHint">📥 导出 .jsonl 轨迹</button>
+        </div>
+      </div>
+
+      <!-- Per-Turn Billing / Zero-Fee Receipt Strip -->
+      <div id="billingReceiptStrip" class="receipt-strip" role="status" aria-live="polite">
+        <span id="billingReceiptText" class="receipt-main">选择对手后点击「开始新对局」，或直接落子 / 出招开战。</span>
+        <div id="billingReceiptActions" class="receipt-actions">
+          <span id="matchExportHint" class="section-caption">完成任意 1 步后即可生成战报图与导出轨迹</span>
+        </div>
+      </div>
+
+      <div class="stage-workspace">
+        <!-- Game 1: Gomoku 9x9 -->
+        <div id="stageGomoku" class="game-panel" role="tabpanel" aria-labelledby="gameTabGomoku">
+          <div class="panel-meta-row">
+            <span>你执黑（先手） vs AI 执白 · 5 连胜出</span>
+            <span>回合 <strong id="gomokuTurnNum" class="num">0</strong> · 最近落子 <strong id="gomokuLastMove">—</strong></span>
+          </div>
+          <div class="gomoku-shell">
+            <div class="gomoku-frame">
+              <div class="gomoku-col-labels" aria-hidden="true">
+                <span></span>
+                <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span>
+              </div>
+              <div class="gomoku-body">
+                <div class="gomoku-row-labels" aria-hidden="true">
+                  <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+                </div>
+                <div class="gomoku-grid-box">
+                  <svg class="gomoku-lines" viewBox="0 0 90 90" aria-hidden="true">
+                    <g stroke="var(--board-line)" stroke-width="0.45">
+                      <line x1="5" y1="5" x2="85" y2="5" />
+                      <line x1="5" y1="15" x2="85" y2="15" />
+                      <line x1="5" y1="25" x2="85" y2="25" />
+                      <line x1="5" y1="35" x2="85" y2="35" />
+                      <line x1="5" y1="45" x2="85" y2="45" />
+                      <line x1="5" y1="55" x2="85" y2="55" />
+                      <line x1="5" y1="65" x2="85" y2="65" />
+                      <line x1="5" y1="75" x2="85" y2="75" />
+                      <line x1="5" y1="85" x2="85" y2="85" />
+                      <line x1="5" y1="5" x2="5" y2="85" />
+                      <line x1="15" y1="5" x2="15" y2="85" />
+                      <line x1="25" y1="5" x2="25" y2="85" />
+                      <line x1="35" y1="5" x2="35" y2="85" />
+                      <line x1="45" y1="5" x2="45" y2="85" />
+                      <line x1="55" y1="5" x2="55" y2="85" />
+                      <line x1="65" y1="5" x2="65" y2="85" />
+                      <line x1="75" y1="5" x2="75" y2="85" />
+                      <line x1="85" y1="5" x2="85" y2="85" />
+                    </g>
+                    <g fill="var(--board-line)">
+                      <circle cx="25" cy="25" r="1.25" />
+                      <circle cx="65" cy="25" r="1.25" />
+                      <circle cx="45" cy="45" r="1.45" />
+                      <circle cx="25" cy="65" r="1.25" />
+                      <circle cx="65" cy="65" r="1.25" />
+                    </g>
+                  </svg>
+                  <div id="gomokuGrid" class="gomoku-grid" role="grid" aria-label="9乘9五子棋棋盘，点击或回车落子"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game 2: Prisoner's Dilemma 5 Rounds -->
+        <div id="stageGameTheory" class="game-panel" role="tabpanel" aria-labelledby="gameTabGameTheory" hidden>
+          <div class="panel-meta-row">
+            <span>5 轮重复博弈 · 揣测 AI 信任与背刺策略</span>
+            <span>进度 <strong id="gtRoundNum" class="num">0</strong> / <strong class="num">5</strong> 轮</span>
+          </div>
+          <div class="payoff-strip">
+            <span>双合作：<strong class="num">+3 / +3</strong></span>
+            <span>你背叛·AI合作：<strong class="num">+5 / 0</strong></span>
+            <span>你合作·AI背叛：<strong class="num">0 / +5</strong></span>
+            <span>双背叛：<strong class="num">+1 / +1</strong></span>
+          </div>
+          <div class="score-banner">
+            <div class="score-tile">
+              <span class="score-label">你的累计得分</span>
+              <span id="gtHumanScore" class="score-val num">0</span>
+            </div>
+            <div class="score-tile">
+              <span class="score-label">AI 累计得分</span>
+              <span id="gtAiScore" class="score-val num">0</span>
+            </div>
+          </div>
+          <div class="gt-actions" role="group" aria-label="囚徒困境出招选择">
+            <button id="gtCooperateBtn" type="button" class="gt-btn btn-primary">
+              <span class="gt-btn-title">🤝 选择合作（Cooperate）</span>
+              <span class="gt-btn-sub">建立互信，共赢 +3 分</span>
+            </button>
+            <button id="gtDefectBtn" type="button" class="gt-btn btn-danger-soft">
+              <span class="gt-btn-title">🗡️ 选择背叛（Defect）</span>
+              <span class="gt-btn-sub">抢占单边 +5 分或互保 +1</span>
+            </button>
+          </div>
+          <div id="gtHistoryList" class="gt-history" aria-label="囚徒困境回合记录">
+            <p class="empty-note">尚未出招，点击上方「合作」或「背叛」开启第 1 轮博弈。</p>
+          </div>
+        </div>
+
+        <!-- Game 3: Qipashuo 3-Round Debate -->
+        <div id="stageDebate" class="game-panel" role="tabpanel" aria-labelledby="gameTabDebate" hidden>
+          <div class="panel-meta-row">
+            <span>3 轮人机观点交锋 · 100 位观众实时跑票</span>
+            <span>第 <strong id="debateRoundNum" class="num">0</strong> / <strong class="num">3</strong> 轮</span>
+          </div>
+
+          <div class="debate-motion">
+            <h3 id="debateTopicText" class="debate-topic">辩题：AI 接管基础编码后，年轻人还该深钻算法底层吗？</h3>
+            <div class="debate-stances">
+              <span id="debateHumanStance">正方（你）：应该深钻底层</span>
+              <span id="debateAiStance">反方（AI）：应把精力转向系统与需求</span>
+            </div>
+          </div>
+
+          <div class="vote-meter" aria-label="观众实时票数条">
+            <div class="vote-labels">
+              <span>正方（你） <strong id="debateHumanVotes" class="num">50</strong> 票</span>
+              <span>反方（AI） <strong id="debateAiVotes" class="num">50</strong> 票</span>
+            </div>
+            <div class="vote-track" role="img" aria-label="正反方观众票数比例">
+              <div id="debateHumanBar" class="vote-fill-human" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div id="debateTranscript" class="debate-transcript" aria-live="polite">
+            <p class="empty-note">输入你的开篇立论，点击发送即可开启第 1 轮《奇葩说》互怼。</p>
+          </div>
+
+          <form id="debateForm" novalidate>
+            <div class="field-group">
+              <label for="debateInput" class="field-label">你的本轮辩词（1–600 字）</label>
+              <textarea id="debateInput" name="argument" class="field-textarea" rows="2" placeholder="抛出你的核心论据、反例或犀利金句..." aria-describedby="debateFormHint"></textarea>
+            </div>
+            <div class="quick-chips" role="group" aria-label="快速论点示例">
+              <button type="button" class="chip-btn" data-debate-chip="AI 写得了常规业务，但一旦线上出现死锁与内存泄漏，不懂底层的人连错误日志都读不懂。">底线排障论</button>
+              <button type="button" class="chip-btn" data-debate-chip="算法底层训练的不是背模板，而是抽象建模与边界拆解能力，这恰恰是驾驭 AI 的核心杠杆。">抽象杠杆论</button>
+              <button type="button" class="chip-btn" data-debate-chip="把判断权完全交给黑盒模型，短期提效，长期却会丧失对复杂系统的审美与掌控力。">反黑盒依赖</button>
+            </div>
+            <div class="fighter-actions">
+              <button id="debateSubmitBtn" type="submit" class="btn-primary" aria-describedby="debateFormHint">发表观点 · 接受 AI 反驳</button>
+            </div>
+            <p id="debateFormHint" class="field-note" role="status" aria-live="polite">支持 Ctrl/⌘ + Enter 快速发送。</p>
+          </form>
+        </div>
+
+        <!-- Game 4: Christmas Gift Steal (pve_xmas_gift) -->
+        <div id="stageXmasGift" class="game-panel" role="tabpanel" aria-labelledby="gameTabXmas" hidden>
+          <div class="panel-meta-row">
+            <span>4 人偷礼盲盒大战 · 每件礼盒被抢 2 次即锁定（0/2→2/2）</span>
+            <span>回合 <strong id="xmasRoundNum" class="num">0</strong> / <strong id="xmasMaxRounds" class="num">6</strong> · <strong id="xmasPhaseLabel">待开局</strong></span>
+          </div>
+
+          <div id="xmasSeatsGrid" class="xmas-seats-grid" aria-label="4 席位礼盒战况"></div>
+          <div id="xmasGiftsGrid" class="xmas-gifts-grid" aria-label="6 件圣诞盲盒与礼盒面板"></div>
+
+          <div class="xmas-action-bar">
+            <span id="xmasHintText" class="section-caption">点击任意未拆盲盒「拆盲盒」，或抢走其他席位未锁定（&lt;2/2）的礼盒。</span>
+            <button id="xmasKeepBtn" type="button" class="btn-soft">🛡️ 保留当前礼盒</button>
+          </div>
+
+          <div id="xmasEventsList" class="mini-feed" aria-label="圣诞偷礼实时战况与 AI 反应" aria-live="polite">
+            <p class="empty-note">点击上方任意盲盒立即开拆，3 位 AI 席位将实时盯紧你的高价值年假与显卡！</p>
+          </div>
+        </div>
+
+        <!-- Game 5: Blizzard Campfire Survival (pve_blizzard) -->
+        <div id="stageBlizzard" class="game-panel" role="tabpanel" aria-labelledby="gameTabBlizzard" hidden>
+          <div class="panel-meta-row">
+            <span>4 人暴风雪篝火求生 · 缩圈 R=55→12，极寒 -8℃→-55℃</span>
+            <span>第 <strong id="blizRoundNum" class="num">0</strong> / <strong id="blizMaxRounds" class="num">6</strong> 轮 · 安全圈 <strong id="blizRadiusVal" class="num">R=55</strong> · 寒潮 <strong id="blizTempVal" class="num">-8℃</strong></span>
+          </div>
+
+          <div id="blizzardCanvasWrap" class="blizzard-canvas-wrap">
+            <canvas id="blizzardCanvas" class="blizzard-canvas" aria-label="暴风雪篝火安全圈与幸存者位置示意图"></canvas>
+          </div>
+
+          <div id="blizzardSurvivorsGrid" class="blizzard-survivors-grid" aria-label="4 位幸存者体温状态"></div>
+
+          <div class="blizzard-actions" role="group" aria-label="暴风雪回合行动">
+            <button id="blizHugBtn" type="button" class="bliz-btn btn-primary">
+              <span class="gt-btn-title">🔥 稳健烤火</span>
+              <span class="gt-btn-sub">贴近火源保体温</span>
+            </button>
+            <button id="blizTruceBtn" type="button" class="bliz-btn btn-accent-soft">
+              <span class="gt-btn-title">🤝 和平结盟</span>
+              <span class="gt-btn-sub">互信取暖防背刺</span>
+            </button>
+            <button id="blizShoveToggleBtn" type="button" class="bliz-btn btn-danger-soft" aria-expanded="false">
+              <span class="gt-btn-title">💥 推人出圈</span>
+              <span class="gt-btn-sub">选择目标 (-22℃)</span>
+            </button>
+          </div>
+
+          <div id="blizzardShoveTargets" class="shove-targets-bar" hidden role="group" aria-label="选择推人出圈目标">
+            <span>选择推击目标：</span>
+            <div id="blizzardShoveButtons" class="fighter-btns"></div>
+          </div>
+
+          <div id="blizzardAlertsList" class="mini-feed" aria-label="暴风雪背刺警报与回合实况" aria-live="polite">
+            <p class="empty-note">选择「稳健烤火」「和平结盟」或「推人出圈」开启第 1 轮极寒生存博弈。</p>
+          </div>
+        </div>
+
+        <!-- Game 6: Classic Magic Tower Speedrun (pve_magic_tower) -->
+        <div id="stageMagicTower" class="game-panel" role="tabpanel" aria-labelledby="gameTabTower" hidden>
+          <div class="panel-meta-row">
+            <span>3 层魔塔同图算血竞速 · 击败 3F 魔王时剩余 HP 更高者胜</span>
+            <span>回合 <strong id="towerTurnNum" class="num">0</strong> · <strong id="towerStatusNote">准备进塔</strong></span>
+          </div>
+
+          <div id="towerHudGrid" class="tower-hud-grid" aria-label="你与 AI 魔塔实时属性对比"></div>
+          <div id="towerRoomsGrid" class="tower-rooms-grid" role="group" aria-label="3 层魔塔房间与怪物操作面板"></div>
+
+          <div id="towerRaceLog" class="mini-feed" aria-label="魔塔双轨竞速回合记录" aria-live="polite">
+            <p class="empty-note">先拿剑盾与钥匙降伤，再清小怪开黄门决战 3F 魔王！点击任意房间卡片即可与 AI 同步竞速。</p>
+          </div>
+        </div>
+
+        <!-- Real-Time AI Inner OS & Turn Log -->
+        <section class="ai-os-panel" aria-label="AI 思考与内心 OS 实时气泡">
+          <div class="section-head">
+            <h3 class="section-title">🧠 AI 思考 / 内心 OS 气泡</h3>
+            <span class="section-caption">
+              <span id="aiOsModelTag">待开局</span> · <span id="aiOsLatency" class="num">—</span>
+            </span>
+          </div>
+          <div id="aiLatestOs" class="ai-os-bubble" aria-live="polite">
+            等待你的第一步动作……AI 的每一步战术算计、心理独白与回合账单都将在此实时展开。
+          </div>
+          <div id="turnLogList" class="turn-log" aria-label="本局回合日志"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Right Rail: Telemetry & Community AI Fighters Arena -->
+    <aside class="telemetry-rail" aria-label="人机战绩、账单与公开 AI 擂台">
+      <div class="rail-tabs" role="tablist" aria-label="切换右侧面板视图">
+        <button id="rightTabTelemetry" type="button" class="rail-tab" role="tab" aria-selected="true" aria-controls="rightPanelTelemetry">🏆 战绩与账单</button>
+        <button id="rightTabCommunity" type="button" class="rail-tab" role="tab" aria-selected="false" aria-controls="rightPanelCommunity">🏟️ 公开 AI 擂台</button>
+      </div>
+
+      <!-- Right Panel 1: Human Elo Leaderboard & Quota Ledger -->
+      <section id="rightPanelTelemetry" class="telemetry-split" role="tabpanel" aria-labelledby="rightTabTelemetry">
+        <div class="rail-block">
+          <div class="section-head">
+            <h2 class="section-title">🏆 人机战绩与 Elo 榜</h2>
+            <span id="eloScopeLabel" class="section-caption">综合排名</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <span class="stat-k">当前人机 Elo</span>
+              <span id="myEloValue" class="stat-v num">1200</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-k">当前对局胜/负/平</span>
+              <span id="myWldValue" class="stat-v num">0 / 0 / 0</span>
+            </div>
+          </div>
+          <div id="pveLeaderboardList" class="rank-list">
+            <p class="empty-note">加载人机排行榜中…</p>
+          </div>
+        </div>
+
+        <div class="rail-block">
+          <div class="section-head">
+            <h2 class="section-title">📒 双轨额度账单明细</h2>
+            <span id="ledgerModeCaption" class="section-caption">游客零费记录</span>
+          </div>
+          <div id="quotaLedgerList" class="ledger-list">
+            <p class="empty-note">BYOK 回合自动记录「平台费 ¥0」回执；登录后同步显示官方钱包双分录流水。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel 2: Public Community AI Fighters Arena -->
+      <section id="rightPanelCommunity" role="tabpanel" aria-labelledby="rightTabCommunity" hidden>
+        <div class="section-head">
+          <h2 class="section-title">🏟️ 公开自定义 AI 擂台</h2>
+          <span id="communityCountLabel" class="section-caption num">加载中…</span>
+        </div>
+        <div class="callout-bar is-byok">
+          点击任意擂主的 <strong>「⚔️ 踢馆挑战」</strong> 立即在当前游戏开战；也可在左侧勾选「公开挂擂」发布你自己的 AI 选手！
+        </div>
+        <div id="communityFighterList" class="community-list" aria-live="polite">
+          <p class="empty-note">正在拉取公开 AI 擂主列表…</p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- 2.5 MotionArena v3 Expansion Workbench (26 Tier-S Sealed-Seed Ghost PvE + 9 True BotStudio Node Kernels) -->
+  <section id="v3PveExpansion" class="v3-expansion-shell" aria-label="MotionArena v3 扩展对局工作台">
+    <div class="v3-exp-bar">
+      <div class="v3-exp-copy">
+        <h2 class="v3-exp-title">MotionArena v3 扩展竞技台</h2>
+        <span class="v3-exp-sub">26 款 Tier-S 密封种子幽灵竞速 · Epoch 账本 · 9 大 BotStudio 真核 Node 引擎</span>
+      </div>
+      <div id="v3PveExpTabs" class="v3-exp-tabs" role="tablist" aria-label="切换 v3 扩展引擎视图">
+        <button id="v3PveTabGhost" type="button" class="v3-exp-tab" role="tab" data-v3-pane="ghost" aria-selected="true" aria-controls="v3PveStageMount">PvE v3 幽灵竞速与账本</button>
+        <button id="v3PveTabNode" type="button" class="v3-exp-tab" role="tab" data-v3-pane="node" aria-selected="false" aria-controls="v3PveStageMount">BotStudio 9 大 Node 真核</button>
+      </div>
+    </div>
+    <div id="v3PveStageMount" class="v3-exp-stage" role="tabpanel" aria-labelledby="v3PveTabGhost"></div>
+  </section>
+
+  <!-- 3. Accessible Login / Register Modal Dialog -->
+  <div id="authModalBackdrop" class="modal-backdrop" hidden>
+    <div id="authModalDialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" aria-describedby="authModalDesc">
+      <div class="modal-head">
+        <h2 id="authModalTitle" class="modal-title">登录 / 注册 MotionArena 账号</h2>
+        <button id="closeAuthModalBtn" type="button" class="modal-close" aria-label="关闭登录弹窗">✕</button>
+      </div>
+      <p id="authModalDesc" class="modal-desc">
+        新注册即赠 <strong class="num">100</strong> 点官方体验额度，解锁 Qwen4-Max / DeepSeek-V4-Pro / GLM-5.4 托管对战（含实时 Magpie 大模型）与人机 Elo 排名；BYOK 自带接口始终免登 ¥0 平台费。
+      </p>
+
+      <div class="auth-tabs" role="tablist" aria-label="切换登录或注册">
+        <button id="authTabRegister" type="button" class="auth-tab" role="tab" aria-selected="true">注册领 100 点</button>
+        <button id="authTabLogin" type="button" class="auth-tab" role="tab" aria-selected="false">已有账号登录</button>
+      </div>
+
+      <div id="authErrorBox" class="alert-box" role="alert" hidden></div>
+
+      <form id="authForm" novalidate>
+        <div class="field-group">
+          <label for="authUsername" class="field-label">用户名（3–32 位字母/数字/下划线）</label>
+          <input id="authUsername" name="username" type="text" autocomplete="username" class="field-input" placeholder="例如 chess_master" required />
+        </div>
+
+        <div id="authDisplayNameGroup" class="field-group">
+          <label for="authDisplayName" class="field-label">显示昵称（选填）</label>
+          <input id="authDisplayName" name="display_name" type="text" autocomplete="nickname" class="field-input" placeholder="例如 棋坛扫地僧" />
+        </div>
+
+        <div class="field-group">
+          <label for="authPassword" class="field-label">密码（至少 6 位，支持直接粘贴）</label>
+          <input id="authPassword" name="password" type="password" autocomplete="new-password" class="field-input" placeholder="输入账号密码" required />
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="btn-primary modal-submit" aria-describedby="authSubmitHint">注册并领取 100 点官方额度</button>
+        <p id="authSubmitHint" class="sr-hint" role="status" aria-live="polite">账号密码经 scrypt 加盐哈希保存，会话采用 HttpOnly Cookie。</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Accessible Battle Card (1080x1350 Canvas2D PNG) Modal Dialog -->
+  <div id="battleCardModalBackdrop" class="modal-backdrop" hidden>
+    <div id="battleCardModalDialog" class="modal-dialog is-card-modal" role="dialog" aria-modal="true" aria-labelledby="battleCardModalTitle" aria-describedby="battleCardModalDesc">
+      <div class="modal-head">
+        <h2 id="battleCardModalTitle" class="modal-title">📸 人机对战战绩炫耀卡（4:5 高清 PNG）</h2>
+        <button id="closeBattleCardModalBtn" type="button" class="modal-close" aria-label="关闭战绩炫耀卡弹窗">✕</button>
+      </div>
+      <p id="battleCardModalDesc" class="modal-desc">
+        实时由浏览器 Canvas2D 渲染 <strong class="num">1080×1350</strong> 高清战报图，自动收录你的 Elo、战果与最毒舌 AI 内心 OS 金句。
+      </p>
+
+      <div class="auth-tabs" role="group" aria-label="切换战报卡片配色主题">
+        <button id="cardThemeDarkBtn" type="button" class="auth-tab" aria-selected="true" data-card-theme="dark">深曜石战报卡</button>
+        <button id="cardThemeLightBtn" type="button" class="auth-tab" aria-selected="false" data-card-theme="light">Codex 浅色战报卡</button>
+      </div>
+
+      <div class="battle-card-preview-box">
+        <canvas id="battleCardCanvas" class="battle-card-canvas" width="1080" height="1350" aria-label="人机对战战绩炫耀卡高清预览"></canvas>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button id="cancelBattleCardBtn" type="button" class="btn-soft">关闭预览</button>
+        <button id="downloadBattleCardBtn" type="button" class="btn-primary">⬇ 下载 PNG 战报图</button>
+      </div>
+      <p id="battleCardStatus" class="sr-hint" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var top8Link = document.getElementById('top8LabQuickLink');
+      if (!top8Link) return;
+      var loc = window.location;
+      if (loc.protocol === 'file:' || loc.pathname.indexOf('/pve-platform/') === 0) {
+        top8Link.setAttribute('href', '../index.html#top8');
+      } else {
+        top8Link.setAttribute('href', '/arena#top8');
+      }
+    })();
+  </script>
+  <script type="module" src="/js/pve-human-vs-llm.js"></script>
+  <script src="../js/v3-pve-ghost-arena.js"></script>
+  <script src="../js/v3-node-arena.js"></script>
+  <script id="v3PveExpansionBootstrap">
+    (function () {
+      'use strict';
+
+      var NODE_GAME_IDS = {
+        caravan: true,
+        rails: true,
+        tycoon: true,
+        'lantern-watch': true,
+        'sealed-bid': true,
+        doudizhu: true,
+        mahjong: true,
+        zuma: true,
+        'tank-code-as-policy': true
+      };
+
+      var mountEl = document.getElementById('v3PveStageMount');
+      var tabBar = document.getElementById('v3PveExpTabs');
+      if (!mountEl || !tabBar) return;
+
+      var activePane = null;
+      var activeHandle = null;
+
+      function currentTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      }
+
+      function unmountActive() {
+        if (activePane === 'ghost' && activeHandle && typeof activeHandle.unmount === 'function') {
+          try { activeHandle.unmount(); } catch (_) {}
+        } else if (activePane === 'node' && window.MotionArenaV3 && window.MotionArenaV3.nodeArena && typeof window.MotionArenaV3.nodeArena.unmount === 'function') {
+          try { window.MotionArenaV3.nodeArena.unmount(); } catch (_) {}
+        }
+        activeHandle = null;
+        activePane = null;
+        mountEl.innerHTML = '';
+      }
+
+      function syncTabButtons(pane) {
+        var btns = tabBar.querySelectorAll('[data-v3-pane]');
+        for (var i = 0; i < btns.length; i++) {
+          var isSel = btns[i].getAttribute('data-v3-pane') === pane;
+          btns[i].setAttribute('aria-selected', String(isSel));
+          btns[i].setAttribute('tabindex', isSel ? '0' : '-1');
+        }
+        mountEl.setAttribute('aria-labelledby', pane === 'node' ? 'v3PveTabNode' : 'v3PveTabGhost');
+      }
+
+      function mountPane(pane, opts) {
+        var next = pane === 'node' ? 'node' : 'ghost';
+        if (activePane === next && (!opts || !opts.force)) return;
+        unmountActive();
+        syncTabButtons(next);
+
+        var v3 = window.MotionArenaV3 || {};
+        var theme = currentTheme();
+
+        if (next === 'node' && v3.nodeArena && typeof v3.nodeArena.mount === 'function') {
+          var nodeOpts = { apiBase: '/api/v3/node-arena', autoConnect: true };
+          if (opts && opts.game && NODE_GAME_IDS[opts.game]) {
+            nodeOpts.defaultGame = opts.game;
+          }
+          activeHandle = v3.nodeArena.mount(mountEl, nodeOpts);
+          activePane = 'node';
+        } else if (v3.pveGhost && typeof v3.pveGhost.mount === 'function') {
+          activeHandle = v3.pveGhost.mount(mountEl, {
+            apiBase: '',
+            theme: theme,
+            standalone: false
+          });
+          activePane = 'ghost';
+        }
+      }
+
+      tabBar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-v3-pane]') : null;
+        if (!btn) return;
+        mountPane(btn.getAttribute('data-v3-pane'));
+      });
+
+      var themeObs = new MutationObserver(function () {
+        var t = currentTheme();
+        if (activePane === 'ghost' && activeHandle && typeof activeHandle.setTheme === 'function') {
+          try { activeHandle.setTheme(t); } catch (_) {}
+        } else if (activePane === 'node') {
+          var nodeRoot = mountEl.querySelector('.ma-v3-root');
+          if (nodeRoot) nodeRoot.setAttribute('data-theme', t);
+        }
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      var params = new URLSearchParams(window.location.search || '');
+      var qGame = String(params.get('game') || '').trim();
+      var qV3 = String(params.get('v3') || params.get('mode') || '').trim().toLowerCase();
+      var hasGhostDeepLink = Boolean(params.get('ghost') || params.get('seed') || params.get('tick'));
+
+      if (qV3 === 'node' || (qGame && NODE_GAME_IDS[qGame] && !hasGhostDeepLink)) {
+        mountPane('node', { game: qGame });
+      } else {
+        mountPane('ghost');
+      }
+
+      window.MotionArenaPveV3Host = {
+        switchPane: mountPane,
+        getActivePane: function () { return activePane; }
+      };
+    })();
+  </script>
+</body>
+</html>

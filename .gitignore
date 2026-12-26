@@ -1,0 +1,29 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+
+# Runtime DBs & Logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# Large local game assets & scratch caches
+h5-games/h5-*/
+h5-games/thumbs/
+local-vault/
+local-videos/
+node_modules/
+__pycache__/
+benchmark/runs/
+**/screenshots/
+**/shots/
+**/HANDOFF*.json
+**/DELIVERY.md
+**/REWORK_*.md
+.env
+.env.*

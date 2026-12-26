@@ -1,0 +1,61 @@
+turn,actor,controller,action_id,action_type,action_label,request_id,reported_model,latency_ms,prompt_tokens,completion_tokens,total_tokens
+1,DeepSeek Flash,model,a3,bid,叫 3 分,eb193419-4c9b-42bc-bf00-0ace89f0c302,deepseek-flash,361,693,35,728
+2,DeepSeek Flash,model,a29,play,♠10 ♥J ♠Q ♦K ♣A,0778e8d9-fd3e-43d2-b1ce-a53f11e5e0c0,deepseek-flash,467,4245,35,4280
+3,Qwen 3.7 Plus,model,a0,pass,不出,0e89297e-e914-4ed6-af77-524bc8608480,qwen3.7-plus,1694,842,21,863
+4,规则基线,rules,a0,pass,不出,,,,,,
+5,DeepSeek Flash,model,a11,play,♠4 ♥4 ♣4,4ca31eb6-e9a1-436e-ac09-7962c65c6b63,deepseek-flash,397,2738,35,2773
+6,Qwen 3.7 Plus,model,a0,pass,不出,dec8b903-7807-47ca-b60a-556af4e9967f,qwen3.7-plus,1611,954,21,975
+7,规则基线,rules,a0,play,♠7 ♥7 ♣7,,,,,,
+8,DeepSeek Flash,model,a0,play,♠2 ♥2 ♣2 ♦2,3f6138c5-1eee-4f5a-a2b0-9f6eb6a33fc5,deepseek-flash,660,991,35,1026
+9,Qwen 3.7 Plus,model,a0,pass,不出,c86fc86b-57fc-4e82-b9c3-2af522a92158,qwen3.7-plus,2282,1082,21,1103
+10,规则基线,rules,a0,pass,不出,,,,,,
+11,DeepSeek Flash,model,a2,play,♣6 ♦6,415a36dd-9c17-4ac6-989e-ffb58a8f4035,deepseek-flash,470,1147,35,1182
+12,Qwen 3.7 Plus,model,a5,play,♥A ♦A,fb8baa32-f2fc-4bfd-a3b4-b05cc6f5de8b,qwen3.7-plus,2747,1321,21,1342
+13,规则基线,rules,a0,pass,不出,,,,,,
+14,DeepSeek Flash,model,a0,pass,不出,75576ab4-d1db-4e6d-bfaf-ad0250b1d84c,deepseek-flash,480,1139,35,1174
+15,Qwen 3.7 Plus,model,a12,play,♦7 ♣8 ♠9 ♣10 ♠J,24d4ae17-5c8f-4ead-bf42-a7fdf3b07c83,qwen3.7-plus,2238,1879,22,1901
+16,规则基线,rules,a0,pass,不出,,,,,,
+17,DeepSeek Flash,model,a0,pass,不出,dff0d608-f700-48f7-94c6-a489f2090135,deepseek-flash,542,1267,35,1302
+18,Qwen 3.7 Plus,model,a0,play,♦3,cd553641-6e64-4791-b29e-22b4336b286e,qwen3.7-plus,1467,1643,21,1664
+19,规则基线,rules,a9,pass,不出,,,,,,
+20,DeepSeek Flash,model,a1,play,♠8,10a13067-7a5c-4c93-9609-954a84f614a0,deepseek-flash,537,1448,35,1483
+21,Qwen 3.7 Plus,model,a2,play,♣J,22d0e28f-faaa-4a81-9e28-3e3b2d5b8c86,qwen3.7-plus,2055,1633,21,1654
+22,规则基线,rules,a3,pass,不出,,,,,,
+23,DeepSeek Flash,model,a1,play,小王,e41be58a-9ae7-478e-b0c0-03f5d85eda73,deepseek-flash,446,1491,35,1526
+24,Qwen 3.7 Plus,model,a0,play,大王,6df8ca4e-28ee-45ac-a004-9442a5d3b63e,qwen3.7-plus,1924,1650,21,1671
+25,规则基线,rules,a0,pass,不出,,,,,,
+26,DeepSeek Flash,model,a0,pass,不出,13df3630-723b-4613-8718-d81c14349669,deepseek-flash,305,1551,35,1586
+27,Qwen 3.7 Plus,model,a5,play,♥K ♣K,58f40be9-b5fb-490a-8300-22aa060f480b,qwen3.7-plus,1586,1831,21,1852
+28,规则基线,rules,a0,pass,不出,,,,,,
+29,DeepSeek Flash,model,a0,pass,不出,805c5c59-7892-40f0-bf2b-1fc847a43cc5,deepseek-flash,799,1661,35,1696
+30,Qwen 3.7 Plus,model,a0,play,♦5,740ad9e4-cf70-4365-815e-68660b4ec13c,qwen3.7-plus,1657,1903,21,1924
+31,规则基线,rules,a7,pass,不出,,,,,,
+32,DeepSeek Flash,model,a1,play,♥Q,0d4a9e77-d3e2-4bc4-bb3b-549fbd36651d,deepseek-flash,434,1797,35,1832
+33,Qwen 3.7 Plus,model,a0,pass,不出,93c8a437-7d0a-4798-95dd-2ae83c1b688d,qwen3.7-plus,1860,1970,21,1991
+34,规则基线,rules,a0,play,♠K,,,,,,
+35,DeepSeek Flash,model,a0,pass,不出,ce0d70f3-6c94-469d-9829-4f9079a57e98,deepseek-flash,688,1851,35,1886
+36,Qwen 3.7 Plus,model,a0,pass,不出,b379eff9-65ca-48d1-b3d0-888341848042,qwen3.7-plus,6253,2072,21,2093
+37,规则基线,rules,a0,play,♥3 ♣3,,,,,,
+38,DeepSeek Flash,model,a0,pass,不出,e3596e58-8b09-4704-a0d7-c2b2386af223,deepseek-flash,591,1959,35,1994
+39,Qwen 3.7 Plus,model,a0,pass,不出,cebaaf09-8f83-466c-a4db-6bbf8ebc080b,qwen3.7-plus,1711,2193,21,2214
+40,规则基线,rules,a1,play,♠5 ♥5,,,,,,
+41,DeepSeek Flash,model,a0,pass,不出,8f157a38-e4ca-4c02-bbeb-c769421f3dc6,deepseek-flash,381,2065,35,2100
+42,Qwen 3.7 Plus,model,a0,pass,不出,bceaf356-8864-4d31-b359-84377812cdf4,qwen3.7-plus,3211,2310,21,2331
+43,规则基线,rules,a1,play,♠6 ♥6,,,,,,
+44,DeepSeek Flash,model,a0,pass,不出,3bc07965-1fb5-4bd8-8f1b-8945134133ec,deepseek-flash,595,2171,35,2206
+45,Qwen 3.7 Plus,model,a0,pass,不出,956de45c-2a49-459d-850a-74b4a8831519,qwen3.7-plus,1517,2428,21,2449
+46,规则基线,rules,a2,play,♥9 ♣9,,,,,,
+47,DeepSeek Flash,model,a0,pass,不出,6a3d4f9b-4600-4615-a8e6-34dd46b8b490,deepseek-flash,395,2276,35,2311
+48,Qwen 3.7 Plus,model,a0,pass,不出,601bc80f-182c-4484-990e-2b73753afca5,qwen3.7-plus,2209,2546,21,2567
+49,规则基线,rules,a0,play,♦4,,,,,,
+50,DeepSeek Flash,model,a1,play,♦J,d6c3d1d7-0786-4b0f-9ee6-68f720edd650,deepseek-flash,423,2413,35,2448
+51,Qwen 3.7 Plus,model,a0,play,♣Q,ed7b2348-6f2b-4970-819f-94f776b698d6,qwen3.7-plus,2242,2692,21,2713
+52,规则基线,rules,a1,pass,不出,,,,,,
+53,DeepSeek Flash,model,a0,pass,不出,8490d758-0622-458b-9157-dfc50eefd91e,deepseek-flash,744,2486,35,2521
+54,Qwen 3.7 Plus,model,a0,play,♦8,1240a19c-e192-4bb1-87f9-977c7b848d8b,qwen3.7-plus,2044,2794,21,2815
+55,规则基线,rules,a3,pass,不出,,,,,,
+56,DeepSeek Flash,model,a0,pass,不出,b705c412-ab8f-4f8e-8625-9366fa8a0deb,deepseek-flash,6812,2587,35,2622
+57,Qwen 3.7 Plus,model,a0,play,♦9,975372ca-9474-41c9-846f-cd37929fd9da,qwen3.7-plus,1898,2888,21,2909
+58,规则基线,rules,a3,pass,不出,,,,,,
+59,DeepSeek Flash,model,a0,pass,不出,fd8da950-5668-44ef-a1b6-1cfeacb8f26a,deepseek-flash,600,2689,35,2724
+60,Qwen 3.7 Plus,model,a0,play,♦10,92f1ecc6-7ccb-4cd4-b7fa-638ff90be908,qwen3.7-plus,1903,2982,21,3003

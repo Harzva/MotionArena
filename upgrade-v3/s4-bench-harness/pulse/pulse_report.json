@@ -1,0 +1,492 @@
+{
+  "schema": "motionarena.pulse_report.v3",
+  "generated_at": "2026-12-26T08:44:37.114Z",
+  "mode": "all",
+  "dry_run": true,
+  "rotation_month": "2026-12",
+  "production_catalogs_mutated": false,
+  "privacy_audit": {
+    "fail_closed_gate": true,
+    "privacy_clean": true,
+    "forbidden_nicknames_found": 0
+  },
+  "weekly_iq_canary": {
+    "check": "weekly_iq_canary",
+    "canary_suite_schema": "motionarena.canary_suite.v1",
+    "canary_suite_version_pinned": "1.0.0",
+    "canary_dimension_count": 6,
+    "rule_semver_pin_ok": true,
+    "version_mismatch_count": 0,
+    "track": "official_only",
+    "byok_firewall_enabled": true,
+    "byok_rejected_count": 0,
+    "byok_leaked_count": 0,
+    "total_rows_scanned": 48,
+    "official_rows_accepted": 48,
+    "non_official_rows_rejected": 0,
+    "source_files": [
+      {
+        "file": "traces/live_agy_20261226_canary.jsonl",
+        "total_rows": 30,
+        "accepted_official": 30,
+        "rejected_non_official": 0,
+        "byok_rejected": 0
+      },
+      {
+        "file": "traces/live_agy_20261226_canary_ext.jsonl",
+        "total_rows": 18,
+        "accepted_official": 18,
+        "rejected_non_official": 0,
+        "byok_rejected": 0
+      }
+    ],
+    "rejected_records_sample": [],
+    "overall_status": "WARN",
+    "status_counts": {
+      "PASS": 7,
+      "WARN": 1,
+      "VERSION_SHIFT": 0,
+      "DRIFT": 0
+    },
+    "methodology": {
+      "windowDays": 30,
+      "madScale": 1.4826,
+      "madFloor": 0.02,
+      "degradedMadThreshold": 2.5,
+      "watchMadThreshold": 1.5,
+      "minRelativeDrop": 0.08,
+      "invalidActionRateThreshold": 0.1,
+      "binomAlpha": 0.01,
+      "p0Min": 0.005,
+      "p0Max": 0.25,
+      "defaultP0": 0.02,
+      "confirmation_gate": "temp0_confirmed==true OR consecutive_windows>=2"
+    },
+    "models": [
+      {
+        "model_id": "Claude Opus 5.5",
+        "provider": "Anthropic",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 3423,
+        "latency_p95_ms": 13400,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "INFRA_OR_WATCH"
+      },
+      {
+        "model_id": "Claude Sonnet 5.5",
+        "provider": "Anthropic",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 4007,
+        "latency_p95_ms": 22950,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "INFRA_OR_WATCH"
+      },
+      {
+        "model_id": "Gemini-4-Carbon",
+        "provider": "Google",
+        "status": "WARN",
+        "radar_status": "INFRA_OR_WATCH",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 5,
+        "exact_matches": 5,
+        "infra_error_count": 1,
+        "invalid_action_k": 0,
+        "invalid_action_n": 5,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 2919,
+        "latency_p95_ms": 21903.8,
+        "reason_codes": [
+          "INFRA_ERROR_SPIKE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "HEALTHY"
+      },
+      {
+        "model_id": "Gemini-4-Hydrogen",
+        "provider": "Google",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 3403,
+        "latency_p95_ms": 22232.5,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "HEALTHY"
+      },
+      {
+        "model_id": "Gemini-4-Neon",
+        "provider": "Google",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 3407,
+        "latency_p95_ms": 22690,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "HEALTHY"
+      },
+      {
+        "model_id": "Gemini-Helium",
+        "provider": "Google",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 2412,
+        "latency_p95_ms": 14778,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "HEALTHY"
+      },
+      {
+        "model_id": "Orchestrator-Carbon",
+        "provider": "Google",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 2417,
+        "latency_p95_ms": 33752.3,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "HEALTHY"
+      },
+      {
+        "model_id": "Orchestrator-Neon",
+        "provider": "Google",
+        "status": "PASS",
+        "radar_status": "HEALTHY",
+        "rule_semver": "1.0.0",
+        "rule_semver_pinned": true,
+        "cases_total": 6,
+        "cases_completed_valid": 6,
+        "exact_matches": 6,
+        "infra_error_count": 0,
+        "invalid_action_k": 0,
+        "invalid_action_n": 6,
+        "score": 1,
+        "score_median_baseline": 0,
+        "score_mad": 0.02,
+        "z_score": 0,
+        "relative_drop": 0,
+        "invalid_action_rate": 0,
+        "binom_p_value": 1,
+        "baseline_mode": "bootstrap_first_window",
+        "dimensions_covered": [
+          "arithmetic_planning",
+          "game_theory_cooperation",
+          "imperfect_info_prob",
+          "ood_generalization",
+          "realtime_spatial_rts",
+          "social_tom"
+        ],
+        "total_tokens": 2410,
+        "latency_p95_ms": 34294.3,
+        "reason_codes": [
+          "WITHIN_BASELINE"
+        ],
+        "obs_tier": "tier0_official",
+        "byok_records": 0,
+        "iq_health_reference_status": "HEALTHY"
+      }
+    ],
+    "byok_firewall_self_test": {
+      "synthetic_unit_test": true,
+      "isolated_from_real_traces": true,
+      "total": 6,
+      "passed": true,
+      "byok_probes_rejected": 5,
+      "results": [
+        {
+          "probe": "obs_tier_byok_community",
+          "allowed": false,
+          "reason": "NON_OFFICIAL_OBS_TIER:byok_community",
+          "passed": true
+        },
+        {
+          "probe": "verified_official_false",
+          "allowed": false,
+          "reason": "VERIFIED_OFFICIAL_FALSE",
+          "passed": true
+        },
+        {
+          "probe": "is_byok_true",
+          "allowed": false,
+          "reason": "BYOK_FLAG_TRUE",
+          "passed": true
+        },
+        {
+          "probe": "billing_channel_byok_user_key",
+          "allowed": false,
+          "reason": "BYOK_CHANNEL_PATTERN",
+          "passed": true
+        },
+        {
+          "probe": "track_community",
+          "allowed": false,
+          "reason": "NON_OFFICIAL_TRACK:byok_community",
+          "passed": true
+        },
+        {
+          "probe": "valid_official_control",
+          "allowed": true,
+          "reason": "OFFICIAL_VERIFIED",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "monthly_ood5_summary": {
+    "rotation_month": "2026-12",
+    "prior_rotation_month": "2026-11",
+    "month_seed": "5c16414120135b13e10966e4d0a106ec1b4f361535e56839f4f0a082afd50151",
+    "rotation_policy": "sha256_month_seed_genre_diverse_no_repeat_prior_month",
+    "active_slots": [
+      {
+        "slot_id": "ood_slot_1",
+        "blind_alias": "ood_fe3208945382",
+        "desensitized_title_zh": "盲测槽位 #01 · 动作闯关",
+        "category": "动作闯关",
+        "source_pool": "tier_b_vault_catalog"
+      },
+      {
+        "slot_id": "ood_slot_2",
+        "blind_alias": "ood_6f89fe707f23",
+        "desensitized_title_zh": "盲测槽位 #02 · 三消休闲",
+        "category": "match3",
+        "source_pool": "tier_b_h5_catalog"
+      },
+      {
+        "slot_id": "ood_slot_3",
+        "blind_alias": "ood_503977710937",
+        "desensitized_title_zh": "盲测槽位 #03 · 消除连连看",
+        "category": "消除连连看",
+        "source_pool": "tier_b_vault_catalog"
+      },
+      {
+        "slot_id": "ood_slot_4",
+        "blind_alias": "ood_928c6973bbeb",
+        "desensitized_title_zh": "盲测槽位 #04 · 射击动作",
+        "category": "shooter",
+        "source_pool": "tier_b_h5_catalog"
+      },
+      {
+        "slot_id": "ood_slot_5",
+        "blind_alias": "ood_0b2326f5feb4",
+        "desensitized_title_zh": "盲测槽位 #05 · 益智解谜",
+        "category": "puzzle",
+        "source_pool": "tier_b_h5_catalog"
+      }
+    ],
+    "pool_stats": {
+      "total_catalog_games": 212,
+      "tier_b_reserve_eligible": 198,
+      "core6_protected_excluded": 10,
+      "tier_s_protected_excluded": 4,
+      "active_ood5_selected": 5,
+      "unique_genres_selected": 5,
+      "core6_overlap_count": 0,
+      "prior_month_overlap_count": 0
+    },
+    "core6_overlap_count": 0,
+    "prior_month_overlap_count": 0,
+    "desensitization_verified": true,
+    "core6_ratings_mutated": false
+  },
+  "hygiene_summary": {
+    "total_catalog_games": 212,
+    "protected_total": 19,
+    "protected_core6": 10,
+    "protected_tier_s": 4,
+    "protected_active_ood5": 5,
+    "protected_s_tier_promo": 0,
+    "keep_active": 0,
+    "archive_candidate": 0,
+    "pending_telemetry": 193,
+    "archive_candidates_count": 0,
+    "note": "Live 30-day play telemetry logs are not populated yet; all Tier-B reserve games are held safely in pending_telemetry without fabricating counts or flagging deletions."
+  },
+  "outputs_written": [
+    "ood5_pool.json",
+    "hygiene_report.json",
+    "pulse_report.json"
+  ]
+}

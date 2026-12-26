@@ -1,0 +1,17 @@
+{
+  "name": "@openbot-games/zuma",
+  "version": "0.1.1",
+  "type": "module",
+  "exports": "./plugin.mjs",
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "openbotGame": {
+    "schema": "openbot.game-package/1",
+    "descriptor": "game.json",
+    "adapter": "adapter.cjs"
+  }
+}

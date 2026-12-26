@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191C1D'/%3E%3Cpath d='M9 22V10h3.2L16 16.4 19.8 10H23v12h-2.8v-7l-3.1 5h-2.2l-3.1-5v7z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <title>MotionArena · 协议内核与 BYOK 接入预览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      background: #FFFFFF;
+      color: #4E5052;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      background: #111315;
+      color: #D1D5DB;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        background: #111315;
+        color: #D1D5DB;
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: inherit;
+      overflow-x: clip;
+    }
+    #root {
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <main id="root"></main>
+  <script src="../../js/top8-byok-onboard.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var reqTheme = params.get('theme');
+      var themeOpt = '';
+      if (reqTheme === 'dark' || reqTheme === 'light') {
+        themeOpt = reqTheme;
+        document.documentElement.setAttribute('data-theme', reqTheme);
+      }
+      var apiBase = location.protocol === 'file:' ? '' : location.origin;
+      var root = document.getElementById('root');
+      if (window.MotionArenaTop8 && window.MotionArenaTop8.core) {
+        window.MotionArenaTop8.core.mount(root, {
+          apiBase: apiBase,
+          theme: themeOpt,
+          onThemeChange: function (next) {
+            document.documentElement.setAttribute('data-theme', next);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

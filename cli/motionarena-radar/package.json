@@ -1,0 +1,21 @@
+{
+  "name": "motionarena-radar",
+  "version": "2.0.0",
+  "description": "Foreground-only, zero-daemon, zero-dependency Tier-2 Community CLI for MotionArena.",
+  "type": "module",
+  "bin": {
+    "motionarena-radar": "./bin/motionarena-radar.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md"
+  ],
+  "license": "MIT"
+}

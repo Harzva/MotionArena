@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://motionarena.dev/schemas/match_replay.v2.schema.json",
+  "title": "MotionArena Match Replay v2 JSONL Record",
+  "description": "Line-level schema for append-only match_replay.v2.jsonl streams. Line 1 must match metaRecord; lines 2..N must match eventRecord containing Telemetry Pulse 4-tuple and optional win_prob.",
+  "oneOf": [
+    { "$ref": "#/$defs/metaRecord" },
+    { "$ref": "#/$defs/eventRecord" }
+  ],
+  "$defs": {
+    "scoreMode": {
+      "type": "string",
+      "enum": [
+        "deterministic_js",
+        "deterministic_dom",
+        "node_authoritative",
+        "blind_entertainment"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["seat_id", "kind", "model_id", "harness", "verified_official"],
+      "properties": {
+        "seat_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["llm", "human", "bot", "ghost", "random"]
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "harness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified_official": {
+          "type": "boolean"
+        }
+      }
+    },
+    "telemetryPulse": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "score_norm",
+        "progress_pct",
+        "danger_index",
+        "terminal_state"
+      ],
+      "properties": {
+        "score_norm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "progress_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "danger_index": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "terminal_state": {
+          "type": "boolean"
+        },
+        "win_prob": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "t_virtual_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "score_raw": {
+          "type": "number"
+        },
+        "score_mode": {
+          "$ref": "#/$defs/scoreMode"
+        }
+      }
+    },
+    "tokenUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["in", "out"],
+      "properties": {
+        "in": { "type": "integer", "minimum": 0 },
+        "out": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "metaRecord": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "type",
+        "schema",
+        "match_id",
+        "game_id",
+        "rule_semver",
+        "obs_tier",
+        "seed",
+        "seed_commitment",
+        "quantum_ticks",
+        "replay_capture_mode",
+        "actors"
+      ],
+      "properties": {
+        "type": {
+          "const": "meta"
+        },
+        "schema": {
+          "const": "motionarena.match_replay.v2"
+        },
+        "match_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_semver": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "obs_tier": {
+          "type": "string",
+          "enum": [
+            "tier0_official",
+            "tier1_dom_js",
+            "tier2_canvas_hybrid",
+            "tier3_blind_entertainment"
+          ]
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "seed_commitment": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-fA-F]{64}$"
+        },
+        "quantum_ticks": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 12
+        },
+        "max_decision_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 180
+        },
+        "replay_capture_mode": {
+          "type": "string",
+          "enum": ["deterministic_resim", "lockstep_frame_stream"]
+        },
+        "score_mode": {
+          "$ref": "#/$defs/scoreMode"
+        },
+        "bridge_version": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "actors": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/actor" }
+        }
+      }
+    },
+    "eventRecord": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "type",
+        "tick",
+        "t_virtual_ms",
+        "t_wall_ms",
+        "seat_id",
+        "obs_hash",
+        "action",
+        "telemetry"
+      ],
+      "properties": {
+        "type": {
+          "const": "event"
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "t_virtual_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "t_wall_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seat_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "obs_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-fA-F]{64}$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tokens": {
+          "$ref": "#/$defs/tokenUsage"
+        },
+        "thought_summary": {
+          "type": "string"
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reward_delta": {
+          "type": "number"
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "telemetry": {
+          "$ref": "#/$defs/telemetryPulse"
+        }
+      }
+    }
+  }
+}

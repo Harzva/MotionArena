@@ -1,0 +1,137 @@
+{
+  "schema": "motionarena.ultra_quota_receipt.v1",
+  "updated_at": "2026-12-26T08:05:33.764Z",
+  "billing_channel": "agy_ultra_subscription",
+  "api_cost_usd": 0,
+  "min_quota_floor_pct": 25,
+  "max_concurrency_per_pool": 1,
+  "max_total_concurrency": 2,
+  "total_live_calls": 30,
+  "snapshots": [
+    {
+      "tag": "start",
+      "captured_at": "2026-12-26T07:59:52.585Z",
+      "floor_pct": 25,
+      "pools": [
+        {
+          "pool_id": "ultra_pool_a",
+          "signed_in": true,
+          "calls_so_far": 0,
+          "gemini_weekly_pct": 66,
+          "gemini_5h_pct": 59,
+          "gemini_min_pct": 59,
+          "claude_weekly_pct": 50,
+          "claude_5h_pct": 84,
+          "claude_min_pct": 50,
+          "breakers_active": []
+        },
+        {
+          "pool_id": "ultra_pool_b",
+          "signed_in": true,
+          "calls_so_far": 0,
+          "gemini_weekly_pct": 94,
+          "gemini_5h_pct": 95,
+          "gemini_min_pct": 94,
+          "claude_weekly_pct": 75,
+          "claude_5h_pct": 58,
+          "claude_min_pct": 58,
+          "breakers_active": []
+        }
+      ]
+    },
+    {
+      "tag": "periodic",
+      "captured_at": "2026-12-26T08:01:34.172Z",
+      "floor_pct": 25,
+      "pools": [
+        {
+          "pool_id": "ultra_pool_a",
+          "signed_in": true,
+          "calls_so_far": 4,
+          "gemini_weekly_pct": 66,
+          "gemini_5h_pct": 59,
+          "gemini_min_pct": 59,
+          "claude_weekly_pct": 50,
+          "claude_5h_pct": 84,
+          "claude_min_pct": 50,
+          "breakers_active": []
+        },
+        {
+          "pool_id": "ultra_pool_b",
+          "signed_in": true,
+          "calls_so_far": 6,
+          "gemini_weekly_pct": 94,
+          "gemini_5h_pct": 95,
+          "gemini_min_pct": 94,
+          "claude_weekly_pct": 75,
+          "claude_5h_pct": 57,
+          "claude_min_pct": 57,
+          "breakers_active": []
+        }
+      ]
+    },
+    {
+      "tag": "periodic",
+      "captured_at": "2026-12-26T08:03:04.251Z",
+      "floor_pct": 25,
+      "pools": [
+        {
+          "pool_id": "ultra_pool_a",
+          "signed_in": true,
+          "calls_so_far": 8,
+          "gemini_weekly_pct": 67,
+          "gemini_5h_pct": 59,
+          "gemini_min_pct": 59,
+          "claude_weekly_pct": 49,
+          "claude_5h_pct": 81,
+          "claude_min_pct": 49,
+          "breakers_active": []
+        },
+        {
+          "pool_id": "ultra_pool_b",
+          "signed_in": true,
+          "calls_so_far": 12,
+          "gemini_weekly_pct": 94,
+          "gemini_5h_pct": 95,
+          "gemini_min_pct": 94,
+          "claude_weekly_pct": 73,
+          "claude_5h_pct": 54,
+          "claude_min_pct": 54,
+          "breakers_active": []
+        }
+      ]
+    },
+    {
+      "tag": "end",
+      "captured_at": "2026-12-26T08:05:33.764Z",
+      "floor_pct": 25,
+      "pools": [
+        {
+          "pool_id": "ultra_pool_a",
+          "signed_in": true,
+          "calls_so_far": 13,
+          "gemini_weekly_pct": 66,
+          "gemini_5h_pct": 59,
+          "gemini_min_pct": 59,
+          "claude_weekly_pct": 49,
+          "claude_5h_pct": 81,
+          "claude_min_pct": 49,
+          "breakers_active": []
+        },
+        {
+          "pool_id": "ultra_pool_b",
+          "signed_in": true,
+          "calls_so_far": 17,
+          "gemini_weekly_pct": 94,
+          "gemini_5h_pct": 95,
+          "gemini_min_pct": 94,
+          "claude_weekly_pct": 73,
+          "claude_5h_pct": 54,
+          "claude_min_pct": 54,
+          "breakers_active": []
+        }
+      ]
+    }
+  ],
+  "privacy_scrubbed": true
+}

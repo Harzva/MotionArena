@@ -1,0 +1,116 @@
+{
+  "schema": "motionarena.surgical_patch.v1",
+  "target_file": "index.html",
+  "target_sha256": "1d3c4471c47e86c215f1b30dbf8ff75a332332104d485ea4606293da7a657666",
+  "error_message": "TypeError: Cannot read properties of undefined (reading '0')",
+  "reproduction_trigger": "Plain initial load renders default game g129 (warcraft_rts) with 0 pageerrors; clicking the H5 worldRibbon pill (button[data-eng=\"h5\"]) or selecting any of the 60 H5 external games (g147..g206 / h5-01..h5-60) immediately throws TypeError: Cannot read properties of undefined (reading '0') on every requestAnimationFrame tick and ResizeObserver callback. Calling drawTankWorld() with a grid-less state.world also throws the identical error at line 19472.",
+  "root_cause": "drawArena() (index.html:19221-19230) lacks an `else if (eng === 'h5')` branch, so all 60 external iframe H5 games (whose initH5External() creates state.world without a `grid` field) fall through to `drawArcadeWorld(size)`. Inside drawArcadeWorld() (lines 20761-20810), `g = state.world.grid` is `undefined`, and `g[r][c]` immediately throws TypeError: Cannot read properties of undefined (reading '0') at line 20802 (beanToonStyle stick_dojo/default branch), line 20784 (stick_screen), or line 20809 (non-beanToonStyle). drawTankWorld() (line 19472) shares the same missing `state.world.grid` guard.",
+  "line_start": 19229,
+  "line_end": 19230,
+  "stack_sites": [
+    {
+      "function": "drawArena",
+      "line": 19230,
+      "column": 12,
+      "detail": "Missing `else if (eng === 'h5')` falls through to drawArcadeWorld(size)"
+    },
+    {
+      "function": "drawArcadeWorld",
+      "line": 20802,
+      "column": 16,
+      "detail": "Unchecked `g[r][c]` access with `g === undefined` during H5 game rendering"
+    },
+    {
+      "function": "drawTankWorld",
+      "line": 19472,
+      "column": 21,
+      "detail": "Unchecked `g[r][c]` access if invoked on grid-less state.world"
+    },
+    {
+      "function": "frame",
+      "line": 27369,
+      "column": 16,
+      "detail": "rAF caller invoking drawArena() continuously while H5 game is active"
+    }
+  ],
+  "patches": [
+    {
+      "id": "draw-arena-h5-early-return",
+      "line_start": 19229,
+      "line_end": 19230,
+      "match_count": 1,
+      "target": "      else if (eng === 'gt') drawGTWorld(size);\n      else drawArcadeWorld(size);",
+      "replacement": "      else if (eng === 'gt') drawGTWorld(size);\n      else if (eng === 'h5') { ctx.restore(); return; }\n      else drawArcadeWorld(size);",
+      "rationale": "Prevents all 60 external iframe H5 games (engine === 'h5') from falling through drawArena() into drawArcadeWorld(), where state.world.grid is undefined and triggers TypeError: Cannot read properties of undefined (reading '0') on every animation frame and ResizeObserver callback."
+    },
+    {
+      "id": "draw-arcade-world-grid-guard",
+      "line_start": 20761,
+      "line_end": 20762,
+      "match_count": 1,
+      "target": "    function drawArcadeWorld(size) {\n      const cell = size / GRID_SIZE, { grid: g, coins, hazards, bombs, blasts, cfg } = state.world, now = performance.now();",
+      "replacement": "    function drawArcadeWorld(size) {\n      if (!state.world || !Array.isArray(state.world.grid) || !state.world.grid.length) return;\n      const cell = size / GRID_SIZE, { grid: g, coins, hazards, bombs, blasts, cfg } = state.world, now = performance.now();",
+      "rationale": "Defensive guard inside drawArcadeWorld() so direct calls with an uninitialized or grid-less state.world never throw TypeError: Cannot read properties of undefined (reading '0') when indexing g[r][c] at lines 20784, 20802, or 20809."
+    },
+    {
+      "id": "draw-tank-world-grid-guard",
+      "line_start": 19378,
+      "line_end": 19379,
+      "match_count": 1,
+      "target": "    function drawTankWorld(size) {\n      const cell = size / GRID_SIZE, w = state.world, g = w.grid, cfg = w.cfg || {}, now = performance.now();",
+      "replacement": "    function drawTankWorld(size) {\n      if (!state.world || !Array.isArray(state.world.grid) || !state.world.grid.length) return;\n      const cell = size / GRID_SIZE, w = state.world, g = w.grid, cfg = w.cfg || {}, now = performance.now();",
+      "rationale": "Defensive guard inside drawTankWorld() preventing the same TypeError: Cannot read properties of undefined (reading '0') at line 19472 when g[r][c] is read on an uninitialized or grid-less state.world."
+    }
+  ],
+  "verification": {
+    "in_memory_apply_ok": true,
+    "inline_scripts_checked": 2,
+    "inline_scripts_all_valid": true,
+    "disk_index_modified": false,
+    "note": "Verified statically via Node vm.Script syntax compilation in-memory; Playwright route-interception before/after verification is recorded by QA harness."
+  },
+  "secondary_diagnostics": [
+    {
+      "id": "sec-kuhn-poker-second-card-undefined",
+      "severity": "high",
+      "location": "index.html:20212,20253",
+      "error_message": "TypeError: Cannot read properties of undefined (reading 'includes')",
+      "detail": "g089 (Kuhn Poker) deals 1 card per player; drawPokerWorld() unconditionally calls drawCardFace() with index [1], passing undefined into label.includes('♥')."
+    },
+    {
+      "id": "sec-defilade-recordtrace-undefined",
+      "severity": "high",
+      "location": "index.html:17201",
+      "error_message": "ReferenceError: recordTrace is not defined",
+      "detail": "g131 and g132 (defilade_rts) call recordTrace(...) instead of pushTrace(...) inside stepDefiladeTick()."
+    },
+    {
+      "id": "sec-chart-cdn-offline-unguarded",
+      "severity": "medium",
+      "location": "index.html:22790",
+      "error_message": "ReferenceError: Chart is not defined",
+      "detail": "renderMatrixView() calls `new Chart(...)` without checking `typeof Chart === \"function\"`, failing whenever external Chart.js CDN is blocked or offline (also breaks executeTick() on match completion and #btnRunAllGamesBatch)."
+    },
+    {
+      "id": "sec-step-social-uninitialized-world",
+      "severity": "low",
+      "location": "index.html:4267",
+      "error_message": "TypeError: Cannot read properties of undefined (reading '1')",
+      "detail": "stepSocial() accesses w.suspicion[q.id] without verifying state.world belongs to social engine when called manually out of lifecycle."
+    },
+    {
+      "id": "sec-draw-world-unguarded-iterables",
+      "severity": "low",
+      "location": "index.html:20363,20438,20632,20745",
+      "error_message": "TypeError: rocks/muds/w.items is not iterable; reading flat",
+      "detail": "drawSnakeWorld, drawRaceWorld, drawSurvivalWorld, and drawGTWorld lack defensive state.world guards when called directly without resetMatch()."
+    },
+    {
+      "id": "sec-static-vault-catalog-404",
+      "severity": "info",
+      "location": "js/nas-vault-games.js",
+      "error_message": "HTTP 404 /api/h5-vault/catalog.json",
+      "detail": "Expected on plain static file servers lacking the :8788 proxy route; handled gracefully without throwing pageerror."
+    }
+  ]
+}

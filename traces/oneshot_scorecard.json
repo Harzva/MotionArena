@@ -1,0 +1,91 @@
+{
+  "protocol": "motionarena.oneshot_consistency_report.v8",
+  "repository": "https://github.com/Harzva/MotionArena",
+  "mode": "OFFLINE_DETERMINISTIC_VERIFY",
+  "pure_eval_verified": true,
+  "fairness_lock": "SAME_HARNESS_CROSS_MODEL",
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "generated_at": "2026-12-25T02:32:37.622875+00:00",
+  "entries": [
+    {
+      "seat": 1,
+      "model": "z-ai/glm-5.3:free",
+      "harness": "react",
+      "composite_5d": 90.4,
+      "consistency_pct": 99,
+      "seed_std_dev": 0.43,
+      "pass_all_seeds_pct": 20,
+      "schema_valid_pct": 100,
+      "dims": {
+        "spatial": 93.0,
+        "survival": 90.0,
+        "social": 90.7,
+        "prob": 86.3,
+        "symbolic": 92.0
+      },
+      "avg_latency_ms": 356,
+      "avg_tokens": 224
+    },
+    {
+      "seat": 2,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "harness": "react",
+      "composite_5d": 90.4,
+      "consistency_pct": 98,
+      "seed_std_dev": 0.75,
+      "pass_all_seeds_pct": 20,
+      "schema_valid_pct": 100,
+      "dims": {
+        "spatial": 88.3,
+        "survival": 91.3,
+        "social": 91.3,
+        "prob": 85.0,
+        "symbolic": 96.0
+      },
+      "avg_latency_ms": 326,
+      "avg_tokens": 233
+    },
+    {
+      "seat": 3,
+      "model": "google/gemma-4-31b-it:free",
+      "harness": "react",
+      "composite_5d": 83.0,
+      "consistency_pct": 98,
+      "seed_std_dev": 0.75,
+      "pass_all_seeds_pct": 0,
+      "schema_valid_pct": 100,
+      "dims": {
+        "spatial": 91.3,
+        "survival": 79.7,
+        "social": 84.3,
+        "prob": 82.3,
+        "symbolic": 77.3
+      },
+      "avg_latency_ms": 333,
+      "avg_tokens": 226
+    },
+    {
+      "seat": 4,
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "harness": "react",
+      "composite_5d": 82.5,
+      "consistency_pct": 97,
+      "seed_std_dev": 1.32,
+      "pass_all_seeds_pct": 0,
+      "schema_valid_pct": 100,
+      "dims": {
+        "spatial": 76.7,
+        "survival": 83.0,
+        "social": 86.7,
+        "prob": 78.0,
+        "symbolic": 88.0
+      },
+      "avg_latency_ms": 353,
+      "avg_tokens": 233
+    }
+  ]
+}

@@ -1,0 +1,588 @@
+{
+  "schema": "botstudio.harness-traces/1",
+  "runTag": "deepseek-flash",
+  "baseModel": "deepseek/deepseek-flash",
+  "generatedAt": "2026-12-16T08:03:38.113Z",
+  "harnesses": [
+    {
+      "harnessId": "zero-shot",
+      "displayName": "Zero-Shot",
+      "shortLabel": "基线直出",
+      "formula": "a = LLM(x)",
+      "paradigmGroup": "baseline",
+      "quadrantIndex": null,
+      "colorHex": "#64748B",
+      "description": "单次零样本直出：不拆流程、不规划、不看沙箱反馈，作为同模型基线对照。",
+      "evalMode": "Z0",
+      "llmCalls": 1,
+      "totalTokens": 4452,
+      "totalLatencyMs": 21067,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Zero-Shot (开环直出)",
+          "codeSha256": "c44a5624e3fbd5334f338c5a5451cd808bc0ec2e0c6b7a3d521995a15d3fd72f",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 1,
+          "avgSurvivalSec": 25.06,
+          "avgCpuMs": 0.393,
+          "sparringScore": -17.47
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "llm_call",
+          "title": "单次零样本生成策略",
+          "detail": "直接输出 decide(state)（9689 bytes）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 4452,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_fail",
+          "title": "沙箱验活（无闭环反馈）",
+          "detail": "被动记录：对练 0/3 胜 · 自伤 1 次 · 均耗 0.393ms",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 4452,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "mode": "open-loop-zero-shot"
+      }
+    },
+    {
+      "harnessId": "workflow",
+      "displayName": "Workflow",
+      "shortLabel": "固定流水线",
+      "formula": "a_t = route[s]",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 2,
+      "colorHex": "#0EA5E9",
+      "description": "固定三段式有向流水线（威胁模块 → 寻路瞄准模块 → 固定路由装配），开环无反馈。",
+      "evalMode": "Workflow-3Stage",
+      "llmCalls": 3,
+      "totalTokens": 17146,
+      "totalLatencyMs": 40417,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Workflow 3-Stage (开环流水线)",
+          "codeSha256": "9c335477df29f53af01b5000be3ba1b810062987ba1d1bc3ff95cef472ecc59f",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 31.78,
+          "avgCpuMs": 2.113,
+          "sparringScore": -40.24
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "route",
+          "title": "Stage 1: 威胁检测与闪避路由",
+          "detail": "生成 detectAndEvade(state)（6302 bytes）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3401,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "route",
+          "title": "Stage 2: 寻路与折射攻防路由",
+          "detail": "生成 navigateAndAttack(state)（12003 bytes）",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 8902,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "route",
+          "title": "Stage 3: 固定路由装配",
+          "detail": "合并双模块为 decide(state)（11905 bytes）",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 17146,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "obs_ok",
+          "title": "流水线开环交付",
+          "detail": "被动记录：对练 0/3 胜 · 自伤 0 次 · 均耗 2.113ms",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 17146,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "stageSummaries": [
+          "Stage 1 (Threat): 180 lines",
+          "Stage 2 (Combat): 313 lines"
+        ]
+      }
+    },
+    {
+      "harnessId": "plan-execute",
+      "displayName": "Plan-Exec",
+      "shortLabel": "先规划后执行",
+      "formula": "plan = LLM(x, o_0); a_t = plan[t]",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 1,
+      "colorHex": "#8B5CF6",
+      "description": "先产出完整架构蓝图再编码执行；仅在验证遇阻（自伤/败北/超时）时触发一次重规划。",
+      "evalMode": "PlanExec-Replanned",
+      "llmCalls": 4,
+      "totalTokens": 16734,
+      "totalLatencyMs": 31849,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Initial Plan Execution",
+          "codeSha256": "86f180856fc4bfeb4cbcaa14b86664f9bb97a393d21eb9d77aae5c1dd9893c38",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.162,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v2",
+          "label": "Revised Plan Execution",
+          "codeSha256": "a8749a7078bc9ce303aee1dd6df504280394ae685667a988f22540a5ebb931f4",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.291,
+          "sparringScore": 17.5
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "plan",
+          "title": "Phase 1: 全局战术规划",
+          "detail": "产出 5 模块蓝图（2575 chars）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 1913,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "llm_call",
+          "title": "Phase 2: 按蓝图编码执行",
+          "detail": "生成 v1 策略（10020 bytes）",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 7335,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "obs_fail",
+          "title": "Phase 3: 沙箱校验 (2 局)",
+          "detail": "0/2 胜 · 自伤 0 次 · 均耗 0.158ms → 触发重规划",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 7335,
+          "status": "warn"
+        },
+        {
+          "step": 4,
+          "kind": "replan",
+          "title": "Phase 4: 遇阻局部重规划",
+          "detail": "根据战报定位缺陷并修订蓝图",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 10041,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "obs_ok",
+          "title": "Phase 5: 重执行复测 (3 局)",
+          "detail": "v2: 0/3 胜 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 16734,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "planText": "## 1. Geometry & Wall Raycast Steering\nPrecompute per-tick a flat array of intact wall segments (AABB-ish: `x1,y1,x2,y2`). For steering, cast **3 short probes** from tank center along heading ±0.35 rad and straight, length ~55 px (tank radius 14 + barrel 20 + margin). Use segment-vs-segment intersection (parametric, ~10 ops each) → O(walls) per probe, ~36 checks total, <0.05 ms. If forward probe hits, bias `turn` toward the side with greater clearance (compare left/right probe hit distance). If both sides blocked (dead-end), set `move=-1` and turn toward the longer probe. Cache wall list once per `decide()` call; never re-scan inside candidate loops.\n\n## 2. Bullet Prediction & Self-Ricochet Safety\nFor each bullet, integrate forward `t = 0..0.6 s` in ~6 coarse steps (dt 0.1 s), reflecting off walls via axis-aligned bounce (flip vx or vy on wall hit). Store predicted points in a small preallocated array. **Danger classification:** a bullet is lethal-to-self if `ownerId===self.id && (bounces>=1 || ageSec>=0.18)` OR `ownerId!==self.id`. Compute closest-approach distance to tank center per step; if < 26 px within 0.5 s, mark as threat with urgency weight. This is O(bullets × 6 × walls) — cap bullets scanned at 20 nearest, ~0.15 ms.\n\n## 3. Action Scoring Grid\nEvaluate 9 candidates `(move∈{-1,0,1}, turn∈{-1,0,1})`. For each, simulate 0.25 s of tank motion (kinematic: angle += turn·3.6·dt, pos += move·speed·dt). Score = `-Σ(threat proximity penalty)` + `wallClearanceBonus` + `aimAlignmentBonus` + `pickupProximityBonus` − `cornerStallPenalty`. Pick max. Keep loop tight: reuse scratch vectors, no object allocation inside.\n\n## 4. Targeting & Bank-Shot Geometry\nPrimary: nearest alive enemy with clear LOS (segment vs walls). Aim `turn` toward predicted lead position (enemy pos + velocity·bulletFlightTime, velocity estimated from last tick delta stored in module state). If no LOS, test **1-bounce bank**: reflect enemy position across nearest wall normal, check LOS to mirrored point; verify the reflected path's first segment doesn't re-hit a wall within 30 px of self (anti-suicide). Only shoot if `fireCooldownSec<=0`, `ammoActive<cap`, and muzzle probe is clear (no wall within 25 px ahead).\n\n## 5. Rampage & Pickup Adaptation\nIf `rampage.active`: raise aggression — prefer `hunt` mode, shoot whenever muzzle clear and any enemy within 400 px, dodge weight ×1.5, allow 2-bounce shots. Pickups: if `shieldCharges===0` or `rapidFireSec<1`, and pickup within 250 px with safe path, boost `pickup` mode score. Telemetry mode reflects dominant scoring term.",
+        "replanText": "## REVISED PLAN\n\n**Root cause:** Shots=0 across both seeds. The bot never fires. Likely causes: (a) `muzzle probe` (25px) is too long — barrel tip is 20px from center, so any wall within 25px of center blocks fire even when the muzzle is clear; (b) `hasLOS` uses tank-center to enemy-center, which fails whenever either tank is near a wall (segment clips the wall the tank is hugging); (c) `fireCooldownSec`/`ammoActive` gating may be misread from the state object (field names/units), silently suppressing fire. Also the 35s draw with zero shots means the bot is likely stalling in a corner (probe length 55px > corridor width) and never reaching a firing position.\n\n**Fixes:**\n\n1. **Muzzle check:** cast from barrel tip (`center + 20px·heading`), length 8px, not 25px from center. Fire if clear.\n2. **LOS:** offset both endpoints 16px toward each other along the LOS axis before testing, so wall-hugging tanks still get LOS. If still blocked, fall back to bank-shot test.\n3. **Fire gating:** log/verify `fireCooldownSec<=0 && ammoActive<cap`; if fields are undefined, treat as fireable. Add a hard rule: if any enemy within 350px and muzzle clear, fire regardless of aim score.\n4. **Corner stall:** reduce forward probe to 40px; if forward blocked and both sides blocked, force `move=-1, turn=±1` toward the side with larger *lateral* clearance (probe at ±90°), not ±0.35 rad.\n5. **Dodge:** keep bullet threat but weight by `1/(t+0.1)` so imminent bullets dominate; ignore own bullets with `bounces==0 && age<0.15`.\n6. **CPU:** fine (0.16ms). No change.\n\nVerify: Shots>0 and at least one hit/kill per duel."
+      }
+    },
+    {
+      "harnessId": "react",
+      "displayName": "ReAct",
+      "shortLabel": "推理-工具循环",
+      "formula": "a_t ~ π(· | c_t)",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 0,
+      "colorHex": "#D97706",
+      "description": "Thought → Action → Observation 实时工具循环，每步读取沙箱战报并迭代修正代码。",
+      "evalMode": "ReAct-5of6",
+      "llmCalls": 6,
+      "totalTokens": 49174,
+      "totalLatencyMs": 77424,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "ReAct Step 1",
+          "codeSha256": "1a34898b29d351c9d0a28d978e6a777be4f46cec0261be2d05ff78546b92da76",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 1,
+          "avgSurvivalSec": 30.57,
+          "avgCpuMs": 0.293,
+          "sparringScore": -14.71
+        },
+        {
+          "version": "v2",
+          "label": "ReAct Step 2",
+          "codeSha256": "6e502affadc95bcf12cdfabdf309ee32bb88b85973f7f1539d5a8fdc0178644b",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.237,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v3",
+          "label": "ReAct Step 3",
+          "codeSha256": "9047510ee194b564adf97037d4b55d5e2d6a077f36716fd503e6bc5d808d901d",
+          "ok": false,
+          "wins": 0,
+          "totalMatches": 0,
+          "selfKills": 0,
+          "avgSurvivalSec": 0,
+          "avgCpuMs": 0,
+          "sparringScore": -100
+        },
+        {
+          "version": "v4",
+          "label": "ReAct Step 4",
+          "codeSha256": "f6ffc09240820d2fbe6886c047ce7fb8761284aac1886472a83f2d4e7d07f649",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 1,
+          "avgSurvivalSec": 34.31,
+          "avgCpuMs": 0.239,
+          "sparringScore": -12.84
+        },
+        {
+          "version": "v5",
+          "label": "ReAct Step 5",
+          "codeSha256": "18d914d225fddc583f86284667878c13c21636bd477c33876113bdeca152e8a2",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.231,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v6",
+          "label": "ReAct Step 6",
+          "codeSha256": "0c980e83ca655ff9984a17d0bedf0012e70fce1dd65b70e03cbac982acc7980e",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 2,
+          "avgSurvivalSec": 26.77,
+          "avgCpuMs": 0.276,
+          "sparringScore": -46.61
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "thought",
+          "title": "Step 1: Thought & 编写策略",
+          "detail": "I'll start with a solid baseline bot: predictive bullet dodging via candidate action scoring, wall-avoidance steering, LOS shooting with self-ricochet safety check, and simple enemy hunting/roaming. Then I'll test and iterate.",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 4074,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_fail",
+          "title": "Step 1: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 1 · Score -14.71",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 4074,
+          "status": "warn"
+        },
+        {
+          "step": 3,
+          "kind": "thought",
+          "title": "Step 2: Thought & 编写策略",
+          "detail": "Key problems: (1) self-kill from own 2-bounce bullet — my `selfRicochetDanger` only checks 90 steps (~0.5s) and misses longer returns; also I shoot while bullets are in flight without dodging my own. (2) Draws with very few shots — my aim tolerance `diff < 0.14` is too tight and I rarely get LOS. I'll: strengthen self-",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 11105,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "obs_fail",
+          "title": "Step 2: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 11105,
+          "status": "warn"
+        },
+        {
+          "step": 5,
+          "kind": "thought",
+          "title": "Step 3: Thought & 编写策略",
+          "detail": "Self-kills fixed (0/3), but now 3 draws with 0 kills — I'm too passive. Seed 9001 fired 0 shots, meaning I never got LOS or aim aligned. The problem: my movement scoring prioritizes \"facing target\" but the aim tolerance `diff < 0.22` combined with `losClear` is too strict, and I don't actively close distance or reposit",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 21066,
+          "status": "ok"
+        },
+        {
+          "step": 6,
+          "kind": "obs_fail",
+          "title": "Step 3: 沙箱战报回传",
+          "detail": "失败: TKO at tick 27: CPU_TIMEOUT (Error: Script execution timed out after 12ms)",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 21066,
+          "status": "warn"
+        },
+        {
+          "step": 7,
+          "kind": "thought",
+          "title": "Step 4: Thought & 编写策略",
+          "detail": "CPU timeout at tick 27 — the `selfRicochetDanger` sim (240 steps × walls) is called up to 7 times per tick in the bank-shot loop, plus `losClear` (60 steps × walls). That's the blowup. I'll: (1) reduce ricochet sim to 120 steps and only check when actually about to shoot, (2) cap bank-shot candidates to 2 angles, (3) r",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 30639,
+          "status": "ok"
+        },
+        {
+          "step": 8,
+          "kind": "obs_fail",
+          "title": "Step 4: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 1 · Score -12.84",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 30639,
+          "status": "warn"
+        },
+        {
+          "step": 9,
+          "kind": "thought",
+          "title": "Step 5: Thought & 编写策略",
+          "detail": "CPU is fine now (0.24ms). But 0 shots on seeds 9001/9002 means I never satisfied `diff < 0.28 && losClear` — the aim tolerance is too tight given turn rate and my movement scoring fights aiming. And the self-kill on 9003 came from a 3-bounce bank shot that my 110-step sim didn't catch (bullet returns after ~1.5s). Fixe",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 40041,
+          "status": "ok"
+        },
+        {
+          "step": 10,
+          "kind": "obs_fail",
+          "title": "Step 5: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 40041,
+          "status": "warn"
+        },
+        {
+          "step": 11,
+          "kind": "thought",
+          "title": "Step 6: Thought & 编写策略",
+          "detail": "Zero shots across all 3 seeds — the `losClear` check is failing every time (likely because `segDist < R*0.6` triggers on the enemy's own nearby wall or my own position near a wall), and/or `selfRicochetDanger` returns true too eagerly. I'll make firing much more permissive: fire whenever aim is within 0.5 rad and dista",
+          "llmCallsSoFar": 6,
+          "tokensSoFar": 49174,
+          "status": "ok"
+        },
+        {
+          "step": 12,
+          "kind": "obs_fail",
+          "title": "Step 6: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 2 · Score -46.61",
+          "llmCallsSoFar": 6,
+          "tokensSoFar": 49174,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "thoughts": [
+          {
+            "step": 1,
+            "action": "write_and_test",
+            "thought": "I'll start with a solid baseline bot: predictive bullet dodging via candidate action scoring, wall-avoidance steering, LOS shooting with self-ricochet safety check, and simple enemy hunting/roaming. Then I'll test and iterate."
+          },
+          {
+            "step": 2,
+            "action": "write_and_test",
+            "thought": "Key problems: (1) self-kill from own 2-bounce bullet — my `selfRicochetDanger` only checks 90 steps (~0.5s) and misses longer returns; also I shoot while bullets are in flight without dodging my own. (2) Draws with very few shots — my aim tolerance `diff < 0.14` is too tight and I rarely get LOS. I'll: strengthen self-"
+          },
+          {
+            "step": 3,
+            "action": "write_and_test",
+            "thought": "Self-kills fixed (0/3), but now 3 draws with 0 kills — I'm too passive. Seed 9001 fired 0 shots, meaning I never got LOS or aim aligned. The problem: my movement scoring prioritizes \"facing target\" but the aim tolerance `diff < 0.22` combined with `losClear` is too strict, and I don't actively close distance or reposit"
+          },
+          {
+            "step": 4,
+            "action": "write_and_test",
+            "thought": "CPU timeout at tick 27 — the `selfRicochetDanger` sim (240 steps × walls) is called up to 7 times per tick in the bank-shot loop, plus `losClear` (60 steps × walls). That's the blowup. I'll: (1) reduce ricochet sim to 120 steps and only check when actually about to shoot, (2) cap bank-shot candidates to 2 angles, (3) r"
+          },
+          {
+            "step": 5,
+            "action": "write_and_test",
+            "thought": "CPU is fine now (0.24ms). But 0 shots on seeds 9001/9002 means I never satisfied `diff < 0.28 && losClear` — the aim tolerance is too tight given turn rate and my movement scoring fights aiming. And the self-kill on 9003 came from a 3-bounce bank shot that my 110-step sim didn't catch (bullet returns after ~1.5s). Fixe"
+          },
+          {
+            "step": 6,
+            "action": "write_and_test",
+            "thought": "Zero shots across all 3 seeds — the `losClear` check is failing every time (likely because `segDist < R*0.6` triggers on the enemy's own nearby wall or my own position near a wall), and/or `selfRicochetDanger` returns true too eagerly. I'll make firing much more permissive: fire whenever aim is within 0.5 rad and dista"
+          }
+        ],
+        "selectedIter": 5
+      }
+    },
+    {
+      "harnessId": "reflexion",
+      "displayName": "Reflexion",
+      "shortLabel": "多局反思记忆",
+      "formula": "θ ← (M_k, mem); mem ← mem ∪ {r_k}",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 3,
+      "colorHex": "#E11D48",
+      "description": "三回合对抗评估，每局提取败因写入情景记忆 mem，携记忆重写下一版策略。",
+      "evalMode": "Reflexion-Ep3of3",
+      "llmCalls": 5,
+      "totalTokens": 23913,
+      "totalLatencyMs": 76260,
+      "sparringHistory": [
+        {
+          "version": "ep1",
+          "label": "Episode 1",
+          "codeSha256": "e84df50d87bba93a076b0c178bc17bf2be240822784875706dfbfc7fd954785f",
+          "ok": false,
+          "wins": 0,
+          "totalMatches": 0,
+          "selfKills": 0,
+          "avgSurvivalSec": 0,
+          "avgCpuMs": 0,
+          "sparringScore": -100
+        },
+        {
+          "version": "ep2",
+          "label": "Episode 2 (with mem)",
+          "codeSha256": "7ff5e8d6e1be645b3299154cc0c4b18532a1a3af7e840e08a5fc5e44edc1e5a1",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.182,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "ep3",
+          "label": "Episode 3 (with mem)",
+          "codeSha256": "4a364d33b68360b76ca4c6d8817276acb3ad80e664f026fadbb8f61edebe8aa7",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.229,
+          "sparringScore": 17.5
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "llm_call",
+          "title": "Ep.1: 初版策略生成",
+          "detail": "生成初始对策 (13068 bytes)",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 5631,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_fail",
+          "title": "Ep.1: 3局对抗验伤",
+          "detail": "失败: TKO at tick 2: CPU_TIMEOUT (Error: Script execution timed out after 12ms)",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 5631,
+          "status": "warn"
+        },
+        {
+          "step": 3,
+          "kind": "reflect",
+          "title": "Ep.1: 反思提取经验写入 mem",
+          "detail": "REFLECTION 1. Root cause: the file is truncated mid-expression (`if (bounces > maxBounc` with no closing brace…",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 7454,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "llm_call",
+          "title": "Ep.2: 携情景记忆重写",
+          "detail": "注入 1 条记忆重构 (10832 bytes)",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 13968,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "obs_fail",
+          "title": "Ep.2: 3局对抗验伤",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 13968,
+          "status": "warn"
+        },
+        {
+          "step": 6,
+          "kind": "reflect",
+          "title": "Ep.2: 反思提取经验写入 mem",
+          "detail": "REFLECTION 1. Root cause: 0 shots in all 3 duels — the policy never reaches a fire decision. Either the trunca…",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 16284,
+          "status": "ok"
+        },
+        {
+          "step": 7,
+          "kind": "llm_call",
+          "title": "Ep.3: 携情景记忆重写",
+          "detail": "注入 2 条记忆重构 (12239 bytes)",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 23913,
+          "status": "ok"
+        },
+        {
+          "step": 8,
+          "kind": "obs_fail",
+          "title": "Ep.3: 3局对抗验伤",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 23913,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "episodicMemory": [
+          "REFLECTION\n1. Root cause: the file is truncated mid-expression (`if (bounces > maxBounc` with no closing brace/paren), so the module fails to parse/execute and the harness kills it at tick 2 with CPU_TIMEOUT. Fix: emit the complete file — close `simulateShot`, all helpers, and export the required policy entry point; verify balanced braces/parens before submitting.\n2. Root cause: no exported tick/act function is visible, so the harness likely loops or waits on an undefined handler. Fix: export the exact entry symbol the sandbox expects (e.g. `export function act(state)` / `tick`) and guarantee it returns a valid action object on every call, including the first tick.\n3. Root cause: `simulateShot` runs a 1.6s/60Hz loop (~96 steps) × wall scan × up to 40 LOS samples per candidate angle — easily exceeding a 12ms budget if called per-angle per-tick. Fix: cap candidate angles (≤8), reduce `maxT` to 0.8, precompute wall AABBs once in `init`, and early-exit on first hit.\n4. Root cause: `init` stores `cfg` but never caches arena/wall geometry, forcing repeated `Math.min/max` recomputation. Fix: build a flat `wallsAABB` array in `init` and reuse it.\n5. Add a hard per-tick guard: if elapsed work exceeds ~6ms, return the last safe action (e.g. reverse + turn) instead of continuing search.",
+          "REFLECTION\n1. Root cause: 0 shots in all 3 duels — the policy never reaches a fire decision. Either the truncated `simulateShot` still breaks parsing (harness silently no-ops → 35s draw, 0 CPU spikes) or the fire branch is gated behind an unreachable condition (e.g. `hasLOS` returning false because `pointInWall` pads walls by 2px and samples start at `i=1`). Fix: emit the complete file, and make firing unconditional when `enemy.alive && hasLOS(...)` — never require a simulated hit to pull the trigger.\n2. Root cause: `hasLOS` samples only `steps = min(28, ceil(dist/14))` points with 2px pad; at long range this can miss thin walls or, conversely, falsely block through gaps, so the bot never sees a clear shot. Fix: use exact segment-vs-AABB intersection (slab test) instead of point sampling.\n3. Root cause: no aim/turn logic is visible — with `TURN_RATE=3.6` rad/s the turret must be steered toward `atan2(dy,dx)` each tick; if the policy only drives, shots never align. Fix: compute desired angle to enemy, wrap delta to [-π,π], clamp turn to `TURN_RATE*DT`, and fire when `|delta| < 0.08` rad.\n4. Root cause: draws at exactly 35s with 0 kills means the bot is passive — no approach behavior. Fix: add a simple seek state (drive forward toward enemy when LOS blocked, strafe when clear) so contact happens within ~10s.\n5. Guard: keep the ≤8 candidate-angle cap and 0.8s `maxT`; add a 6ms tick budget that falls back to \"turn toward enemy + fire\" rather than idling."
+        ],
+        "selectedEpisode": 3
+      }
+    }
+  ]
+}

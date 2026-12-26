@@ -1,0 +1,110 @@
+{
+  "LICENSE": {
+    "bytes": 1077,
+    "sha256": "f36e3000fac0c98e7f7b7a453a01ecf34394fbba14bcdfb24db5a75428cd67ef"
+  },
+  "OPEN_SOURCE.md": {
+    "bytes": 1145,
+    "sha256": "3f98dc9262b76d05eb405101395db5a6ef9733d82d9918a4f81509f3751b592d"
+  },
+  "README.md": {
+    "bytes": 432,
+    "sha256": "5f4b4b23b67390e4073b609a1d67ef74839f1506982093b4ddb281f1d26c6cc6"
+  },
+  "adapter.cjs": {
+    "bytes": 1220,
+    "sha256": "a2e6b56297fe0e2d7a67e6ff8fd93fb1469bba526485cf424067a232ea73d7ae"
+  },
+  "cordis.patch.yml": {
+    "bytes": 116,
+    "sha256": "f3768cb0c88a2f6bbc9a4a49f6c1f13ced77e97507f0a26e6dbd3fe573d13dea"
+  },
+  "delivery-manifest.json": {
+    "bytes": 3297,
+    "sha256": "f9f66e569a68cc47b0457ab1525eb47e1fba292415d0d1f4666e6a1b7f424a18"
+  },
+  "game.json": {
+    "bytes": 379,
+    "sha256": "c4f26647a42bb6976ee43360890e9236c28a7bf633435aadbe343efed5a010bc"
+  },
+  "package.json": {
+    "bytes": 325,
+    "sha256": "e1828291c352f2da25d0783a3161d75e6d908ff2c0c34fdd3713e43059e501bc"
+  },
+  "plugin.mjs": {
+    "bytes": 792,
+    "sha256": "4ef763e90b0b7f42f51ff87e97089912f59ae7c8c093b77060c05abd8d8f8f0c"
+  },
+  "provenance.json": {
+    "bytes": 1919,
+    "sha256": "b7dbf4c48ac2b7669fcd854f07aa75dff44beab401075ba20bb5d2d441581800"
+  },
+  "ui/view.json": {
+    "bytes": 168,
+    "sha256": "4169f9724383d72925196036acafa3e2a6e5a2d97c925104446534da01a12d5a"
+  },
+  "upstream/LICENSE": {
+    "bytes": 1077,
+    "sha256": "f36e3000fac0c98e7f7b7a453a01ecf34394fbba14bcdfb24db5a75428cd67ef"
+  },
+  "upstream/OPEN_SOURCE.md": {
+    "bytes": 1145,
+    "sha256": "3f98dc9262b76d05eb405101395db5a6ef9733d82d9918a4f81509f3751b592d"
+  },
+  "upstream/README.md": {
+    "bytes": 2681,
+    "sha256": "465e2604c5824ef84a7d0c5609321202a0156b5fa239e1ebe74f49d43c37d6cb"
+  },
+  "upstream/assets/LICENSES.md": {
+    "bytes": 177,
+    "sha256": "a67636a48f5238ef63ffe1fca1ac1f0f62f78e807211708768f2df347b73949c"
+  },
+  "upstream/assets/manifest.json": {
+    "bytes": 1014,
+    "sha256": "6a6f068f174ed81339cd22dafac60f140ec7fd83b7806623ffd33d1351951a4b"
+  },
+  "upstream/benchmark/run.cjs": {
+    "bytes": 460,
+    "sha256": "f38a9e9e3025d8cbc4e09b0a27415af3c58dab87ef9ca9fa3f4ac1e23cb21478"
+  },
+  "upstream/cordis.patch.yml": {
+    "bytes": 64,
+    "sha256": "1dd350bcaebdad67f1e296259dd387811cfa7d833dea7b06d2ed148e193d8cdf"
+  },
+  "upstream/engine.js": {
+    "bytes": 4790,
+    "sha256": "09a58e9e4239dc307ebfb217f4e3b5f54ef3d8b879e849ec142ee9d67404609f"
+  },
+  "upstream/game.json": {
+    "bytes": 702,
+    "sha256": "55975182c4157ed910e61a4b93d427dd51345078597dc08ef5f22b014ee5e05c"
+  },
+  "upstream/package.json": {
+    "bytes": 554,
+    "sha256": "340b98ce876824ea472fffea98571fbc95fa626b9fc1fb2a4508a2d8ec16fc52"
+  },
+  "upstream/plugin.mjs": {
+    "bytes": 792,
+    "sha256": "4ef763e90b0b7f42f51ff87e97089912f59ae7c8c093b77060c05abd8d8f8f0c"
+  },
+  "upstream/server.cjs": {
+    "bytes": 1042,
+    "sha256": "f74d917762eda8b43cfdc1afed8c1b468b1ed7a114a6f8649cd8ad7e7b1a9364"
+  },
+  "upstream/test/engine.test.cjs": {
+    "bytes": 2569,
+    "sha256": "d7ba37dc029136025fb079e9263f0a64eb56344cf100ae58893d10075bfd4926"
+  },
+  "upstream/ui/app.js": {
+    "bytes": 28873,
+    "sha256": "b4b0b65cf912336bebdfcd0c92eaee42aa67757d93dcffcbaf4a64ff67c27866"
+  },
+  "upstream/ui/index.html": {
+    "bytes": 5554,
+    "sha256": "a3889778992defdfe51e4de2c12e0f701a480ba136af0863390977fbf9ff4d8f"
+  },
+  "upstream/ui/style.css": {
+    "bytes": 11055,
+    "sha256": "fcee46e72c1166272665b840dbfafe419eccab377685ec08a67da36c724f69ef"
+  }
+}

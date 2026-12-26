@@ -1,0 +1,78 @@
+{
+  "schema": "motionarena.ultra_sweep_summary.v1",
+  "generated_at": "2026-12-26T08:05:33.768Z",
+  "dry_run": false,
+  "rule_semver": "3.0.0",
+  "obs_tier": "tier0_official",
+  "billing_channel": "agy_ultra_subscription",
+  "api_cost_usd": 0,
+  "models_targeted": [
+    "Gemini-4-Neon",
+    "Claude Sonnet 5.5",
+    "Claude Opus 5.5",
+    "Gemini-4-Carbon",
+    "Gemini-4-Hydrogen"
+  ],
+  "games_targeted": [
+    "magic_tower",
+    "waky_musket_brawl",
+    "rails",
+    "doudizhu",
+    "sealed_bid",
+    "qipashuo"
+  ],
+  "harnesses_targeted": [
+    "zero_shot",
+    "react",
+    "workflow",
+    "plan_exec",
+    "reflexion",
+    "code_as_policy"
+  ],
+  "core6_completed_rows": 90,
+  "harness_completed_rows": 72,
+  "unique_completed_cells": 150,
+  "total_live_cli_calls_this_run": 30,
+  "total_tokens_unique": 84340,
+  "tokens_exact_all": false,
+  "compliance_passed_by_model": {
+    "Gemini-4-Neon": "3/3",
+    "Claude Opus 5.5": "3/3",
+    "Gemini-4-Carbon": "3/3",
+    "Gemini-4-Hydrogen": "3/3",
+    "Claude Sonnet 5.5": "2/3"
+  },
+  "privacy_clean": true,
+  "quota_floor_pct": 25,
+  "final_quota_snapshot": {
+    "tag": "end",
+    "captured_at": "2026-12-26T08:05:33.764Z",
+    "floor_pct": 25,
+    "pools": [
+      {
+        "pool_id": "ultra_pool_a",
+        "signed_in": true,
+        "calls_so_far": 13,
+        "gemini_weekly_pct": 66,
+        "gemini_5h_pct": 59,
+        "gemini_min_pct": 59,
+        "claude_weekly_pct": 49,
+        "claude_5h_pct": 81,
+        "claude_min_pct": 49,
+        "breakers_active": []
+      },
+      {
+        "pool_id": "ultra_pool_b",
+        "signed_in": true,
+        "calls_so_far": 17,
+        "gemini_weekly_pct": 94,
+        "gemini_5h_pct": 95,
+        "gemini_min_pct": 94,
+        "claude_weekly_pct": 73,
+        "claude_5h_pct": 54,
+        "claude_min_pct": 54,
+        "breakers_active": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 1077,
+      "sha256": "f36e3000fac0c98e7f7b7a453a01ecf34394fbba14bcdfb24db5a75428cd67ef"
+    },
+    {
+      "path": "OPEN_SOURCE.md",
+      "bytes": 1145,
+      "sha256": "3f98dc9262b76d05eb405101395db5a6ef9733d82d9918a4f81509f3751b592d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2993,
+      "sha256": "84a262bed02a73e511fd1b8bf0e681dc1dade534186c7e761104a29adc4d5b8e"
+    },
+    {
+      "path": "assets/LICENSES.md",
+      "bytes": 177,
+      "sha256": "a67636a48f5238ef63ffe1fca1ac1f0f62f78e807211708768f2df347b73949c"
+    },
+    {
+      "path": "assets/manifest.json",
+      "bytes": 1014,
+      "sha256": "6a6f068f174ed81339cd22dafac60f140ec7fd83b7806623ffd33d1351951a4b"
+    },
+    {
+      "path": "benchmark/demo-records.json",
+      "bytes": 3272,
+      "sha256": "672ba880e29846b125221e61d33efac3b1996b34a7aaaad183aae6af17d8f86d"
+    },
+    {
+      "path": "claim.json",
+      "bytes": 2419,
+      "sha256": "468679bdd3afcf746b96ef2b85aa1a19a42214e01bd341ad119e1c059156dfcc"
+    },
+    {
+      "path": "classic-hall-claim.json",
+      "bytes": 1496,
+      "sha256": "311eeb677f558f81b6effd49096bb30a52adecfe9b0ac029faed579ec8845053"
+    },
+    {
+      "path": "evidence/README.md",
+      "bytes": 235,
+      "sha256": "af5143e15dadfff24af0cf8d58837cca1d2185000e423e62a3d42dfac8fed091"
+    },
+    {
+      "path": "evidence/claim-check.py",
+      "bytes": 2610,
+      "sha256": "f811cbab7041ca20787be52da7471a001c62d768875dae2354157e26920621ff"
+    },
+    {
+      "path": "evidence/classic-hall-skin.e2e.js",
+      "bytes": 19869,
+      "sha256": "aaa4e85ae67843049c6921ae38f242244e6c137a126f15854f9865524d61e7de"
+    },
+    {
+      "path": "evidence/dsh-check.cjs",
+      "bytes": 2418,
+      "sha256": "7d1c95519d36f53a5f1305edc6f829ac18b87eac74e91a40d718fd6f5b555ddf"
+    },
+    {
+      "path": "evidence/zuma-ui-check.cjs",
+      "bytes": 11012,
+      "sha256": "8d4fd6bf53c96cf9672dae7e26d5ef93a0d4cf4ccfc43253b78f6022e6b6bf3b"
+    },
+    {
+      "path": "game.json",
+      "bytes": 702,
+      "sha256": "55975182c4157ed910e61a4b93d427dd51345078597dc08ef5f22b014ee5e05c"
+    },
+    {
+      "path": "integration/README.md",
+      "bytes": 445,
+      "sha256": "310e6f743f124905cf41dc3fb33e52857da82ea5fc373c85003ea64d49d3ca70"
+    },
+    {
+      "path": "integration/classic-hall-skin.patch",
+      "bytes": 11999,
+      "sha256": "590450b097b301b4ca131959a03ffa63147baf59684ef7b61326da6fce8f4454"
+    },
+    {
+      "path": "integration/game-agent-prompt.md",
+      "bytes": 44509,
+      "sha256": "3864c6203024bfbb0b819e04d61a9eb77971f28537dbf03733f27852319c5760"
+    },
+    {
+      "path": "integration/game-claim.py",
+      "bytes": 6276,
+      "sha256": "2be807b5892a821230541b199d157926aee2488e92a29e0990df8ecc88e21909"
+    },
+    {
+      "path": "openbot-dsh-game-zuma-0.1.0.tgz",
+      "bytes": 21354,
+      "sha256": "342301c3c26919310eed6ad84e78b6ff765f9dfd25b99da54a0df0cf05082d89"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 8181,
+      "sha256": "b89775ae2a59e76134a079e22f9f24c6903da12dfc8d5f7fefc4b2dabc4b28f2"
+    },
+    {
+      "path": "zuma-source-0.1.0.zip",
+      "bytes": 23932,
+      "sha256": "e2d8c5eb946772a7b5ec22ac692280ca0b7263f940006cd3909fe3f1598fd92e"
+    }
+  ]
+}

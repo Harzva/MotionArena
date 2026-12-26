@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "iteration": "pve-human-vs-llm-v1",
+  "scope": "MotionArena Human-vs-LLM Arena (人机对战台) standalone workbench at pve-platform/index.html + js/pve-human-vs-llm.js covering dual-track Official Managed Quota vs Guest BYOK opponent configuration, accessible auth modal, 3 playable PvE games (9x9 Gomoku, 5-round Prisoner's Dilemma, 3-round Qipashuo Debate), real-time AI Inner OS bubble, per-turn billing receipts, Human Elo leaderboard, and double-entry quota ledger.",
+  "problem_evidence": [
+    "New greenfield Human-vs-LLM Arena UI required to expose dual-track billing clearly so guests can immediately play BYOK with 0 platform fee while Official Managed flagship models require login and atomic credit deduction.",
+    "Initial visual review of 1440x900 dark mode revealed low-contrast black Gomoku stones against dark board surface (#1E2126), duplicate stance prefix on server-supplied Debate motions, and two-row top CTA/theme wrapping on 390x844 mobile."
+  ],
+  "components": [
+    {
+      "library": "Project",
+      "component": "Codex Light/Dark Neutral Token System (we-media-colors.css reference)",
+      "source": "skills/ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": "2026-12-12",
+      "mode": "adapted",
+      "mechanism": "Flat neutral canvas (#FFFFFF / #F9F9F9 / #F3F3F3 / #EEEFEF, #202123 heading, #191C1D primary CTA) paired with dark-mode surface hierarchy (#111315 / #181B1F / #20242B) and zero dark/military green; semantic differentiation via amber-ochre for Official Quota and cobalt-blue for zero-fee BYOK.",
+      "implementation": [
+        "pve-platform/index.html"
+      ],
+      "reason": "Enforces zero border-in-border bloat, zero gradients, zero decorative shadows, and WCAG AA contrast across light, dark, and forced-colors modes."
+    },
+    {
+      "library": "Other",
+      "component": "modal-dialog & auth-tab-morph (ui-craft-kb workbench brief)",
+      "source": "skills/ui-kb/references/motion-interaction-playbook.md",
+      "version": "v1.5",
+      "mode": "adapted",
+      "mechanism": "Accessible centered modal dialog (role=dialog, aria-modal=true, Esc close, Tab focus trap, focus restoration, Register/Login tab switcher, preserved username on error, paste-friendly password input) triggered by header CTA or 401 AUTH_REQUIRED gate.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Provides low-friction authentication for Official Quota while keeping Guest BYOK non-blocking."
+    },
+    {
+      "library": "BoardUI",
+      "component": "Compact Workbench Split Shell & Tabular Telemetry Rail",
+      "source": "skills/ui-kb/references/design-workflow.md",
+      "version": "v1.5",
+      "mode": "reference",
+      "mechanism": "Sticky 3-column workbench (Config Rail + Playable Stage + Elo/Double-Entry Ledger Rail) collapsing cleanly to 2-column and 1-column with tabular-nums alignment and zero orphan grid rows.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Keeps opponent track selection, 9x9 Gomoku board, billing receipt, and AI Inner OS visible within the first 1440x900 desktop fold."
+    },
+    {
+      "library": "AffectUI",
+      "component": "Real-Time Agent Inner OS & Live Billing Receipt Strip",
+      "source": "skills/ui-kb/references/multi-agent-workbench-patterns.md",
+      "version": "v1.5",
+      "mode": "adapted",
+      "mechanism": "aria-live polite status bar displaying exact per-turn Official deduction (-5 pts / remaining balance) or BYOK ¥0 platform fee receipt alongside live AI tactical inner monologue and backend provenance tag.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Makes credit accounting, zero-disk-key BYOK privacy, and sandbox vs live LLM provenance transparent on every move."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "task_efficiency",
+      "before": null,
+      "after": 2,
+      "evidence": "Playwright E2E verified 1-click switch to Guest BYOK offline trial and direct Gomoku click-to-play without mandatory login, plus 401-triggered auth modal for Official Qwen4-Max."
+    },
+    {
+      "dimension": "hierarchy",
+      "before": null,
+      "after": 2,
+      "evidence": "1440x900 light and dark screenshots confirm top account strip, left dual-track config, center playable board/receipt/Inner OS, and right Elo + double-entry ledger have clear primary focus."
+    },
+    {
+      "dimension": "typography_density",
+      "before": 1,
+      "after": 2,
+      "evidence": "Fixed duplicate Debate stance prefix, tightened BYOK form density so saved custom fighter stays visible in 1440x900, and aligned mobile 390px CTA + theme toggle onto one row using display:contents."
+    },
+    {
+      "dimension": "visual_system",
+      "before": 1,
+      "after": 2,
+      "evidence": "Added crisp slate SVG rim stroke to black Gomoku stones for high legibility on dark board (#1E2126); verified zero dark/military green, zero gradients, zero decorative shadows, and 0 minimal_ui hits on <main>."
+    },
+    {
+      "dimension": "interaction_feedback",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified hover, :focus-visible rings across 8 tab stops, Escape modal close with focus return, per-turn Official -5 pts & BYOK ¥0 receipt updates, and live 100-audience vote bar transitions."
+    },
+    {
+      "dimension": "accessibility_responsive",
+      "before": null,
+      "after": 2,
+      "evidence": "ui-kb audit --url --style-advisory passed 0 hard failures and 0 warnings across 1440x900, 768x900, 390x844, and 320x568 with 0 horizontal overflow, all inputs visibly labeled, and all mobile buttons >= 44px."
+    },
+    {
+      "dimension": "honesty_professionalism",
+      "before": null,
+      "after": 2,
+      "evidence": "UI displays explicit official model names (Qwen4-Max, Qwen4-35B, DeepSeek-V4-Pro, DeepSeek-V4.1-Flash, GLM-5.4), transparent ai_backend tags (official_sandbox_sim / byok_offline_demo), sandbox_demo top-up labels, and verified zero BYOK key persistence on disk."
+    }
+  ],
+  "verification": [
+    {
+      "check": "ui-kb audit --url http://127.0.0.1:13867/ --viewports 1440x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0; hard failures: 0, warnings: 0 across all 4 viewports (minimal_ui=0 on <main>, compact_layout 6 groups PASS, overflow 0, focus_visible 8/8 PASS, placeholder_as_label PASS, touch_target_min >= 44px PASS on 390 and 320, css_prehide_opacity PASS)."
+    },
+    {
+      "check": "Playwright E2E Dual-Track Auth, Billing, Custom Fighter & 3-Game Flows",
+      "status": "PASS",
+      "evidence": "Verified Guest BYOK Gomoku (2 moves, Inner OS, ¥0 fee, 0 secret key bytes on disk), Guest BYOK Prisoner's Dilemma (2 rounds), Official 401 gate + Auth Modal Esc close, Register -> 100 starter credits -> Official Qwen4-Max Debate move (-5 pts -> 95 balance + double-entry ledger), Sandbox Top-Up (+100 -> 195), Cloud Fighter save (0 key on disk), and Logout."
+    },
+    {
+      "check": "Visual inspection of captured screenshots (1440 light/dark/modal/authed, 768, 390, 320)",
+      "status": "PASS",
+      "evidence": "Inspected all screenshots via read_file before and after polish; confirmed crisp dark-mode black stone rim, clean Debate stance labels, compact mobile header, zero dark/military green, zero overlap, zero clipping."
+    }
+  ],
+  "limitations": [
+    "Self-test exercised official_sandbox_sim and byok_offline_demo against temporary local pve-platform/server.mjs rather than paid external live LLM upstream APIs.",
+    "Screen-reader audio narration (VoiceOver) was not manually executed; ARIA roles, labels, focus trap, and Escape handling were verified programmatically in Chromium."
+  ]
+}

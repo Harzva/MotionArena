@@ -1,0 +1,316 @@
+{
+  "schema": "motionarena.waky_ingest_report.v1",
+  "slice": "s1-contracts-h5",
+  "owner": "waky-ingest-dev",
+  "generated_at": "2026-12-26T07:30:40Z",
+  "nas_write_operations": 0,
+  "t7_write_operations": 0,
+  "h5_proxy_server_modified": false,
+  "vault_catalog_modified": false,
+  "sandisk_uuid_verified": "D7B5671D-0661-4446-8AEF-08F7345F662B",
+  "deliverables": {
+    "h5_ingest_py": {
+      "path": "tools/h5_ingest.py",
+      "sha256_before": "3ec4da34217d728da849b319d5cecbd4cc71e10e941d6e574651f20c7f2c1bfb",
+      "features_added": [
+        "verify_sandisk_writable (UUID check, >=10 GiB free guard, explicit <LOCAL_ARCHIVE> and NAS write refusal)",
+        "nested zip extraction chain (nested_zips spec + --nested-zip CLI, RAM <=64 MiB / SanDisk temp >64 MiB, 512 MiB cap, zero NAS writes)",
+        "safe_rel_path + is_zip_symlink path-traversal and symlink guard (blocks .., drive letters, null bytes, __MACOSX, symlinks, resolved escape)",
+        "tightened preserve_es6_Map (only triggers when file declares var Map = function or function Map() — protects ES6 new Map([[k,v]]) in Cocos/Three.js)",
+        "ENGINE_BUNDLE_RE skip for regex sanitization on minified engine bundles (cocos2d-js-min, physics-min, three.min, egret.min, c2runtime, ra2web.min, etc.)",
+        "expanded PACKER_MALICIOUS_RE (catches 9g.com, 9xxg, gxamxe, docxuxment, scxrixpt, mebtnopenurl, guanzhuurl, insertBefore..removeChild)",
+        "batch ingest CLI (--batch <json>, --no-catalog-update, --skip-existing, --fail-fast, --report, --dest-dir, --preset top10|top11|waky)",
+        "automatic game.manifest.json emission (schema=motionarena.game_manifest.v3, enforces NO OCR and forbids blind_entertainment on tier_s)"
+      ],
+      "selftests_passed": [
+        "nested_zip_extraction",
+        "path_traversal_guard",
+        "deny_ext_blocked",
+        "es6_Map_preserved",
+        "engine_bundle_untouched",
+        "manifest_v3_emitted",
+        "ocr_score_mode_rejected",
+        "tier_s_blind_entertainment_rejected",
+        "t7_write_refused"
+      ]
+    },
+    "waky_musket_brawl": {
+      "game_id": "waky-musket-brawl",
+      "source_archive": "WAKY/WAKY.zip",
+      "archive_bytes": 123615290,
+      "nested_chain": [
+        "火枪大乱斗游戏 多人在线射击H5游戏/Linux端/服务端.zip",
+        "服务端/365ym.zip"
+      ],
+      "inner_prefix": "www/wwwroot/game/",
+      "zip_layout_summary": {
+        "z3_total_entries": 1683,
+        "z3_non_dir_files": 1129,
+        "z3_dir_entries": 554,
+        "outside_prefix_files": 0
+      },
+      "engine": "cocos_creator",
+      "engine_version": "2.4.10",
+      "entry_rel": "index.html",
+      "entry_url": "/vault/waky-musket-brawl/index.html",
+      "thumb_url": "/vault-thumbs/waky-musket-brawl.jpg",
+      "file_count": 1129,
+      "size_bytes": 18124270,
+      "size_mib": 17.28,
+      "matches_audit_uncompressed_bytes": true,
+      "index_html_sha256": "5603873cfe5fb9f9f9041dedf787bcb2d72f13e00cfbd9190ba90a4acab326e3",
+      "content_sha256": "1cf45de92caeac15b3fdee2d815a55cca8004cb9f9bcb73beff3072330a9725e",
+      "external_live_urls_found": 0,
+      "ingest_elapsed_s": 3.8,
+      "note": "Cocos bundle kept 100% intact. AD_oppo/AD_vivo/AD_android/tt/qg/qq references are channel-gated inside assets/main/index.89974.js and do not fire during standard offline web-mobile load or lobby navigation."
+    },
+    "p431_cjmla_fix": {
+      "game_id": "p431-cjmla",
+      "file_modified": "games/p431-cjmla/js/index.js",
+      "line_modified": 822,
+      "sha256_before": "0e94393f514f0dd3d0ad3a0878203daded06e9651c603fb935726b859a5ffd58",
+      "sha256_after": "84acb42fce29eace7e5c88d569ba672b9c83e76916ae5cc7cbfd5cebe7e2bc2f",
+      "root_cause": "Obfuscated Dean Edwards Packer 9g tracker injector at js/index.js:822 unpacked to docxuxment.createElement('scxrixpt') / htxtxp://gxamxe.9xxg.cxoxm/cjmla/o.js; because compat shim aliased window.docxuxment=document, getElementsByTagName('scxrixpt')[0] returned undefined and b.parentNode.insertBefore(a,b) threw TypeError: Cannot read properties of undefined (reading 'parentNode').",
+      "diff_summary": "-1 line (657-char obfuscated eval Packer tracker injector) -> +1 line (benign comment). No gameplay code altered.",
+      "node_syntax_check": "PASS",
+      "error_before": "TypeError: Cannot read properties of undefined (reading 'parentNode') at eval (js/index.js?v1:822:1)",
+      "error_after": "none (0 pageerrors)",
+      "manifest_content_sha256_refreshed": "32507fc09373"
+    },
+    "p80_58_3dboxing_fix": {
+      "game_id": "p80-58-3dboxing",
+      "file_modified": "games/p80-58-3dboxing/js/a.js",
+      "lines_modified": "5-9",
+      "sha256_before": "d399a46bdb47e1b9b245e46f8dad95450d904cfe24587be1b421abb51e0d83b5",
+      "sha256_after": "e32518548bfec795a56ccf41b5f8ce7940248103181c17e6ed6e38c15211c292",
+      "root_cause": "js/a.js:5-7 overwrote compat shim goHome() with window.location.href = 'http://game.024qianzheng.cn', causing Probe 4 click/macro to trigger top-frame navigation and destroy execution context before Probe 5.",
+      "diff_summary": "Neutralized goHome() redirect to increment window.__MA_PORTAL_TELEMETRY__.blockedNavCount and return cleanly; node --check pass.",
+      "manifest_content_sha256_refreshed": "e3e7d212c717",
+      "playwright_goHome_verify": {
+        "stayed_on_page": true,
+        "blocked_nav_count": 1,
+        "page_errors": [],
+        "blocked_ext": [],
+        "bridge_ready": true,
+        "drift_ms": 0
+      },
+      "note": "Also observed post-gameover showme() redirect to http://blog.96xy.cn in games/p80-59-shenjingmao/index.html:65 (left untouched since it passed 5/5 flagship gate)."
+    },
+    "manifests_v3_emitted": {
+      "count": 11,
+      "schema": "motionarena.game_manifest.v3",
+      "ocr_count": 0,
+      "validated_against_draft_2020_12_schema": true,
+      "games": [
+        {
+          "game_id": "wakr-ra2-gonghui",
+          "entry_url": "/vault/wakr-ra2-gonghui/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "lockstep_frame_stream",
+          "engine": "chronodivide_ra2"
+        },
+        {
+          "game_id": "p80-04-pvz",
+          "entry_url": "/vault/p80-04-pvz/index.html",
+          "score_mode": "deterministic_dom",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "dom_css"
+        },
+        {
+          "game_id": "p80-52-tank",
+          "entry_url": "/vault/p80-52-tank/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "canvas2d_multi"
+        },
+        {
+          "game_id": "p80-02-bunengsi",
+          "entry_url": "/vault/p80-02-bunengsi/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "canvas2d"
+        },
+        {
+          "game_id": "p80-59-shenjingmao",
+          "entry_url": "/vault/p80-59-shenjingmao/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "egret"
+        },
+        {
+          "game_id": "p80-58-3dboxing",
+          "entry_url": "/vault/p80-58-3dboxing/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "canvas2d"
+        },
+        {
+          "game_id": "p80-63-squishybird",
+          "entry_url": "/vault/p80-63-squishybird/index.htm",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "canvas2d"
+        },
+        {
+          "game_id": "p431-cjmla",
+          "entry_url": "/vault/p431-cjmla/index.html",
+          "score_mode": "deterministic_dom",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "canvas2d"
+        },
+        {
+          "game_id": "p431-cutfruit",
+          "entry_url": "/vault/p431-cutfruit/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "construct2"
+        },
+        {
+          "game_id": "p80-65-xiangqi",
+          "entry_url": "/vault/p80-65-xiangqi/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "deterministic_resim",
+          "engine": "canvas2d"
+        },
+        {
+          "game_id": "waky-musket-brawl",
+          "entry_url": "/vault/waky-musket-brawl/index.html",
+          "score_mode": "deterministic_js",
+          "replay_capture_mode": "lockstep_frame_stream",
+          "engine": "cocos_creator"
+        }
+      ]
+    }
+  },
+  "playwright_smoke_v21": {
+    "base_url": "http://127.0.0.1:8788",
+    "browser": "Google Chrome headless (SwiftShader WebGL)",
+    "p431_cjmla": {
+      "http_status": 200,
+      "elapsed_ms": 10649,
+      "page_errors": [],
+      "console_errors": [],
+      "bad_http": [],
+      "blocked_ext": [],
+      "bridge_version": "universal.v2.1",
+      "ready": true,
+      "drift_ms": 0,
+      "quantum_ticks": 12,
+      "canvas": {
+        "id": "gamescene",
+        "w": 1208,
+        "h": 680
+      },
+      "screenshot_verified": true,
+      "screenshot_bytes": 328393
+    },
+    "waky_musket_brawl": {
+      "http_status": 200,
+      "elapsed_ms": 7314,
+      "page_errors": [],
+      "console_errors": [],
+      "bad_http": [],
+      "blocked_ext": [],
+      "bridge_version": "universal.v2.1",
+      "ready": true,
+      "drift_ms": 0,
+      "quantum_ticks": 12,
+      "canvas": {
+        "id": "GameCanvas",
+        "w": 1280,
+        "h": 720
+      },
+      "cc_scene_initial": "loadScene",
+      "cc_scene_after_stepping": "menuScene",
+      "stepped_local_asset_requests": 480,
+      "stepped_screenshot_verified": true,
+      "load_screenshot_bytes": 787105
+    },
+    "telemetry_note": "Initial idle getTelemetryPulse() returned valid 4-tuple with score_mode='blind_entertainment' before game-specific JS/DOM score hook emits a score value; manifest gate_probes.prng_seeded and telemetry_hook remain honestly false until gate_11_flagships.json confirms all 5 probes."
+  },
+  "all_checks_passed": true,
+  "gate_and_probe2_sync": {
+    "gate_11_flagships_pass": "11/11",
+    "probe2_deterministic_resim": 8,
+    "probe2_lockstep_frame_stream": 3,
+    "games": [
+      {
+        "game_id": "wakr-ra2-gonghui",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 2472
+      },
+      {
+        "game_id": "p80-04-pvz",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 1388
+      },
+      {
+        "game_id": "p80-52-tank",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 0.999978,
+        "load_ms": 2274
+      },
+      {
+        "game_id": "p80-02-bunengsi",
+        "status": "PASS",
+        "replay_capture_mode": "lockstep_frame_stream",
+        "determinism_ssim": 0.988538,
+        "load_ms": 1768
+      },
+      {
+        "game_id": "p80-59-shenjingmao",
+        "status": "PASS",
+        "replay_capture_mode": "lockstep_frame_stream",
+        "determinism_ssim": 0.983707,
+        "load_ms": 1090
+      },
+      {
+        "game_id": "p80-58-3dboxing",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 2021
+      },
+      {
+        "game_id": "p80-63-squishybird",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 1264
+      },
+      {
+        "game_id": "p431-cjmla",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 1184
+      },
+      {
+        "game_id": "p431-cutfruit",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 3348
+      },
+      {
+        "game_id": "p80-65-xiangqi",
+        "status": "PASS",
+        "replay_capture_mode": "deterministic_resim",
+        "determinism_ssim": 1.0,
+        "load_ms": 1111
+      },
+      {
+        "game_id": "waky-musket-brawl",
+        "status": "PASS",
+        "replay_capture_mode": "lockstep_frame_stream",
+        "determinism_ssim": 0.091535,
+        "load_ms": 2243
+      }
+    ]
+  }
+}

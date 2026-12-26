@@ -1,0 +1,109 @@
+{
+  "schema": "motionarena.qa_audit.v1",
+  "slice": "s3-pve-ledger-ghost",
+  "auditor": "s3-qa",
+  "verdict": "PASS",
+  "audited_at": "2026-12-26T07:34:00Z",
+  "backend_chaos_suite": {
+    "command": "node --test upgrade-v3/s3-pve-ledger-ghost/test_ledger_and_ghost.mjs",
+    "exit_code": 0,
+    "suites": 5,
+    "tests": 22,
+    "passed": 22,
+    "failed": 0,
+    "duration_ms": 1404.51
+  },
+  "ui_kb_gate": {
+    "command": "ui-kb audit --url upgrade-v3/s3-pve-ledger-ghost/preview.html --style-advisory --json",
+    "exit_code": 0,
+    "status": "PASS",
+    "runtime_status": "RUNTIME_VERIFIED",
+    "hard_failures": [],
+    "warnings": [
+      "1440x900:minimal_ui (borderedControls: 1, advisory)",
+      "768x900:minimal_ui (borderedControls: 1, advisory)",
+      "390x844:minimal_ui (borderedControls: 1, advisory)"
+    ],
+    "key_passes": [
+      "overflow",
+      "page_errors",
+      "console_errors",
+      "search_boxes",
+      "grid_orphan",
+      "broken_images",
+      "focus_visible",
+      "canvas_sync_redraw",
+      "hover_focus_guard",
+      "css_prehide_opacity",
+      "placeholder_as_label",
+      "touch_target_min"
+    ]
+  },
+  "isolated_preview_playwright": {
+    "isolated_url": "file:///tmp/s3-preview-iso-check/preview.html",
+    "page_errors": 0,
+    "console_errors": 0,
+    "request_failed": 0,
+    "broken_images": 0,
+    "pre_hidden_opacity_zero": 0,
+    "visible_search_inputs_1440": 1,
+    "bordered_buttons": 0,
+    "green_olive_hex_or_computed": 0,
+    "byok_canary_storage_or_dom_leaks": 0,
+    "overflow_by_viewport": {
+      "1440x900": { "scrollWidth": 1440, "innerWidth": 1440, "ok": true, "offenders": 0 },
+      "768x900": { "scrollWidth": 768, "innerWidth": 768, "ok": true, "offenders": 0 },
+      "390x844": { "scrollWidth": 390, "innerWidth": 390, "ok": true, "offenders": 0 },
+      "320x568": { "scrollWidth": 320, "innerWidth": 320, "ok": true, "offenders": 0 }
+    },
+    "interactions_verified": {
+      "catalog_filter_tabs": { "all": 34, "node_turn": 15, "vault_nas": 10, "featured": 1, "tier_b": 8 },
+      "search_hit_musket": 1,
+      "search_empty_hint": true,
+      "search_restored": 34,
+      "h5_17_excluded": true,
+      "funnel_tabs_l0_l1_l2_l3": true,
+      "ledger_epoch_commit_dup_429_reap": true,
+      "ghost_start_pause_step_slowdown_settle": true,
+      "arena_power_radar_svg": { "present": true, "polygons": 6, "size_px": { "w": 256, "h": 178 }, "all_6_labels_unclipped": true },
+      "canvas_non_empty": true,
+      "theme_switch_dark_bg": "rgb(17, 19, 21)",
+      "mobile_drawer_390": true
+    },
+    "js_preview_body_parity_exact": true
+  },
+  "bounced_and_verified_fixes": [
+    "Radar SVG viewBox widened (0 0 340 236) — all 6 CJK axis labels unclipped on all 5 screenshots",
+    "Canvas danger_index caption moved to wrapped HTML below canvas — zero T90/T120 crowding or 320px clipping",
+    "Audit table collapsed to 2-line stacked grid <=640px — all 4 fields readable on 390px and 320px",
+    "L2 commitment/HMAC single-line ellipsis, sidebar bottom padding, and #<runSeq> T+<n>s audit log prefix"
+  ],
+  "off_limits_clean": true,
+  "off_limits_checked": {
+    "js/pve-human-vs-llm.js": "77541db80844a2af542210a8b14126cc223fe8ef2396fa737e8d86d049bec502",
+    "index.html": "1d3c4471c47e86c215f1b30dbf8ff75a332332104d485ea4606293da7a657666",
+    "pve-platform/server.mjs": "6407831e8d075f7c778e7e21965cf047705fee9f3e16b65a9907f293ad88e6c3",
+    "pve-platform/index.html": "8b3988d4850a47aeccf88667330f13df468829c3970ec7fcdc509b9827cf9bca",
+    "pve-platform/schema.sql": "f4cbf57d1f1eee2312e0acb8ea7878af79bd1140aa3e9f82c0b7de85a383378b"
+  },
+  "naming_and_privacy_scan": {
+    "forbidden_model_aliases_in_prod": 0,
+    "account_name_leaks_in_prod": 0,
+    "secret_hits_in_prod": 0,
+    "private_path_refs_in_prod_ui_or_routes": 0,
+    "note_catalog_registry_internal_disk_paths": "3 server-side JSON load paths only; sanitized out of API output",
+    "note_test_file_negative_assertions": "Canary secret, forbidden aliases, and dummy paths exist strictly inside negative-test assertions"
+  },
+  "non_blocking_notes": [
+    "sealed-ghost-engine.mjs recordHeartbeat checks cumulative (deltaWall - deltaVirtual) vs MAX_DRIFT_MS=1500 rather than per-interval step drift (from #14)",
+    "1440px ARENA POWER legend wraps trailing single char '力' onto next line; minor polish",
+    "1440px sidebar scroll box bottom clips last visible row ('祖玛·遗迹弹珠') as normal overflow-y scroll behavior"
+  ],
+  "screenshots": [
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>"
+  ]
+}

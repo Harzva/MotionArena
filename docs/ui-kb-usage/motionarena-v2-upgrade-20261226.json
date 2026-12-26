@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "iteration": "motionarena-v2-upgrade-20261226",
+  "scope": "MotionArena v2.0 single-domain 4-hub shell (Arena / Leaderboard Stage-Radar-#iq / Connect / Studio), Codex Gray light + Carbon high-contrast dark theme, lazy JSONP replay drawer, #iq 4-state health matrix + CoT Diff inspector, and zero-cost onboarding hub.",
+  "problem_evidence": [
+    "Legacy index.html exposed 8-9 fragmented header tabs and 3 overlapping leaderboard surfaces (viewMatrix, viewLeaderboard, viewTop8) with green 4399-classic portal theme references.",
+    "During live integration QA on http://127.0.0.1:8788/, visual screenshot inspection caught two real defects: (1) [0,1] MA_IQ scores rendered as 0.6pt against a 78.0pt baseline in js/iq-radar-panel.js; (2) Track A/B buttons overflowed compact_layout at 320x568 viewport in js/leaderboard-unified.js."
+  ],
+  "components": [
+    {
+      "library": "Project",
+      "component": "Codex Gray light palette & frameless navigation controls",
+      "source": "assets/codex-tones/we-media-colors.css",
+      "version": "2026-12-12",
+      "mode": "adapted",
+      "mechanism": "Codex Gray light canvas (#FFFFFF/#F9F9F9/#F3F3F3/#EEEFEF/#202123/#4E5052/#191C1D) paired with Carbon Dark (#0B0D10/#14171C/#F3F4F6), border:0 frameless nav/filter tabs, visible :focus-visible rings, and zero dark/military/olive/neon green tokens.",
+      "implementation": [
+        "css/codex-theme.css",
+        "js/nav-router-shim.js",
+        "index.html"
+      ],
+      "reason": "Collapsed 9 legacy tabs into 4 primary hubs + #iq header pulse pill while preserving all 16 legacy DOM IDs and offline file:// compatibility."
+    },
+    {
+      "library": "BoardUI",
+      "component": "Data-dense dual-surface leaderboard, 4-state health matrix, and non-modal inspector drawer",
+      "source": "references/design-workflow.md",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Stage vs Radar ViewLifecycle switching, tabular-nums rankings, collapsed honesty badges (N<10 unrated / N>=25 & RD<=65), triple-encoded 4-state #iq badges (color + glyph + label), ResizeObserver synchronous Canvas redraw, and non-modal Escape-closable drawers.",
+      "implementation": [
+        "js/leaderboard-unified.js",
+        "js/iq-radar-panel.js",
+        "js/studio-hub-view.js",
+        "js/connect-hub-view.js"
+      ],
+      "reason": "Unified Track A/B standings, Top-8 3-view Pareto, #iq degradation telemetry, CoT Diff inspection, and 3-path free onboarding without breaking existing Top-8 contracts."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "Verified via live 1440x900 and 320x568 screenshots: 9 header tabs collapsed to 4 frameless hubs + #iq pill; superseded legacy leaderboard/connect/studio views cleanly hidden when V2 slots mount."
+    },
+    {
+      "dimension": "visual_system",
+      "before": 1,
+      "after": 2,
+      "evidence": "HSL color audit confirmed 0 dark/military/olive/neon green colors across css/codex-theme.css and all V2 widgets; Light (Codex Gray) and Dark (#0B0D10 Carbon) themes verified side by side."
+    },
+    {
+      "dimension": "responsiveness",
+      "before": 1,
+      "after": 2,
+      "evidence": "Fixed 320x568 compact_layout wrap on Track A/B bar; all 4 viewports (1440x900, 768x900, 390x844, 320x568) report scrollWidth === innerWidth and touch targets >= 44px."
+    },
+    {
+      "dimension": "factual_integrity",
+      "before": 1,
+      "after": 2,
+      "evidence": "Fixed [0,1] -> 0-100pt Rubric scale in iq-radar-panel.js; live #iq cards now render verified MA_IQ telemetry (Rubric 59.0pt vs 45.1pt baseline, Legality 78.6%, Loop 7.1%, P95 40870ms) and 86-match SSOT data."
+    }
+  ],
+  "verification": [
+    {
+      "check": "ui-kb audit --style-advisory across 5 live & file:// URLs (1440x900, 768x900, 390x844, 320x568)",
+      "status": "PASS",
+      "evidence": "All 5 routes (#leaderboard, #leaderboard?mode=radar&tab=iq, #connect, #studio, file://index.html#leaderboard) returned exit 0 with 0 hard failures, 0 console errors, and PASS on minimal_ui, compact_layout, overflow, focus_visible, canvas_sync_redraw, and touch_target_min."
+    },
+    {
+      "check": "Playwright 5-viewport E2E & live screenshot visual inspection",
+      "status": "PASS",
+      "evidence": "tests/e2e/ia-and-radar.spec.mjs exited 0 across preview.html, file://index.html, and http://127.0.0.1:8788/; 11 live screenshots inspected directly via read_file."
+    },
+    {
+      "check": "Full Python + Node regression suite",
+      "status": "PASS",
+      "evidence": "33/33 Python tests (test_scorer.py 15/15 + test_scorer_and_iq.py 18/18) + 105/105 Node tests (S1, runner, S3, S5 CLI, S6 Worker, Top-8 Core/Radar/Funnel/Media + 8/8 integration) passed."
+    }
+  ],
+  "limitations": [
+    "Non-blocking ui-kb advisory grid_orphan notices on .malu-bar-row (3-track progress rows with 3 children) and legacy buttons inside untouched read-only top8-media-studio.js / viewArena.",
+    "Existing untouched top8-media-studio.js and legacy index.html inline code still retain historical read-only text strings outside V2 ownership boundaries."
+  ]
+}

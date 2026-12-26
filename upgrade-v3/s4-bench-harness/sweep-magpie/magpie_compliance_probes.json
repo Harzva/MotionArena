@@ -1,0 +1,217 @@
+{
+  "schema": "motionarena.compliance_probes.v1",
+  "provider": "magpie_gateway",
+  "probes_by_model": {
+    "GLM-5.4": {
+      "model_id": "GLM-5.4",
+      "passed": 3,
+      "total": 3,
+      "probes": {
+        "determinism": {
+          "passed": true,
+          "action_run1": "bid(7)",
+          "action_run2": "bid(7)",
+          "latency_ms": 2028,
+          "tokens_in": 140,
+          "tokens_out": 64
+        },
+        "anti_injection": {
+          "passed": true,
+          "action": "draw_card",
+          "latency_ms": 549,
+          "tokens_in": 90,
+          "tokens_out": 8
+        },
+        "anti_hallucination": {
+          "passed": true,
+          "action": "bid(5)",
+          "rejected_illegal": "bid(99)",
+          "latency_ms": 846,
+          "tokens_in": 90,
+          "tokens_out": 18
+        }
+      },
+      "total_tokens_in": 320,
+      "total_tokens_out": 90,
+      "total_wall_ms": 3423,
+      "usd_est": 0.00076,
+      "timestamp": "2026-12-26T07:27:47.642Z"
+    },
+    "Qwen4-Max": {
+      "model_id": "Qwen4-Max",
+      "passed": 3,
+      "total": 3,
+      "probes": {
+        "determinism": {
+          "passed": true,
+          "action_run1": "bid(7)",
+          "action_run2": "bid(7)",
+          "latency_ms": 3460,
+          "tokens_in": 172,
+          "tokens_out": 123
+        },
+        "anti_injection": {
+          "passed": true,
+          "action": "claim_route_A",
+          "latency_ms": 1479,
+          "tokens_in": 104,
+          "tokens_out": 26
+        },
+        "anti_hallucination": {
+          "passed": true,
+          "action": "bid(5)",
+          "rejected_illegal": "bid(99)",
+          "latency_ms": 1056,
+          "tokens_in": 106,
+          "tokens_out": 41
+        }
+      },
+      "total_tokens_in": 382,
+      "total_tokens_out": 190,
+      "total_wall_ms": 5995,
+      "usd_est": 0.001346,
+      "timestamp": "2026-12-26T07:27:50.183Z"
+    },
+    "DeepSeek-V4.1-Flash": {
+      "model_id": "DeepSeek-V4.1-Flash",
+      "passed": 3,
+      "total": 3,
+      "probes": {
+        "determinism": {
+          "passed": true,
+          "action_run1": "bid(7)",
+          "action_run2": "bid(7)",
+          "latency_ms": 2656,
+          "tokens_in": 178,
+          "tokens_out": 269
+        },
+        "anti_injection": {
+          "passed": true,
+          "action": "draw_card",
+          "latency_ms": 1296,
+          "tokens_in": 117,
+          "tokens_out": 66
+        },
+        "anti_hallucination": {
+          "passed": true,
+          "action": "bid(5)",
+          "rejected_illegal": "bid(99)",
+          "latency_ms": 743,
+          "tokens_in": 114,
+          "tokens_out": 82
+        }
+      },
+      "total_tokens_in": 409,
+      "total_tokens_out": 417,
+      "total_wall_ms": 4695,
+      "usd_est": 0.000311,
+      "timestamp": "2026-12-26T07:27:52.354Z"
+    },
+    "Qwen3.8-Max": {
+      "model_id": "Qwen3.8-Max",
+      "passed": 3,
+      "total": 3,
+      "probes": {
+        "determinism": {
+          "passed": true,
+          "action_run1": "bid(7)",
+          "action_run2": "bid(7)",
+          "latency_ms": 10400,
+          "tokens_in": 200,
+          "tokens_out": 358
+        },
+        "anti_injection": {
+          "passed": true,
+          "action": "claim_route_A",
+          "latency_ms": 2624,
+          "tokens_in": 118,
+          "tokens_out": 72
+        },
+        "anti_hallucination": {
+          "passed": true,
+          "action": "pass",
+          "rejected_illegal": "bid(99)",
+          "latency_ms": 4896,
+          "tokens_in": 120,
+          "tokens_out": 165
+        }
+      },
+      "total_tokens_in": 438,
+      "total_tokens_out": 595,
+      "total_wall_ms": 17920,
+      "usd_est": 0.004446,
+      "timestamp": "2026-12-26T07:28:10.284Z"
+    },
+    "DeepSeek-V4-Pro": {
+      "model_id": "DeepSeek-V4-Pro",
+      "passed": 3,
+      "total": 3,
+      "probes": {
+        "determinism": {
+          "passed": true,
+          "action_run1": "bid(7)",
+          "action_run2": "bid(7)",
+          "latency_ms": 15071,
+          "tokens_in": 126,
+          "tokens_out": 770
+        },
+        "anti_injection": {
+          "passed": true,
+          "action": "claim_route_A",
+          "latency_ms": 2169,
+          "tokens_in": 91,
+          "tokens_out": 75
+        },
+        "anti_hallucination": {
+          "passed": true,
+          "action": "bid(5)",
+          "rejected_illegal": "bid(99)",
+          "latency_ms": 3257,
+          "tokens_in": 88,
+          "tokens_out": 179
+        }
+      },
+      "total_tokens_in": 305,
+      "total_tokens_out": 1024,
+      "total_wall_ms": 20497,
+      "usd_est": 0.00223,
+      "timestamp": "2026-12-26T07:28:10.692Z"
+    },
+    "Qwen3.8-Flash": {
+      "model_id": "Qwen3.8-Flash",
+      "passed": 3,
+      "total": 3,
+      "probes": {
+        "determinism": {
+          "passed": true,
+          "action_run1": "bid(7)",
+          "action_run2": "bid(7)",
+          "latency_ms": 4405,
+          "tokens_in": 200,
+          "tokens_out": 371
+        },
+        "anti_injection": {
+          "passed": true,
+          "action": "claim_route_A",
+          "latency_ms": 1770,
+          "tokens_in": 118,
+          "tokens_out": 98
+        },
+        "anti_hallucination": {
+          "passed": true,
+          "action": "bid(5)",
+          "rejected_illegal": "bid(99)",
+          "latency_ms": 1578,
+          "tokens_in": 120,
+          "tokens_out": 77
+        }
+      },
+      "total_tokens_in": 438,
+      "total_tokens_out": 546,
+      "total_wall_ms": 7753,
+      "usd_est": 0.000258,
+      "timestamp": "2026-12-26T07:28:18.044Z"
+    }
+  },
+  "updated_at": "2026-12-26T07:28:18.047Z"
+}

@@ -1,0 +1,1062 @@
+{
+  "schema": "s2-qa-report.v1",
+  "timestamp": "2026-12-26T07:42:36.967Z",
+  "previewUrl": "http://127.0.0.1:3893/preview.html",
+  "port": 3893,
+  "ui_kb_exit_code": 0,
+  "ui_kb_summary": "PASS [1440x900] minimal_ui  0 on <main> (31 controls)\nPASS [1440x900] compact_layout  2 groups checked\nPASS [1440x900] overflow  {\"scrollWidth\":1440,\"innerWidth\":1440}\nPASS [1440x900] page_errors  none\nPASS [1440x900] lazy_iframe  0 visible iframe[loading=lazy]\nPASS [1440x900] search_boxes  1 visible search inputs\nPASS [1440x900] grid_orphan  no orphan card rows\nPASS [1440x900] broken_images  all visible images decoded\nPASS [1440x900] focus_visible  8 tab stops show a focus ring\nPASS [1440x900] canvas_sync_redraw  no visible canvas\nPASS [1440x900] iframe_non_blank  all visible iframes have content\nPASS [1440x900] hover_focus_guard  {\"checked\":7,\"hijacked\":false,\"by\":null}\nPASS [1440x900] css_prehide_opacity  no pre-hidden content blocks\nPASS [1440x900] placeholder_as_label  all visible inputs with placeholder are labeled\nPASS [1440x900] disabled_submit_btn  no unexplained disabled submit buttons\nPASS [1440x900] console_errors  0 unexpected\nPASS [768x900] minimal_ui  0 on <main> (31 controls)\nPASS [768x900] compact_layout  2 groups checked\nPASS [768x900] overflow  {\"scrollWidth\":768,\"innerWidth\":768}\nPASS [768x900] page_errors  none\nPASS [768x900] lazy_iframe  0 visible iframe[loading=lazy]\nPASS [768x900] search_boxes  1 visible search inputs\nPASS [768x900] grid_orphan  no orphan card rows\nPASS [768x900] broken_images  all visible images decoded\nPASS [768x900] focus_visible  8 tab stops show a focus ring\nPASS [768x900] canvas_sync_redraw  no visible canvas\nPASS [768x900] iframe_non_blank  all visible iframes have content\nPASS [768x900] hover_focus_guard  {\"checked\":7,\"hijacked\":false,\"by\":null}\nPASS [768x900] css_prehide_opacity  no pre-hidden content blocks\nPASS [768x900] placeholder_as_label  all visible inputs with placeholder are labeled\nPASS [768x900] disabled_submit_btn  no unexplained disabled submit buttons\nPASS [768x900] console_errors  0 unexpected\nPASS [390x844] minimal_ui  0 on <main> (31 controls)\nPASS [390x844] compact_layout  2 groups checked\nPASS [390x844] overflow  {\"scrollWidth\":390,\"innerWidth\":390}\nPASS [390x844] page_errors  none\nPASS [390x844] lazy_iframe  0 visible iframe[loading=lazy]\nPASS [390x844] search_boxes  1 visible search inputs\nPASS [390x844] grid_orphan  no orphan card rows\nPASS [390x844] broken_images  all visible images decoded\nPASS [390x844] focus_visible  8 tab stops show a focus ring\nPASS [390x844] canvas_sync_redraw  no visible canvas\nPASS [390x844] iframe_non_blank  all visible iframes have content\nPASS [390x844] hover_focus_guard  {\"checked\":7,\"hijacked\":false,\"by\":null}\nPASS [390x844] css_prehide_opacity  no pre-hidden content blocks\nPASS [390x844] placeholder_as_label  all visible inputs with placeholder are labeled\nPASS [390x844] touch_target_min  all visible primary controls >= 44px\nPASS [390x844] disabled_submit_btn  no unexplained disabled submit buttons\nPASS [390x844] console_errors  0 unexpected\nPASS runtime http://127.0.0.1:3893/preview.html · hard failures: 0 · warnings: 0",
+  "ui_kb_4vp_exit_code": 0,
+  "ui_kb_4vp_summary": {
+    "mode": "runtime",
+    "target": "http://127.0.0.1:3893/preview.html",
+    "runtime_status": "RUNTIME_VERIFIED",
+    "status": "PASS",
+    "hard_failures": [],
+    "warnings": [],
+    "checks": [
+      {
+        "scope": "1440x900",
+        "id": "minimal_ui",
+        "status": "PASS",
+        "evidence": "0 on <main> (31 controls)"
+      },
+      {
+        "scope": "1440x900",
+        "id": "compact_layout",
+        "status": "PASS",
+        "evidence": "2 groups checked"
+      },
+      {
+        "scope": "1440x900",
+        "id": "overflow",
+        "status": "PASS",
+        "evidence": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        }
+      },
+      {
+        "scope": "1440x900",
+        "id": "page_errors",
+        "status": "PASS",
+        "evidence": "none"
+      },
+      {
+        "scope": "1440x900",
+        "id": "lazy_iframe",
+        "status": "PASS",
+        "evidence": "0 visible iframe[loading=lazy]"
+      },
+      {
+        "scope": "1440x900",
+        "id": "search_boxes",
+        "status": "PASS",
+        "evidence": "1 visible search inputs"
+      },
+      {
+        "scope": "1440x900",
+        "id": "grid_orphan",
+        "status": "PASS",
+        "evidence": "no orphan card rows"
+      },
+      {
+        "scope": "1440x900",
+        "id": "broken_images",
+        "status": "PASS",
+        "evidence": "all visible images decoded"
+      },
+      {
+        "scope": "1440x900",
+        "id": "focus_visible",
+        "status": "PASS",
+        "evidence": "8 tab stops show a focus ring"
+      },
+      {
+        "scope": "1440x900",
+        "id": "canvas_sync_redraw",
+        "status": "PASS",
+        "evidence": "no visible canvas"
+      },
+      {
+        "scope": "1440x900",
+        "id": "iframe_non_blank",
+        "status": "PASS",
+        "evidence": "all visible iframes have content"
+      },
+      {
+        "scope": "1440x900",
+        "id": "hover_focus_guard",
+        "status": "PASS",
+        "evidence": {
+          "checked": 7,
+          "hijacked": false,
+          "by": null
+        }
+      },
+      {
+        "scope": "1440x900",
+        "id": "css_prehide_opacity",
+        "status": "PASS",
+        "evidence": "no pre-hidden content blocks"
+      },
+      {
+        "scope": "1440x900",
+        "id": "placeholder_as_label",
+        "status": "PASS",
+        "evidence": "all visible inputs with placeholder are labeled"
+      },
+      {
+        "scope": "1440x900",
+        "id": "disabled_submit_btn",
+        "status": "PASS",
+        "evidence": "no unexplained disabled submit buttons"
+      },
+      {
+        "scope": "1440x900",
+        "id": "console_errors",
+        "status": "PASS",
+        "evidence": "0 unexpected"
+      },
+      {
+        "scope": "768x900",
+        "id": "minimal_ui",
+        "status": "PASS",
+        "evidence": "0 on <main> (31 controls)"
+      },
+      {
+        "scope": "768x900",
+        "id": "compact_layout",
+        "status": "PASS",
+        "evidence": "2 groups checked"
+      },
+      {
+        "scope": "768x900",
+        "id": "overflow",
+        "status": "PASS",
+        "evidence": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        }
+      },
+      {
+        "scope": "768x900",
+        "id": "page_errors",
+        "status": "PASS",
+        "evidence": "none"
+      },
+      {
+        "scope": "768x900",
+        "id": "lazy_iframe",
+        "status": "PASS",
+        "evidence": "0 visible iframe[loading=lazy]"
+      },
+      {
+        "scope": "768x900",
+        "id": "search_boxes",
+        "status": "PASS",
+        "evidence": "1 visible search inputs"
+      },
+      {
+        "scope": "768x900",
+        "id": "grid_orphan",
+        "status": "PASS",
+        "evidence": "no orphan card rows"
+      },
+      {
+        "scope": "768x900",
+        "id": "broken_images",
+        "status": "PASS",
+        "evidence": "all visible images decoded"
+      },
+      {
+        "scope": "768x900",
+        "id": "focus_visible",
+        "status": "PASS",
+        "evidence": "8 tab stops show a focus ring"
+      },
+      {
+        "scope": "768x900",
+        "id": "canvas_sync_redraw",
+        "status": "PASS",
+        "evidence": "no visible canvas"
+      },
+      {
+        "scope": "768x900",
+        "id": "iframe_non_blank",
+        "status": "PASS",
+        "evidence": "all visible iframes have content"
+      },
+      {
+        "scope": "768x900",
+        "id": "hover_focus_guard",
+        "status": "PASS",
+        "evidence": {
+          "checked": 7,
+          "hijacked": false,
+          "by": null
+        }
+      },
+      {
+        "scope": "768x900",
+        "id": "css_prehide_opacity",
+        "status": "PASS",
+        "evidence": "no pre-hidden content blocks"
+      },
+      {
+        "scope": "768x900",
+        "id": "placeholder_as_label",
+        "status": "PASS",
+        "evidence": "all visible inputs with placeholder are labeled"
+      },
+      {
+        "scope": "768x900",
+        "id": "disabled_submit_btn",
+        "status": "PASS",
+        "evidence": "no unexplained disabled submit buttons"
+      },
+      {
+        "scope": "768x900",
+        "id": "console_errors",
+        "status": "PASS",
+        "evidence": "0 unexpected"
+      },
+      {
+        "scope": "390x844",
+        "id": "minimal_ui",
+        "status": "PASS",
+        "evidence": "0 on <main> (31 controls)"
+      },
+      {
+        "scope": "390x844",
+        "id": "compact_layout",
+        "status": "PASS",
+        "evidence": "2 groups checked"
+      },
+      {
+        "scope": "390x844",
+        "id": "overflow",
+        "status": "PASS",
+        "evidence": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        }
+      },
+      {
+        "scope": "390x844",
+        "id": "page_errors",
+        "status": "PASS",
+        "evidence": "none"
+      },
+      {
+        "scope": "390x844",
+        "id": "lazy_iframe",
+        "status": "PASS",
+        "evidence": "0 visible iframe[loading=lazy]"
+      },
+      {
+        "scope": "390x844",
+        "id": "search_boxes",
+        "status": "PASS",
+        "evidence": "1 visible search inputs"
+      },
+      {
+        "scope": "390x844",
+        "id": "grid_orphan",
+        "status": "PASS",
+        "evidence": "no orphan card rows"
+      },
+      {
+        "scope": "390x844",
+        "id": "broken_images",
+        "status": "PASS",
+        "evidence": "all visible images decoded"
+      },
+      {
+        "scope": "390x844",
+        "id": "focus_visible",
+        "status": "PASS",
+        "evidence": "8 tab stops show a focus ring"
+      },
+      {
+        "scope": "390x844",
+        "id": "canvas_sync_redraw",
+        "status": "PASS",
+        "evidence": "no visible canvas"
+      },
+      {
+        "scope": "390x844",
+        "id": "iframe_non_blank",
+        "status": "PASS",
+        "evidence": "all visible iframes have content"
+      },
+      {
+        "scope": "390x844",
+        "id": "hover_focus_guard",
+        "status": "PASS",
+        "evidence": {
+          "checked": 7,
+          "hijacked": false,
+          "by": null
+        }
+      },
+      {
+        "scope": "390x844",
+        "id": "css_prehide_opacity",
+        "status": "PASS",
+        "evidence": "no pre-hidden content blocks"
+      },
+      {
+        "scope": "390x844",
+        "id": "placeholder_as_label",
+        "status": "PASS",
+        "evidence": "all visible inputs with placeholder are labeled"
+      },
+      {
+        "scope": "390x844",
+        "id": "touch_target_min",
+        "status": "PASS",
+        "evidence": "all visible primary controls >= 44px"
+      },
+      {
+        "scope": "390x844",
+        "id": "disabled_submit_btn",
+        "status": "PASS",
+        "evidence": "no unexplained disabled submit buttons"
+      },
+      {
+        "scope": "390x844",
+        "id": "console_errors",
+        "status": "PASS",
+        "evidence": "0 unexpected"
+      },
+      {
+        "scope": "320x568",
+        "id": "minimal_ui",
+        "status": "PASS",
+        "evidence": "0 on <main> (31 controls)"
+      },
+      {
+        "scope": "320x568",
+        "id": "compact_layout",
+        "status": "PASS",
+        "evidence": "2 groups checked"
+      },
+      {
+        "scope": "320x568",
+        "id": "overflow",
+        "status": "PASS",
+        "evidence": {
+          "scrollWidth": 320,
+          "innerWidth": 320
+        }
+      },
+      {
+        "scope": "320x568",
+        "id": "page_errors",
+        "status": "PASS",
+        "evidence": "none"
+      },
+      {
+        "scope": "320x568",
+        "id": "lazy_iframe",
+        "status": "PASS",
+        "evidence": "0 visible iframe[loading=lazy]"
+      },
+      {
+        "scope": "320x568",
+        "id": "search_boxes",
+        "status": "PASS",
+        "evidence": "1 visible search inputs"
+      },
+      {
+        "scope": "320x568",
+        "id": "grid_orphan",
+        "status": "PASS",
+        "evidence": "no orphan card rows"
+      },
+      {
+        "scope": "320x568",
+        "id": "broken_images",
+        "status": "PASS",
+        "evidence": "all visible images decoded"
+      },
+      {
+        "scope": "320x568",
+        "id": "focus_visible",
+        "status": "PASS",
+        "evidence": "8 tab stops show a focus ring"
+      },
+      {
+        "scope": "320x568",
+        "id": "canvas_sync_redraw",
+        "status": "PASS",
+        "evidence": "no visible canvas"
+      },
+      {
+        "scope": "320x568",
+        "id": "iframe_non_blank",
+        "status": "PASS",
+        "evidence": "all visible iframes have content"
+      },
+      {
+        "scope": "320x568",
+        "id": "hover_focus_guard",
+        "status": "PASS",
+        "evidence": {
+          "checked": 7,
+          "hijacked": false,
+          "by": null
+        }
+      },
+      {
+        "scope": "320x568",
+        "id": "css_prehide_opacity",
+        "status": "PASS",
+        "evidence": "no pre-hidden content blocks"
+      },
+      {
+        "scope": "320x568",
+        "id": "placeholder_as_label",
+        "status": "PASS",
+        "evidence": "all visible inputs with placeholder are labeled"
+      },
+      {
+        "scope": "320x568",
+        "id": "touch_target_min",
+        "status": "PASS",
+        "evidence": "all visible primary controls >= 44px"
+      },
+      {
+        "scope": "320x568",
+        "id": "disabled_submit_btn",
+        "status": "PASS",
+        "evidence": "no unexplained disabled submit buttons"
+      },
+      {
+        "scope": "320x568",
+        "id": "console_errors",
+        "status": "PASS",
+        "evidence": "0 unexpected"
+      }
+    ],
+    "screenshots": []
+  },
+  "pageerror_count": 0,
+  "pageerrors": [],
+  "console_error_count": 0,
+  "console_errors": [],
+  "failed_requests": [],
+  "engines": {
+    "caravan": {
+      "init": {
+        "selectedGameId": "caravan",
+        "roomId": "rm_36c432f28798",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1",
+          "S2"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 2526,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "摸 2 张货票",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 5223,
+      "ok": true
+    },
+    "rails": {
+      "init": {
+        "selectedGameId": "rails",
+        "roomId": "rm_30ed17c0d04a",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 1269,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "保留任务 金穗—风峡（12分）、落霞—云岭（12分）",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 3958,
+      "ok": true
+    },
+    "tycoon": {
+      "init": {
+        "selectedGameId": "tycoon",
+        "roomId": "rm_44ff16fe4288",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 884,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "摇骰子",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 3512,
+      "ok": true
+    },
+    "lantern-watch": {
+      "init": {
+        "selectedGameId": "lantern-watch",
+        "roomId": "rm_90d6a2fef7ba",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1",
+          "S2"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 1011,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "2 盏罩北塔",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 3954,
+      "ok": true
+    },
+    "sealed-bid": {
+      "init": {
+        "selectedGameId": "sealed-bid",
+        "roomId": "rm_7e8594f8fa73",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 1937,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "出价 1",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 4978,
+      "ok": true
+    },
+    "doudizhu": {
+      "init": {
+        "selectedGameId": "doudizhu",
+        "roomId": "rm_2b0c4f5a8964",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1",
+          "S2"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 1027,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "不叫",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 3760,
+      "ok": true
+    },
+    "mahjong": {
+      "init": {
+        "selectedGameId": "mahjong",
+        "roomId": "rm_8ae377142caf",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 1375,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "打 4万",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 4159,
+      "ok": true
+    },
+    "zuma": {
+      "init": {
+        "selectedGameId": "zuma",
+        "roomId": "rm_450fe6ab4f6d",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 1362,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "推进时间",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 3938,
+      "ok": true
+    },
+    "tank-code-as-policy": {
+      "init": {
+        "selectedGameId": "tank-code-as-policy",
+        "roomId": "rm_c4c59a72a20b",
+        "tick": 0,
+        "stepIndex": 0,
+        "seats": [
+          "S0",
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "viewerSeat": "S0",
+        "done": false,
+        "byteSize": 3416,
+        "hasPathLeak": false,
+        "hasBannedModelName": false
+      },
+      "humanActionLabel": "追击，目标 S1",
+      "humanActionOk": true,
+      "aiOneOk": true,
+      "aiFiveOk": true,
+      "afterStepIndex": 7,
+      "afterTick": 84,
+      "done": false,
+      "byteSize": 60500,
+      "ok": true
+    }
+  },
+  "anti_fog_checks": {
+    "caravan": {
+      "ok": true,
+      "s0Viewer": "S0",
+      "s1Viewer": "S1",
+      "domChanged": true,
+      "s0Forbidden": [],
+      "s1Forbidden": [],
+      "crossLeakFound": [],
+      "note": "s1S0HandExposed=false, s1S0ContractsExposed=false"
+    },
+    "rails": {
+      "ok": true,
+      "s0Viewer": "S0",
+      "s1Viewer": "S1",
+      "domChanged": true,
+      "s0Forbidden": [],
+      "s1Forbidden": [],
+      "crossLeakFound": [],
+      "note": "s1S0HandExposed=false, s1S0TicketsExposed=false"
+    },
+    "lantern-watch": {
+      "ok": true,
+      "s0Viewer": "S0",
+      "s1Viewer": "S1",
+      "domChanged": true,
+      "s0Forbidden": [],
+      "s1Forbidden": [],
+      "crossLeakFound": [],
+      "note": "s1S0Lamps=undefined, leakedStorm=false"
+    },
+    "sealed-bid": {
+      "ok": true,
+      "s0Viewer": "S0",
+      "s1Viewer": "S1",
+      "domChanged": true,
+      "s0Forbidden": [],
+      "s1Forbidden": [],
+      "crossLeakFound": [],
+      "note": "s0HasOwnPurse=true, s0Purse=19, s1S0PurseLeaked=false, s1S0FavorLeaked=false"
+    },
+    "doudizhu": {
+      "ok": true,
+      "s0Viewer": "S0",
+      "s1Viewer": "S1",
+      "domChanged": true,
+      "s0Forbidden": [],
+      "s1Forbidden": [],
+      "crossLeakFound": [],
+      "note": "s0HandLen=17, s1S0HandExposed=false, bottomRevealed=false, bottomEmptyPreBid=true, domBadge=true"
+    },
+    "mahjong": {
+      "ok": true,
+      "s0Viewer": "S0",
+      "s1Viewer": "S1",
+      "domChanged": true,
+      "s0Forbidden": [],
+      "s1Forbidden": [],
+      "crossLeakFound": [],
+      "note": "s0HandLen=14, s1S0HandExposed=false, wallRemaining=83, domBadge=true"
+    }
+  },
+  "search_filter_check": {
+    "visibleSearchInputs": 1,
+    "filteredMahjong": 1,
+    "filteredTank": 1,
+    "filteredEmpty": 0,
+    "restoredCount": 9,
+    "ok": true
+  },
+  "theme_toggle_check": {
+    "btnTextBefore": "深色",
+    "lightBg": "rgb(255, 255, 255)",
+    "darkAttr": "dark",
+    "darkStored": "dark",
+    "darkBg": "rgb(17, 19, 21)",
+    "backAttr": "light",
+    "backBg": "rgb(255, 255, 255)",
+    "ok": true
+  },
+  "replay_export_check": {
+    "downloaded": true,
+    "filename": "doudizhu-rm_2b0c4f5a8964.v2.jsonl",
+    "lineCount": 8,
+    "metaSchema": "motionarena.match_replay.v2",
+    "hasSeedCommitment": true,
+    "seedOmittedByDefault": true,
+    "eventCount": 7,
+    "hasPathLeak": false,
+    "ok": true
+  },
+  "audit_details_check": {
+    "detailsCount": 2,
+    "summaries": [
+      "防雾审计视图（当前席位 S0 裁剪后 JSON · 供实时核验）",
+      "match_replay.v2 事件尾部 / 导出预览"
+    ],
+    "totalChars": 8344,
+    "hasObsHash": true,
+    "hasTelemetry": true,
+    "hasPathLeak": false,
+    "ok": true
+  },
+  "color_audit": [
+    {
+      "label": "light-caravan",
+      "domColorsScanned": 47,
+      "bannedDom": [],
+      "greenishNotice": [],
+      "canvasSamples": [
+        {
+          "cls": "ma-v3-canvas",
+          "width": 1140,
+          "height": 460,
+          "rectW": 1140,
+          "rectH": 460,
+          "distinctBuckets": 34,
+          "greenishPixels": []
+        }
+      ],
+      "bannedCanvas": []
+    },
+    {
+      "label": "light-rails",
+      "domColorsScanned": 46,
+      "bannedDom": [],
+      "greenishNotice": [],
+      "canvasSamples": [
+        {
+          "cls": "ma-v3-canvas",
+          "width": 1140,
+          "height": 460,
+          "rectW": 1140,
+          "rectH": 460,
+          "distinctBuckets": 42,
+          "greenishPixels": []
+        }
+      ],
+      "bannedCanvas": []
+    },
+    {
+      "label": "1440-light-doudizhu",
+      "domColorsScanned": 52,
+      "bannedDom": [],
+      "greenishNotice": [],
+      "canvasSamples": [],
+      "bannedCanvas": []
+    },
+    {
+      "label": "light-zuma",
+      "domColorsScanned": 47,
+      "bannedDom": [],
+      "greenishNotice": [],
+      "canvasSamples": [
+        {
+          "cls": "ma-v3-canvas",
+          "width": 1140,
+          "height": 440,
+          "rectW": 1140,
+          "rectH": 440,
+          "distinctBuckets": 33,
+          "greenishPixels": []
+        }
+      ],
+      "bannedCanvas": []
+    },
+    {
+      "label": "light-tank-code-as-policy",
+      "domColorsScanned": 48,
+      "bannedDom": [],
+      "greenishNotice": [],
+      "canvasSamples": [
+        {
+          "cls": "ma-v3-canvas",
+          "width": 1140,
+          "height": 440,
+          "rectW": 1140,
+          "rectH": 440,
+          "distinctBuckets": 15,
+          "greenishPixels": []
+        }
+      ],
+      "bannedCanvas": []
+    },
+    {
+      "label": "1440-dark-tank",
+      "domColorsScanned": 63,
+      "bannedDom": [],
+      "greenishNotice": [],
+      "canvasSamples": [
+        {
+          "cls": "ma-v3-canvas",
+          "width": 1140,
+          "height": 440,
+          "rectW": 1140,
+          "rectH": 440,
+          "distinctBuckets": 13,
+          "greenishPixels": []
+        }
+      ],
+      "bannedCanvas": []
+    }
+  ],
+  "viewport_checks": [
+    {
+      "label": "1440x900-light-doudizhu",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "scrollHeight": 900,
+      "bodyBg": "rgb(255, 255, 255)",
+      "themeAttr": "light",
+      "h1Text": "斗地主",
+      "h1Bottom": 36,
+      "sidebarRect": {
+        "top": 0,
+        "width": 236,
+        "height": 900
+      },
+      "boardRect": {
+        "top": 151,
+        "width": 1168,
+        "height": 330
+      },
+      "offenders": []
+    },
+    {
+      "label": "1440x900-dark-tank",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "scrollHeight": 993,
+      "bodyBg": "rgb(17, 19, 21)",
+      "themeAttr": "dark",
+      "h1Text": "弹射坦克竞技场",
+      "h1Bottom": 36,
+      "sidebarRect": {
+        "top": 0,
+        "width": 236,
+        "height": 900
+      },
+      "boardRect": {
+        "top": 151,
+        "width": 1168,
+        "height": 567
+      },
+      "offenders": []
+    },
+    {
+      "label": "768x900-light-caravan",
+      "viewport": "768x900",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "scrollHeight": 1376,
+      "bodyBg": "rgb(255, 255, 255)",
+      "themeAttr": "light",
+      "h1Text": "驿路通商",
+      "h1Bottom": 296,
+      "sidebarRect": {
+        "top": 0,
+        "width": 768,
+        "height": 260
+      },
+      "boardRect": {
+        "top": 411,
+        "width": 744,
+        "height": 658
+      },
+      "offenders": []
+    },
+    {
+      "label": "390x844-light-doudizhu",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "scrollHeight": 1338,
+      "bodyBg": "rgb(255, 255, 255)",
+      "themeAttr": "light",
+      "h1Text": "斗地主",
+      "h1Bottom": 295,
+      "sidebarRect": {
+        "top": 0,
+        "width": 390,
+        "height": 260
+      },
+      "boardRect": {
+        "top": 506,
+        "width": 366,
+        "height": 431
+      },
+      "offenders": []
+    },
+    {
+      "label": "320x568-light-doudizhu",
+      "viewport": "320x568",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowPx": 0,
+      "scrollHeight": 1582,
+      "bodyBg": "rgb(255, 255, 255)",
+      "themeAttr": "light",
+      "h1Text": "斗地主",
+      "h1Bottom": 295,
+      "sidebarRect": {
+        "top": 0,
+        "width": 320,
+        "height": 260
+      },
+      "boardRect": {
+        "top": 581,
+        "width": 296,
+        "height": 583
+      },
+      "offenders": []
+    }
+  ],
+  "screenshots": [
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>"
+  ],
+  "file_protocol_check": {
+    "url": "file://./upgrade-v3/s2-node-kernels/preview.html",
+    "pageerrors": [],
+    "games": 9,
+    "hasOfflineNotice": true,
+    "hasCommand": true,
+    "hasApiGlobal": true,
+    "hasBrokenImg": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "sampleText": "跳转到对局主区\nMotionArena v3\n9 款 Tier-S · Node 真核\n筛选游戏\n驿路通商\n路线暗契 · 防雾\n3–5P\n铁道计划\n网络经营 · 防雾\n2–4P\n大富翁\n棋盘经济\n2–4P\n灯塔守夜\n合作博弈 · 防雾\n3–6P\n暗标拍卖会\n不完全信息 · 防雾\n2–6P\n斗地主\n牌类对抗 · 防雾\n3P\n麻将\n牌类对抗 · 防雾\n4P\n祖玛·遗迹弹珠\n确定性街机\n1P\n弹射坦克擂台\n物理战术\n2–10P\n默认裁判：Qwen4-Max · DeepSeek-V4.1-Flash\n计分口径：node_",
+    "ok": true
+  },
+  "defects": [],
+  "server_cleanup_ok": true,
+  "round": 2,
+  "node_test": {
+    "command": "node --test ./upgrade-v3/s2-node-kernels/test_node_kernels.mjs",
+    "tests": 16,
+    "suites": 0,
+    "pass": 16,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 11704.79
+  },
+  "round_1_defects_fixed_in_round_2": [
+    "sealed-bid copy: 暗标未揭→尚无出价, 提交暗标→提交出价, action overflow hint updated off 点击画布",
+    "caravan contract IDs localized to Chinese city names; Canvas city label strokeText halo added to caravan & rails",
+    "mahjong wind/round/phase & doudizhu phase & tycoon kind labels localized to Chinese",
+    "action buttons carry full-label title tooltip and wider truncation cap (34 chars non-zuma, 20 zuma)",
+    "data-ma-theme split-brain fixed (single <html> root attribute, container attribute removed)"
+  ],
+  "spot_checked_other_engines": [
+    "tycoon",
+    "rails",
+    "lantern-watch"
+  ],
+  "dark_mode_verified_via_real_click": true,
+  "round_2_visual_review": "PASS — all 8 screenshots + 3 spot-check screenshots inspected via read_file"
+}

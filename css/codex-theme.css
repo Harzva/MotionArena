@@ -1,0 +1,1349 @@
+/* ==========================================================================
+   MotionArena v2.0 — Codex Gray Light & Carbon High-Contrast Dark Theme
+   File: css/codex-theme.css
+   Color policy: Neutral Codex Gray / Carbon + Cobalt Blue (healthy),
+   Amber (watch/version shift), Crimson (degraded/danger). Zero green tones.
+   ========================================================================== */
+
+/* 1. Design Tokens — Codex Gray Light (Default) */
+:root,
+[data-theme="light"],
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Codex Gray palette */
+  --ma-bg: #FFFFFF;
+  --ma-surface: #F9F9F9;
+  --ma-surface-alt: #F3F3F3;
+  --ma-hover: #F3F3F3;
+  --ma-selected: #EEEFEF;
+  --ma-heading: #202123;
+  --ma-ink: #4E5052;
+  --ma-muted: #646669;
+  --ma-cta-bg: #191C1D;
+  --ma-cta-hover: #343839;
+  --ma-cta-ink: #FFFFFF;
+  --ma-line: rgba(32, 33, 35, 0.10);
+  --ma-line-strong: rgba(32, 33, 35, 0.18);
+  --ma-focus: #2563EB;
+
+  /* Supporting neutral tokens (aligned with Codex neutral scale) */
+  --ma-accent: #505254;
+  --ma-accent-ink: #4E5052;
+  --ma-progress-track: #F3F3F3;
+  --ma-progress-fill: #87898B;
+
+  /* Semantic status tokens (WCAG AA >= 4.5:1 text contrast, zero green) */
+  --ma-healthy-ink: #0369A1;
+  --ma-healthy-bg: #E0F2FE;
+  --ma-healthy-dot: #2563EB;
+  --ma-iq-halo-healthy: #2563EB;
+  --ma-amber: #B45309;
+  --ma-amber-ink: #92400E;
+  --ma-amber-bg: #FEF3C7;
+  --ma-amber-dot: #B45309;
+  --ma-iq-halo-amber: #B45309;
+  --ma-danger-ink: #A33131;
+  --ma-danger-bg: #FEE2E2;
+  --ma-danger-dot: #A33131;
+  --ma-iq-halo-danger: #A33131;
+  --ma-neutral-ink: #4E5052;
+  --ma-neutral-bg: #EEEFEF;
+  --ma-neutral-dot: #646669;
+
+  /* Typography, shape & motion */
+  --ma-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+  --ma-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ma-radius-sm: 6px;
+  --ma-radius-md: 8px;
+  --ma-radius-lg: 10px;
+  --ma-header-h: 52px;
+  --ma-motion-fast: 140ms;
+  --ma-motion-med: 200ms;
+  --ma-motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ma-nav-duration: 180ms;
+  --ma-nav-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Sync legacy root custom properties */
+  --theme-accent: #191C1D;
+  --theme-accent-2: #646669;
+  --theme-border: rgba(32, 33, 35, 0.10);
+  --theme-glow: rgba(0, 0, 0, 0);
+  --theme-panel: #F9F9F9;
+}
+
+/* 2. Design Tokens — Carbon High-Contrast Dark */
+[data-theme="dark"],
+html[data-theme="dark"],
+html.dark:not([data-theme="light"]) {
+  color-scheme: dark;
+
+  /* Core Carbon Dark palette */
+  --ma-bg: #0B0D10;
+  --ma-surface: #14171C;
+  --ma-surface-alt: #1A1E25;
+  --ma-hover: #1E232B;
+  --ma-selected: #252B35;
+  --ma-heading: #F3F4F6;
+  --ma-ink: #D1D5DB;
+  --ma-muted: #9CA3AF;
+  --ma-cta-bg: #F3F4F6;
+  --ma-cta-hover: #FFFFFF;
+  --ma-cta-ink: #0B0D10;
+  --ma-line: rgba(243, 244, 246, 0.12);
+  --ma-line-strong: rgba(243, 244, 246, 0.22);
+  --ma-focus: #60A5FA;
+
+  /* Supporting neutral tokens */
+  --ma-accent: #9CA3AF;
+  --ma-accent-ink: #D1D5DB;
+  --ma-progress-track: #1A1E25;
+  --ma-progress-fill: #6B7280;
+
+  /* Semantic status tokens (WCAG AA >= 4.5:1 on Carbon surfaces, zero green) */
+  --ma-healthy-ink: #60A5FA;
+  --ma-healthy-bg: rgba(59, 130, 246, 0.16);
+  --ma-healthy-dot: #60A5FA;
+  --ma-iq-halo-healthy: #60A5FA;
+  --ma-amber: #FBBF24;
+  --ma-amber-ink: #FBBF24;
+  --ma-amber-bg: rgba(245, 158, 11, 0.16);
+  --ma-amber-dot: #FBBF24;
+  --ma-iq-halo-amber: #FBBF24;
+  --ma-danger-ink: #F87171;
+  --ma-danger-bg: rgba(239, 68, 68, 0.18);
+  --ma-danger-dot: #F87171;
+  --ma-iq-halo-danger: #F87171;
+  --ma-neutral-ink: #D1D5DB;
+  --ma-neutral-bg: #1E232B;
+  --ma-neutral-dot: #9CA3AF;
+
+  /* Sync legacy root custom properties */
+  --theme-accent: #F3F4F6;
+  --theme-accent-2: #9CA3AF;
+  --theme-border: rgba(243, 244, 246, 0.12);
+  --theme-glow: rgba(0, 0, 0, 0);
+  --theme-panel: #14171C;
+}
+
+/* 3. Base Document & Global Surface */
+html,
+body {
+  background-color: var(--ma-bg) !important;
+  color: var(--ma-ink) !important;
+  font-family: var(--ma-font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image: none !important;
+  margin: 0;
+}
+
+main {
+  background-color: transparent;
+  color: var(--ma-ink);
+  min-width: 0;
+}
+
+/* Prevent Top-8 canvas body helper classes from fighting global theme toggle */
+html[data-theme="light"] body.top8-dark-canvas,
+html[data-theme="light"] body.top8-light-canvas {
+  background-color: var(--ma-bg) !important;
+  color: var(--ma-ink) !important;
+}
+
+html[data-theme="dark"] body.top8-light-canvas,
+html[data-theme="dark"] body.top8-dark-canvas,
+html.dark:not([data-theme="light"]) body.top8-light-canvas,
+html.dark:not([data-theme="light"]) body.top8-dark-canvas {
+  background-color: var(--ma-bg) !important;
+  color: var(--ma-ink) !important;
+}
+
+/* Keyboard focus order & crisp visible focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+#maHeader :focus-visible,
+#maGhostTicker :focus-visible,
+.ma-v2-slot :focus-visible {
+  outline: 2px solid var(--ma-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Tabular numerals for scores, tickers, badges, pills and counters */
+.tabular-nums,
+#maHeaderIqPill,
+.ma-iq-pill,
+#maGhostTicker,
+.ma-ticker-text,
+.ma-ticker-meta,
+.ma-metric,
+.ma-badge,
+.ma-score,
+[data-tabular="true"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Neutralize legacy skin class so it can never restore deprecated palette */
+body.skin-4399-classic {
+  background-color: var(--ma-bg) !important;
+  background-image: none !important;
+  color: var(--ma-ink) !important;
+}
+
+body.skin-4399-classic header,
+body.skin-4399-classic #maHeader {
+  background: var(--ma-surface) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--ma-line) !important;
+  box-shadow: none !important;
+}
+
+body.skin-4399-classic #homeGameMatrixSection {
+  background-color: var(--ma-surface) !important;
+  border-color: var(--ma-line) !important;
+  box-shadow: none !important;
+}
+
+body.skin-4399-classic #portalPlayToolbar {
+  background: var(--ma-surface-alt) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--ma-line) !important;
+  box-shadow: none !important;
+}
+
+/* Neutralize legacy emerald utility classes inside shell UI surfaces */
+#maHeader [class*="emerald"],
+#maGhostTicker [class*="emerald"],
+.ma-v2-slot [class*="emerald"],
+#homeGameMatrixSection [class*="emerald"] {
+  color: var(--ma-healthy-ink) !important;
+  border-color: var(--ma-line-strong) !important;
+}
+
+/* Neutralize active button bounce inside new v2 shell */
+#maHeader button:active,
+#maGhostTicker button:active,
+.ma-v2-slot button:active {
+  transform: none;
+  filter: none;
+}
+
+/* 4. Frameless Single-Row Command Header (#maHeader) */
+body #maHeader,
+body.top8-light-canvas > header#maHeader,
+body.top8-dark-canvas > header#maHeader,
+html[data-theme="light"] body #maHeader,
+html[data-theme="dark"] body #maHeader,
+html.dark:not([data-theme="light"]) body #maHeader {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: var(--ma-surface) !important;
+  background-color: var(--ma-surface) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ma-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  color: var(--ma-ink) !important;
+}
+
+.ma-header-inner,
+#maHeader > div {
+  max-width: 80rem;
+  width: 100%;
+  min-height: var(--ma-header-h);
+  margin: 0 auto;
+  padding: 6px 24px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  box-sizing: border-box;
+}
+
+/* Brand Lockup */
+.ma-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 0 1 auto;
+  text-decoration: none;
+  color: var(--ma-heading);
+}
+
+.ma-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: var(--ma-radius-sm);
+  background-color: var(--ma-cta-bg);
+  color: var(--ma-cta-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.ma-brand-text,
+.ma-brand-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ma-brand-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ma-heading);
+  white-space: nowrap;
+}
+
+.ma-brand-sub {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ma-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 4 Primary Navigation Hubs — Frameless Tabs */
+#maPrimaryNav,
+body.top8-light-canvas > header #maPrimaryNav,
+body.top8-dark-canvas > header #maPrimaryNav {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0;
+}
+
+/* Suppress legacy dynamically appended tabs (e.g. #tabBtnLeaderboard) inside #maPrimaryNav */
+#maPrimaryNav > :not([data-ma-hub]),
+#maPrimaryNav #tabBtnLeaderboard {
+  display: none !important;
+}
+
+.ma-nav-tab,
+#maPrimaryNav .ma-nav-tab,
+body.top8-light-canvas > header #maPrimaryNav .ma-nav-tab,
+body.top8-dark-canvas > header #maPrimaryNav .ma-nav-tab {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 0 !important;
+  border-radius: var(--ma-radius-sm);
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--ma-ink) !important;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ma-nav-tab::after,
+#maPrimaryNav .ma-nav-tab::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--ma-heading);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center center;
+  pointer-events: none;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ma-nav-tab:not([aria-selected="true"]):not([aria-current="page"]):not(.is-active):hover::after,
+#maPrimaryNav .ma-nav-tab:not([aria-selected="true"]):not([aria-current="page"]):not(.is-active):hover::after {
+  opacity: 0.42;
+  transform: scaleX(0.45);
+}
+
+.ma-nav-tab:hover,
+#maPrimaryNav .ma-nav-tab:hover,
+body.top8-light-canvas > header #maPrimaryNav .ma-nav-tab:hover,
+body.top8-dark-canvas > header #maPrimaryNav .ma-nav-tab:hover {
+  background-color: var(--ma-hover) !important;
+  color: var(--ma-heading) !important;
+}
+
+.ma-nav-tab[aria-selected="true"],
+.ma-nav-tab[aria-current="page"],
+.ma-nav-tab.is-active,
+#maPrimaryNav .ma-nav-tab[aria-selected="true"],
+#maPrimaryNav .ma-nav-tab.is-active,
+body.top8-light-canvas > header #maPrimaryNav .ma-nav-tab[aria-selected="true"],
+body.top8-dark-canvas > header #maPrimaryNav .ma-nav-tab[aria-selected="true"] {
+  background-color: var(--ma-selected) !important;
+  color: var(--ma-heading) !important;
+  font-weight: 600 !important;
+}
+
+.ma-nav-tab[aria-selected="true"]::after,
+.ma-nav-tab[aria-current="page"]::after,
+.ma-nav-tab.is-active::after,
+#maPrimaryNav .ma-nav-tab[aria-selected="true"]::after,
+#maPrimaryNav .ma-nav-tab[aria-current="page"]::after,
+#maPrimaryNav .ma-nav-tab.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
+  background-color: var(--ma-heading);
+}
+
+/* Header Right Utility Group */
+.ma-header-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* Compact Frameless #iq Health Pulse Pill */
+#maHeaderIqPill,
+.ma-iq-pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0 !important;
+  border-radius: var(--ma-radius-sm);
+  box-shadow: none !important;
+  background-color: var(--ma-neutral-bg);
+  color: var(--ma-neutral-ink);
+  --ma-iq-dot-color: var(--ma-neutral-dot);
+  --ma-iq-pulse-color: var(--ma-neutral-dot);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--ma-motion-fast) var(--ma-motion-ease),
+    color var(--ma-motion-fast) var(--ma-motion-ease),
+    filter var(--ma-motion-fast) var(--ma-motion-ease);
+}
+
+#maHeaderIqPill:hover,
+.ma-iq-pill:hover {
+  filter: brightness(0.96);
+}
+
+[data-theme="dark"] #maHeaderIqPill:hover,
+html.dark:not([data-theme="light"]) #maHeaderIqPill:hover {
+  filter: brightness(1.12);
+}
+
+#maHeaderIqPill::after,
+.ma-iq-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: inherit;
+  border: 0;
+  box-shadow: 0 0 0 0 var(--ma-iq-pulse-color);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#maHeaderIqPill:not(:has(.ma-iq-dot)):not(:has(.maiq-pill-sym))::before,
+.ma-iq-pill:not(:has(.ma-iq-dot)):not(:has(.maiq-pill-sym))::before {
+  content: "";
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 9999px;
+  background-color: var(--ma-iq-dot-color, var(--ma-neutral-dot));
+}
+
+@keyframes maIqPillHaloPulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--ma-iq-pulse-color);
+    opacity: 0.52;
+  }
+  70%, 100% {
+    box-shadow: 0 0 0 5px var(--ma-iq-pulse-color);
+    opacity: 0;
+  }
+}
+
+.ma-iq-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 9999px;
+  background-color: var(--ma-neutral-dot);
+  --ma-iq-pulse-color: var(--ma-neutral-dot);
+}
+
+.ma-iq-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--ma-iq-pulse-color);
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+
+@keyframes maIqHaloPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.56;
+  }
+  70%, 100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.ma-iq-text {
+  position: relative;
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+#maHeaderIqPill[data-iq-status="HEALTHY"],
+.ma-iq-pill[data-iq-status="HEALTHY"] {
+  background-color: var(--ma-healthy-bg);
+  color: var(--ma-healthy-ink);
+  --ma-iq-dot-color: var(--ma-healthy-dot);
+  --ma-iq-pulse-color: var(--ma-iq-halo-healthy);
+}
+
+#maHeaderIqPill[data-iq-status="HEALTHY"]::after,
+.ma-iq-pill[data-iq-status="HEALTHY"]::after {
+  animation: maIqPillHaloPulse 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+#maHeaderIqPill[data-iq-status="HEALTHY"] .ma-iq-dot,
+.ma-iq-pill[data-iq-status="HEALTHY"] .ma-iq-dot {
+  background-color: var(--ma-healthy-dot);
+  --ma-iq-pulse-color: var(--ma-iq-halo-healthy);
+}
+
+#maHeaderIqPill[data-iq-status="HEALTHY"] .ma-iq-dot::after,
+.ma-iq-pill[data-iq-status="HEALTHY"] .ma-iq-dot::after {
+  animation: maIqHaloPulse 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+#maHeaderIqPill[data-iq-status="VERSION_SHIFT"],
+#maHeaderIqPill[data-iq-status="INFRA_OR_WATCH"],
+.ma-iq-pill[data-iq-status="VERSION_SHIFT"],
+.ma-iq-pill[data-iq-status="INFRA_OR_WATCH"] {
+  background-color: var(--ma-amber-bg);
+  color: var(--ma-amber-ink);
+  --ma-iq-dot-color: var(--ma-amber-dot);
+  --ma-iq-pulse-color: var(--ma-iq-halo-amber);
+}
+
+#maHeaderIqPill[data-iq-status="VERSION_SHIFT"]::after,
+#maHeaderIqPill[data-iq-status="INFRA_OR_WATCH"]::after,
+.ma-iq-pill[data-iq-status="VERSION_SHIFT"]::after,
+.ma-iq-pill[data-iq-status="INFRA_OR_WATCH"]::after {
+  animation: maIqPillHaloPulse 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+#maHeaderIqPill[data-iq-status="VERSION_SHIFT"] .ma-iq-dot,
+#maHeaderIqPill[data-iq-status="INFRA_OR_WATCH"] .ma-iq-dot,
+.ma-iq-pill[data-iq-status="VERSION_SHIFT"] .ma-iq-dot,
+.ma-iq-pill[data-iq-status="INFRA_OR_WATCH"] .ma-iq-dot {
+  background-color: var(--ma-amber-dot);
+  --ma-iq-pulse-color: var(--ma-iq-halo-amber);
+}
+
+#maHeaderIqPill[data-iq-status="VERSION_SHIFT"] .ma-iq-dot::after,
+#maHeaderIqPill[data-iq-status="INFRA_OR_WATCH"] .ma-iq-dot::after,
+.ma-iq-pill[data-iq-status="VERSION_SHIFT"] .ma-iq-dot::after,
+.ma-iq-pill[data-iq-status="INFRA_OR_WATCH"] .ma-iq-dot::after {
+  animation: maIqHaloPulse 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+#maHeaderIqPill[data-iq-status="CONFIRMED_DEGRADED"],
+.ma-iq-pill[data-iq-status="CONFIRMED_DEGRADED"] {
+  background-color: var(--ma-danger-bg);
+  color: var(--ma-danger-ink);
+  --ma-iq-dot-color: var(--ma-danger-dot);
+  --ma-iq-pulse-color: var(--ma-iq-halo-danger);
+}
+
+#maHeaderIqPill[data-iq-status="CONFIRMED_DEGRADED"]::after,
+.ma-iq-pill[data-iq-status="CONFIRMED_DEGRADED"]::after {
+  animation: maIqPillHaloPulse 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+#maHeaderIqPill[data-iq-status="CONFIRMED_DEGRADED"] .ma-iq-dot,
+.ma-iq-pill[data-iq-status="CONFIRMED_DEGRADED"] .ma-iq-dot {
+  background-color: var(--ma-danger-dot);
+  --ma-iq-pulse-color: var(--ma-iq-halo-danger);
+}
+
+#maHeaderIqPill[data-iq-status="CONFIRMED_DEGRADED"] .ma-iq-dot::after,
+.ma-iq-pill[data-iq-status="CONFIRMED_DEGRADED"] .ma-iq-dot::after {
+  animation: maIqHaloPulse 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+#maHeaderIqPill[data-iq-status="LOADING"],
+.ma-iq-pill[data-iq-status="LOADING"] {
+  background-color: var(--ma-neutral-bg);
+  color: var(--ma-neutral-ink);
+  --ma-iq-dot-color: var(--ma-neutral-dot);
+  --ma-iq-pulse-color: var(--ma-neutral-dot);
+}
+
+@keyframes maIqLoadingFade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+#maHeaderIqPill[data-iq-status="LOADING"]:not(:has(.ma-iq-dot)):not(:has(.maiq-pill-sym))::before,
+.ma-iq-pill[data-iq-status="LOADING"]:not(:has(.ma-iq-dot)):not(:has(.maiq-pill-sym))::before,
+#maHeaderIqPill[data-iq-status="LOADING"] .ma-iq-dot,
+.ma-iq-pill[data-iq-status="LOADING"] .ma-iq-dot {
+  animation: maIqLoadingFade 1.8s ease-in-out infinite;
+}
+
+/* Frameless Theme Toggle & Compact Utility Buttons */
+#maThemeToggleBtn,
+.ma-util-btn,
+#maHeader .ma-util-btn,
+#maHeader #btnGithubHub,
+#maHeader #btnSchemaModal,
+#maHeader #btnMute,
+#maHeader #btnMobileMatrixJump,
+body.top8-light-canvas > header .ma-util-btn,
+body.top8-dark-canvas > header .ma-util-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 0 !important;
+  border-radius: var(--ma-radius-sm);
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--ma-ink) !important;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--ma-motion-fast) var(--ma-motion-ease),
+    color var(--ma-motion-fast) var(--ma-motion-ease);
+}
+
+#maThemeToggleBtn:hover,
+.ma-util-btn:hover,
+#maHeader .ma-util-btn:hover,
+#maHeader #btnGithubHub:hover,
+#maHeader #btnSchemaModal:hover,
+#maHeader #btnMute:hover,
+#maHeader #btnMobileMatrixJump:hover,
+body.top8-light-canvas > header .ma-util-btn:hover,
+body.top8-dark-canvas > header .ma-util-btn:hover {
+  background-color: var(--ma-hover) !important;
+  color: var(--ma-heading) !important;
+}
+
+#maThemeToggleBtn[aria-pressed="true"] {
+  background-color: var(--ma-selected) !important;
+  color: var(--ma-heading) !important;
+}
+
+/* Primary solid CTA helper for V2 modules */
+.ma-cta-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--ma-radius-sm);
+  box-shadow: none;
+  background-color: var(--ma-cta-bg);
+  color: var(--ma-cta-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ma-motion-fast) var(--ma-motion-ease);
+}
+
+.ma-cta-btn:hover {
+  background-color: var(--ma-cta-hover);
+}
+
+/* 5. Hidden Legacy Proxy Container (off-flow, still clickable via JS .click()) */
+.legacy-nav-shim {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 6. Lightweight Ghost Ticker Strip (#maGhostTicker) */
+#maGhostTicker,
+.ma-ghost-ticker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 34px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid var(--ma-line);
+  border-radius: var(--ma-radius-sm);
+  background-color: var(--ma-surface);
+  color: var(--ma-ink);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+#maGhostTicker[data-empty="true"],
+#maGhostTicker.hidden,
+#maGhostTicker[hidden],
+.ma-ghost-ticker[data-empty="true"] {
+  display: none !important;
+}
+
+.ma-ticker-label {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ma-muted);
+  white-space: nowrap;
+}
+
+.ma-ticker-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ma-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-ticker-meta {
+  flex: 0 0 auto;
+  max-width: 40%;
+  font-size: 11px;
+  color: var(--ma-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 7. V2 Mount Slots (NO opacity: 0 pre-hide) */
+.ma-v2-slot,
+#maSlotArena,
+#maSlotLeaderboard,
+#maSlotConnect,
+#maSlotStudio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  opacity: 1;
+  visibility: visible;
+  color: var(--ma-ink);
+}
+
+.ma-v2-slot.hidden,
+.ma-v2-slot[hidden],
+#maSlotArena.hidden,
+#maSlotLeaderboard.hidden,
+#maSlotConnect.hidden,
+#maSlotStudio.hidden {
+  display: none !important;
+}
+
+/* 8. Graceful Light-Mode Adaptation for Legacy Shell Sections
+      Preserves .stage-cabinet, .wc3-iron-frame, <canvas>, and .ma-top8-shell */
+html[data-theme="light"] .tactical-bevel,
+:root:not([data-theme="dark"]):not(.dark) .tactical-bevel {
+  background-color: var(--ma-surface);
+  border-color: var(--ma-line);
+  box-shadow: none;
+  color: var(--ma-ink);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.bg-\[\#121215\], .bg-\[\#151519\], .bg-\[\#14161d\], .bg-\[\#17171c\], .bg-zinc-900, .bg-zinc-900\/60, .bg-zinc-900\/80, .bg-zinc-900\/90, .bg-zinc-950, .bg-slate-950, .bg-slate-900, .bg-black\/30, .bg-black\/40, .bg-black\/45, .bg-black\/50, .bg-black\/55, .bg-black\/60, .bg-black\/65):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.game-thumb-card .relative):not(.game-thumb-card .relative *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .relative):not(.portal-tile-card .relative *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.bg-\[\#121215\], .bg-\[\#151519\], .bg-\[\#14161d\], .bg-\[\#17171c\], .bg-zinc-900, .bg-zinc-900\/60, .bg-zinc-900\/80, .bg-zinc-900\/90, .bg-zinc-950, .bg-slate-950, .bg-slate-900, .bg-black\/30, .bg-black\/40, .bg-black\/45, .bg-black\/50, .bg-black\/55, .bg-black\/60, .bg-black\/65):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.game-thumb-card .relative):not(.game-thumb-card .relative *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .relative):not(.portal-tile-card .relative *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *) {
+  background-color: var(--ma-surface);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.bg-\[\#0a0a0c\], .bg-zinc-800, .bg-zinc-800\/50, .bg-zinc-800\/80, .bg-zinc-800\/90, .bg-white\/5):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.pro-btn-primary):not(.game-thumb-card .relative):not(.game-thumb-card .relative *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .relative):not(.portal-tile-card .relative *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.bg-\[\#0a0a0c\], .bg-zinc-800, .bg-zinc-800\/50, .bg-zinc-800\/80, .bg-zinc-800\/90, .bg-white\/5):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.pro-btn-primary):not(.game-thumb-card .relative):not(.game-thumb-card .relative *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .relative):not(.portal-tile-card .relative *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *) {
+  background-color: var(--ma-surface-alt);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.border-zinc-800, .border-zinc-800\/90, .border-zinc-700, .border-zinc-700\/80, .border-white\/10, .border-white\/15):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.border-zinc-800, .border-zinc-800\/90, .border-zinc-700, .border-zinc-700\/80, .border-white\/10, .border-white\/15):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *) {
+  border-color: var(--ma-line);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-white, .text-zinc-100):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.pro-btn-primary):not(.ma-cta-btn):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-white, .text-zinc-100):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.pro-btn-primary):not(.ma-cta-btn):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *) {
+  color: var(--ma-heading);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-zinc-200, .text-zinc-300, .text-slate-200, .text-slate-300):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.pro-btn-primary):not(.ma-cta-btn):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-zinc-200, .text-zinc-300, .text-slate-200, .text-slate-300):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.pro-btn-primary):not(.ma-cta-btn):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *) {
+  color: var(--ma-ink);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-zinc-400, .text-zinc-500, .text-slate-400):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-zinc-400, .text-zinc-500, .text-slate-400):not(.stage-cabinet):not(.stage-cabinet *):not(.wc3-iron-frame):not(.wc3-iron-frame *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *) {
+  color: var(--ma-muted);
+}
+
+/* Fix unreadable amber/rose legacy accents on Codex Gray light surfaces */
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-amber-100, .text-amber-200, .text-amber-200\/90, .text-amber-300, .text-amber-300\/90, .text-amber-400):not(.stage-cabinet *):not(.wc3-iron-frame *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) :is(.text-amber-100, .text-amber-200, .text-amber-200\/90, .text-amber-300, .text-amber-300\/90, .text-amber-400):not(.stage-cabinet *):not(.wc3-iron-frame *):not(.game-thumb-card .absolute):not(.game-thumb-card .absolute *):not(.portal-tile-card .absolute):not(.portal-tile-card .absolute *) {
+  color: var(--ma-amber-ink) !important;
+}
+
+html[data-theme="light"] .portal-hot-tag[class*="bg-rose-"],
+:root:not([data-theme="dark"]):not(.dark) .portal-hot-tag[class*="bg-rose-"] {
+  background-color: var(--ma-danger-bg) !important;
+  border-color: rgba(163, 49, 49, 0.28) !important;
+  color: #9F1239 !important;
+}
+
+html[data-theme="light"] .portal-hot-tag[class*="bg-rose-"]:hover,
+:root:not([data-theme="dark"]):not(.dark) .portal-hot-tag[class*="bg-rose-"]:hover {
+  background-color: #FECDD3 !important;
+  color: #881337 !important;
+}
+
+html[data-theme="light"] .portal-hot-tag[class*="bg-sky-"],
+:root:not([data-theme="dark"]):not(.dark) .portal-hot-tag[class*="bg-sky-"] {
+  background-color: var(--ma-healthy-bg) !important;
+  border-color: rgba(3, 105, 161, 0.25) !important;
+  color: var(--ma-healthy-ink) !important;
+}
+
+html[data-theme="light"] .portal-hot-tag[class*="bg-sky-"]:hover,
+:root:not([data-theme="dark"]):not(.dark) .portal-hot-tag[class*="bg-sky-"]:hover {
+  background-color: #BAE6FD !important;
+  color: #075985 !important;
+}
+
+/* Fix active category buttons (.hm-cat-btn / .dcat-btn) and #btnMatrixOneShotEval contrast */
+html[data-theme="light"] :is(.hm-cat-btn, .dcat-btn).bg-zinc-100,
+:root:not([data-theme="dark"]):not(.dark) :is(.hm-cat-btn, .dcat-btn).bg-zinc-100 {
+  background-color: var(--ma-cta-bg) !important;
+  border-color: var(--ma-cta-bg) !important;
+  color: var(--ma-cta-ink) !important;
+}
+
+#btnMatrixOneShotEval {
+  background-color: var(--ma-cta-bg) !important;
+  color: var(--ma-cta-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#btnMatrixOneShotEval:hover {
+  background-color: var(--ma-cta-hover) !important;
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-primary:not(.stage-cabinet *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-primary:not(.stage-cabinet *) {
+  background-color: var(--ma-cta-bg);
+  border-color: var(--ma-cta-bg);
+  color: var(--ma-cta-ink);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-primary:not(.stage-cabinet *):hover,
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-primary:not(.stage-cabinet *):hover {
+  background-color: var(--ma-cta-hover);
+  border-color: var(--ma-cta-hover);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-secondary:not(.stage-cabinet *),
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-secondary:not(.stage-cabinet *) {
+  background-color: var(--ma-surface-alt);
+  border-color: var(--ma-line);
+  color: var(--ma-ink);
+}
+
+html[data-theme="light"] :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-secondary:not(.stage-cabinet *):hover,
+:root:not([data-theme="dark"]):not(.dark) :is(#viewPromo, #viewArena, #viewMatrix, #viewAdapter, #viewDirectory, #viewAgent, #viewWemedia) .pro-btn-secondary:not(.stage-cabinet *):hover {
+  background-color: var(--ma-selected);
+  border-color: var(--ma-line-strong);
+  color: var(--ma-heading);
+}
+
+html[data-theme="light"] .game-thumb-card,
+html[data-theme="light"] .portal-tile-card,
+:root:not([data-theme="dark"]):not(.dark) .game-thumb-card,
+:root:not([data-theme="dark"]):not(.dark) .portal-tile-card {
+  background: var(--ma-bg) !important;
+  background-color: var(--ma-bg) !important;
+  background-image: none !important;
+  border-color: var(--ma-line) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .game-thumb-card:hover,
+html[data-theme="light"] .portal-tile-card:hover,
+:root:not([data-theme="dark"]):not(.dark) .game-thumb-card:hover,
+:root:not([data-theme="dark"]):not(.dark) .portal-tile-card:hover {
+  background: var(--ma-hover) !important;
+  background-color: var(--ma-hover) !important;
+  background-image: none !important;
+  border-color: var(--ma-line-strong) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .game-thumb-card.is-active-game,
+html[data-theme="light"] .portal-tile-card.is-active-game,
+:root:not([data-theme="dark"]):not(.dark) .game-thumb-card.is-active-game,
+:root:not([data-theme="dark"]):not(.dark) .portal-tile-card.is-active-game {
+  border-color: var(--ma-cta-bg) !important;
+  box-shadow: 0 0 0 1px rgba(25, 28, 29, 0.25) !important;
+}
+
+html[data-theme="light"] .portal-tile-card .text-amber-300\/90,
+:root:not([data-theme="dark"]):not(.dark) .portal-tile-card .text-amber-300\/90 {
+  color: var(--ma-amber) !important;
+}
+
+/* Keep overlay badges sitting over game thumbnail images crisp white-on-dark */
+html[data-theme="light"] :is(.game-thumb-card, .portal-tile-card) .absolute[class*="bg-black\/"],
+:root:not([data-theme="dark"]):not(.dark) :is(.game-thumb-card, .portal-tile-card) .absolute[class*="bg-black\/"] {
+  color: #F3F4F6 !important;
+}
+
+html[data-theme="light"] #portalPlayToolbar,
+:root:not([data-theme="dark"]):not(.dark) #portalPlayToolbar {
+  background-color: var(--ma-surface);
+  border-top-color: var(--ma-line);
+}
+
+html[data-theme="light"] #homeMatrixSearchInput,
+html[data-theme="light"] #arenaORKeyInput,
+:root:not([data-theme="dark"]):not(.dark) #homeMatrixSearchInput,
+:root:not([data-theme="dark"]):not(.dark) #arenaORKeyInput {
+  background-color: var(--ma-bg);
+  border-color: var(--ma-line-strong);
+  color: var(--ma-heading);
+}
+
+/* Keep canvas and stage frames crisp in both themes */
+.stage-cabinet {
+  background-color: #111318;
+  border-color: #2A2F37;
+  color: #F3F4F6;
+}
+
+.stage-cabinet canvas,
+#viewArena canvas {
+  display: block;
+}
+
+/* Light-mode legible scrollbar */
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(32, 33, 35, 0.22);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb,
+html.dark:not([data-theme="light"]) ::-webkit-scrollbar-thumb {
+  background: rgba(243, 244, 246, 0.20);
+}
+
+/* 9. Responsive Layout (Tablet <= 1024px, Mobile <= 768px, Narrow <= 420px) */
+@media (max-width: 1024px) {
+  .ma-brand-sub {
+    display: none;
+  }
+
+  #maHeader .ma-header-inner,
+  #maHeader > div {
+    padding: 6px 16px;
+    gap: 10px 14px;
+  }
+
+  .ma-nav-tab,
+  #maPrimaryNav .ma-nav-tab {
+    padding: 6px 10px;
+  }
+}
+
+#homeMatrixCatBar,
+#drawerCatBar {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#allowedToolsStrip {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  main,
+  #viewArena,
+  #homeGameMatrixSection,
+  #orGatewayDockPanel,
+  #viewMatrix {
+    max-width: 100%;
+    overflow-x: clip;
+    box-sizing: border-box;
+  }
+
+  #viewArena > div,
+  #viewArena .flex-wrap,
+  #homeGameMatrixSection > div {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #viewArena .shrink-0,
+  #viewArena .flex-wrap.shrink-0 {
+    flex-shrink: 1 !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #allowedToolsStrip {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .ma-header-inner,
+  #maHeader > div {
+    flex-wrap: wrap;
+    padding: 8px 12px 6px;
+    gap: 6px 8px;
+    min-height: auto;
+  }
+
+  .ma-brand {
+    order: 1;
+    flex: 1 1 auto;
+  }
+
+  .ma-header-actions {
+    order: 2;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  #maPrimaryNav,
+  body.top8-light-canvas > header #maPrimaryNav,
+  body.top8-dark-canvas > header #maPrimaryNav {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 2px;
+    padding-top: 2px !important;
+  }
+
+  .ma-nav-tab,
+  #maPrimaryNav .ma-nav-tab,
+  body.top8-light-canvas > header #maPrimaryNav .ma-nav-tab,
+  body.top8-dark-canvas > header #maPrimaryNav .ma-nav-tab {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+
+  .ma-nav-tab::after {
+    left: 14%;
+    right: 14%;
+  }
+
+  #maHeaderIqPill,
+  .ma-iq-pill,
+  #maThemeToggleBtn,
+  .ma-util-btn,
+  #maHeader .ma-util-btn,
+  #maHeader #btnGithubHub,
+  #maHeader #btnSchemaModal,
+  #maHeader #btnMute,
+  #maHeader #btnMobileMatrixJump {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+
+  #maHeader .ma-util-desktop,
+  #maHeader #btnSchemaModal {
+    display: none;
+  }
+
+  #maGhostTicker,
+  .ma-ghost-ticker {
+    padding: 6px 10px;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .ma-ticker-meta {
+    max-width: 34%;
+  }
+}
+
+@media (max-width: 420px) {
+  .ma-header-inner,
+  #maHeader > div {
+    padding: 6px 10px 4px;
+    gap: 4px 6px;
+  }
+
+  .ma-brand-title {
+    font-size: 13px;
+  }
+
+  #maHeader #btnGithubHub {
+    display: none;
+  }
+
+  #maHeaderIqPill,
+  .ma-iq-pill,
+  #maThemeToggleBtn,
+  .ma-util-btn,
+  #maHeader #btnMute,
+  #maHeader #btnMobileMatrixJump {
+    font-size: 11px;
+    padding: 6px 6px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .ma-nav-tab,
+  #maPrimaryNav .ma-nav-tab {
+    font-size: 12px;
+    padding: 8px 2px;
+  }
+
+  .ma-ticker-meta {
+    display: none;
+  }
+}
+
+/* 10. FX-Off / Page-Hidden Pause, Reduced Motion & Forced Colors Accessibility */
+:root[data-fx-off="true"] #maPrimaryNav .ma-nav-tab,
+:root[data-fx-off="true"] #maPrimaryNav .ma-nav-tab::after,
+[data-fx-off="true"] #maPrimaryNav .ma-nav-tab,
+[data-fx-off="true"] #maPrimaryNav .ma-nav-tab::after,
+:root[data-fx-off="true"] .ma-nav-tab,
+:root[data-fx-off="true"] .ma-nav-tab::after,
+[data-fx-off="true"] .ma-nav-tab,
+[data-fx-off="true"] .ma-nav-tab::after,
+:root[data-page-hidden="true"] #maPrimaryNav .ma-nav-tab,
+:root[data-page-hidden="true"] #maPrimaryNav .ma-nav-tab::after,
+[data-page-hidden="true"] #maPrimaryNav .ma-nav-tab,
+[data-page-hidden="true"] #maPrimaryNav .ma-nav-tab::after {
+  transition: none !important;
+}
+
+:root[data-fx-off="true"] #maHeaderIqPill::before,
+:root[data-fx-off="true"] #maHeaderIqPill::after,
+:root[data-fx-off="true"] .ma-iq-pill::before,
+:root[data-fx-off="true"] .ma-iq-pill::after,
+[data-fx-off="true"] #maHeaderIqPill::before,
+[data-fx-off="true"] #maHeaderIqPill::after,
+[data-fx-off="true"] .ma-iq-pill::before,
+[data-fx-off="true"] .ma-iq-pill::after,
+:root[data-page-hidden="true"] #maHeaderIqPill::before,
+:root[data-page-hidden="true"] #maHeaderIqPill::after,
+:root[data-page-hidden="true"] .ma-iq-pill::before,
+:root[data-page-hidden="true"] .ma-iq-pill::after,
+[data-page-hidden="true"] #maHeaderIqPill::before,
+[data-page-hidden="true"] #maHeaderIqPill::after,
+[data-page-hidden="true"] .ma-iq-pill::before,
+[data-page-hidden="true"] .ma-iq-pill::after,
+:root[data-fx-off="true"] #maHeaderIqPill .ma-iq-dot,
+:root[data-fx-off="true"] #maHeaderIqPill .ma-iq-dot::after,
+:root[data-fx-off="true"] .ma-iq-pill .ma-iq-dot,
+:root[data-fx-off="true"] .ma-iq-pill .ma-iq-dot::after,
+[data-fx-off="true"] #maHeaderIqPill .ma-iq-dot,
+[data-fx-off="true"] #maHeaderIqPill .ma-iq-dot::after,
+[data-fx-off="true"] .ma-iq-pill .ma-iq-dot,
+[data-fx-off="true"] .ma-iq-pill .ma-iq-dot::after,
+:root[data-page-hidden="true"] #maHeaderIqPill .ma-iq-dot,
+:root[data-page-hidden="true"] #maHeaderIqPill .ma-iq-dot::after,
+:root[data-page-hidden="true"] .ma-iq-pill .ma-iq-dot,
+:root[data-page-hidden="true"] .ma-iq-pill .ma-iq-dot::after,
+[data-page-hidden="true"] #maHeaderIqPill .ma-iq-dot,
+[data-page-hidden="true"] #maHeaderIqPill .ma-iq-dot::after,
+[data-page-hidden="true"] .ma-iq-pill .ma-iq-dot,
+[data-page-hidden="true"] .ma-iq-pill .ma-iq-dot::after {
+  animation: none !important;
+  animation-play-state: paused !important;
+}
+
+:root[data-fx-off="true"] #maHeaderIqPill::after,
+:root[data-fx-off="true"] .ma-iq-pill::after,
+[data-fx-off="true"] #maHeaderIqPill::after,
+[data-fx-off="true"] .ma-iq-pill::after,
+:root[data-page-hidden="true"] #maHeaderIqPill::after,
+:root[data-page-hidden="true"] .ma-iq-pill::after,
+[data-page-hidden="true"] #maHeaderIqPill::after,
+[data-page-hidden="true"] .ma-iq-pill::after {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #maHeader *,
+  #maGhostTicker *,
+  .ma-v2-slot * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  #maPrimaryNav .ma-nav-tab,
+  #maPrimaryNav .ma-nav-tab::after,
+  .ma-nav-tab,
+  .ma-nav-tab::after,
+  #maHeaderIqPill,
+  #maHeaderIqPill::before,
+  #maHeaderIqPill::after,
+  .ma-iq-pill,
+  .ma-iq-pill::before,
+  .ma-iq-pill::after,
+  #maHeaderIqPill .ma-iq-dot,
+  #maHeaderIqPill .ma-iq-dot::after,
+  .ma-iq-pill .ma-iq-dot,
+  .ma-iq-pill .ma-iq-dot::after,
+  #maHeaderIqPill[data-iq-status="LOADING"] .ma-iq-dot,
+  .ma-iq-pill[data-iq-status="LOADING"] .ma-iq-dot {
+    transition: none !important;
+    animation: none !important;
+    animation-play-state: paused !important;
+  }
+
+  #maHeaderIqPill::after,
+  .ma-iq-pill::after {
+    opacity: 0 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  #maHeader {
+    border-bottom: 1px solid CanvasText !important;
+  }
+
+  .ma-nav-tab[aria-selected="true"],
+  .ma-nav-tab[aria-current="page"],
+  .ma-nav-tab.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  #maHeaderIqPill,
+  .ma-iq-pill,
+  #maGhostTicker,
+  .ma-ghost-ticker,
+  .ma-cta-btn {
+    border: 1px solid ButtonText !important;
+  }
+
+  #maHeaderIqPill::before,
+  .ma-iq-pill::before,
+  .ma-iq-dot {
+    background-color: Highlight !important;
+  }
+
+  #maHeaderIqPill::after,
+  .ma-iq-pill::after,
+  .ma-iq-dot::after {
+    display: none !important;
+    animation: none !important;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+}

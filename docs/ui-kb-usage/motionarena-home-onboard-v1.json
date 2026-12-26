@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "iteration": "motionarena-home-onboard-v1",
+  "scope": "MotionArena Homepage LLM-Onboarded Games & 9-Board Panorama Plugin (js/home-onboard-boards.js + 1 <script> tag in index.html): Module A compact top strip on #viewArena (newest LLM-onboarded game chips, explicit onboarding scope toggle, 9 direct leaderboard track/dimension buttons, and quick link to ⚔️ 人机对战台) plus Module B below-Hero showcase on #viewPromo (Section 1 live verified .jsonl vs protocol-ready pending-first-test games incl. NAS Red Alert H5 & Musket Brawl; Section 2 9-card panorama for 3 Master Boards + 6 Capability Sub-Boards with 1-click filtered jumps into 🏆 榜单).",
+  "problem_evidence": [
+    "Default MotionArena #viewArena and #viewPromo lacked an explicit homepage indicator distinguishing genuinely LLM-protocol-onboarded games (live .jsonl verified vs protocol-ready pending first test) from ordinary static mini-games.",
+    "Users had no homepage overview showing all 9 leaderboards (3 Master Boards: Track A, Track B, Pareto Frontier + 6 Capability Sub-Boards) with live #1 leaders and 1-click filtered navigation into 🏆 榜单.",
+    "First visual screenshot check at 1440x900 showed sticky header slightly clipping scrolled section headers and a 2-line subtitle height mismatch on Master Board 02 (Track B); fixed via scroll-margin-top (96px desktop / 140px mobile) and balanced single-line subtitle rhythm, then re-verified."
+  ],
+  "components": [
+    {
+      "library": "Project",
+      "component": "MotionArena Matte-Graphite Surface & Accessible Accent Token System (aligned with benchmark-leaderboard.js)",
+      "source": "skills/ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": "2026-12-12",
+      "mode": "adapted",
+      "mechanism": "Flat dark surface luminance steps (#121318 panel, #181a22 card/chip, #212533 hover, #262c3d active), zero dark/military green, single-side accent dividers (border-left 3px / border-bottom 1px) with border: 0 and box-shadow: none on all controls, crisp cobalt/amber/violet/rose/sky accents, tabular-nums, :focus-visible 2px cobalt outline, prefers-reduced-motion, and forced-colors support.",
+      "implementation": [
+        "js/home-onboard-boards.js"
+      ],
+      "reason": "Harmonizes cleanly with MotionArena and benchmark-leaderboard.js without adding borderedControls, nestedFrames, decorativeShadows, or gradients."
+    },
+    {
+      "library": "BoardUI",
+      "component": "Compact Control Strip & Zero-Orphan Multi-Column Panorama Grid",
+      "source": "skills/ui-kb/references/design-workflow.md",
+      "version": "v1.5",
+      "mode": "adapted",
+      "mechanism": "Compact wrapping chip strip on #viewArena (7 newest onboarded games + 9 board jump buttons + PvE link) and mathematically orphan-free grids on #viewPromo: 1 full-width Spotlight card + 12 live game cards (3x4 desktop, 2x6 tablet, 1x12 mobile), 4 pending protocol cards (2x2), 3 Master Board cards (3x1 desktop, 1+2 tablet, 1x3 mobile), and 6 Capability Sub-Board cards (3x2 desktop, 2x3 tablet, 1x6 mobile) with align-items: start.",
+      "implementation": [
+        "js/home-onboard-boards.js"
+      ],
+      "reason": "Guarantees zero orphan card rows and zero horizontal overflow across 1440x900, 768x900, 390x844, and 320x568 while keeping above-the-fold arena density compact."
+    },
+    {
+      "library": "AffectUI",
+      "component": "Live Data-Driven Provenance Split & Deep-Link Action Bridge",
+      "source": "skills/ui-kb/references/multi-agent-workbench-patterns.md",
+      "version": "v1.5",
+      "mode": "adapted",
+      "mechanism": "Dynamically parses window.MOTION_ARENA_LEADERBOARD_DATA + live HTTP benchmark/leaderboard.json to separate Live Verified (.jsonl) games from Protocol-Ready Pending First Run (0 matches) honestly, enforces strict official model names, and bridges 1-click Arena launches, CoT Replay Drawer inspection (MotionArenaLeaderboard.openGameMatches), and pre-filtered Leaderboard navigation (MotionArenaLeaderboard.navigateTo).",
+      "implementation": [
+        "js/home-onboard-boards.js",
+        "index.html"
+      ],
+      "reason": "Ensures homepage #1 leaders, match counts, and click-through targets stay 100% synchronized with benchmark/leaderboard.json with zero collision with js/benchmark-leaderboard.js."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "task_efficiency",
+      "before": 0,
+      "after": 2,
+      "evidence": "Playwright verified 1-click launch from Arena strip (暴风雪篝火求生, 圣诞偷礼盲盒), 1-click launch & CoT Replay Drawer from Promo onboard cards (经典魔塔, 圣诞偷礼盲盒 12 OS bubbles), and 1-click pre-filtered jumps into Track B (DeepSeek-Flash · ReAct), Pareto Frontier, and Social ToM (Claude 4.6 Sonnet #1)."
+    },
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "Visual review of 1440x900 screenshots confirmed compact Arena strip preserves two full rows of the 4399 portal matrix above the fold, and Promo sections clearly separate Live Verified (1 Spotlight + 12 grid) vs Protocol-Ready Pending (4 cards) and 3 Master + 6 Capability boards."
+    },
+    {
+      "dimension": "typography_density",
+      "before": 1,
+      "after": 2,
+      "evidence": "Added scroll-margin-top (96px/140px) so anchor scrolls land cleanly below the sticky header, tightened Master 02 subtitle to 1 line for pixel-aligned 3-card row height, and enforced tabular-nums across all Elo, scores, counts, and dates."
+    },
+    {
+      "dimension": "visual_system",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified 0 dark/military green hits, 0 pre-hidden opacity:0 blocks, 0 informal model nicknames, and flat borderless controls harmonized with MotionArena dark graphite + cobalt/amber/violet/rose/sky palette."
+    },
+    {
+      "dimension": "interaction_feedback",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified inline scope explanation toggle (aria-expanded), wave filter tabs (全部已实测 / 12-25 圣诞上新 / 常规实战库), toast confirmations, Pareto panel target pulse, and Escape close on Replay Drawer."
+    },
+    {
+      "dimension": "accessibility_responsive",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified 0 horizontal overflow, 0 grid orphans, and 0 touch targets < 44px inside #hobArenaStrip and #hobPromoShowcase across 1440x900, 768x900, 390x844, and 320x568; ui-kb audit passed with 0 hard failures on index.html, #promo, and #leaderboard."
+    },
+    {
+      "dimension": "honesty_professionalism",
+      "before": null,
+      "after": 2,
+      "evidence": "Strictly uses official model names from benchmark/leaderboard.json (GPT-6.3, Qwen4-Max, Qwen4-35B, DeepSeek-V4.1-Flash, DeepSeek-V4-Pro, GLM-5.4, DeepSeek-V3.2, Claude 4.6 Sonnet, etc.) and transparently labels 4 protocol-ready items (incl. NAS Red Alert H5 WAKR and Musket Brawl WAKY) as 0 matches pending first run."
+    }
+  ],
+  "verification": [
+    {
+      "check": "Playwright E2E Click-Through & DOM Audit (1440x900, 768x900, 390x844, 320x568)",
+      "status": "PASS",
+      "evidence": "10/10 functional checks PASS (Arena strip 7 games + 9 boards + PvE link, scope toggle, Blizzard & Xmas chip launch, Promo 13 live + 4 pending + 9 boards, Social ToM / Track B / Pareto filtered jumps, Xmas CoT replay drawer 12 OS bubbles, Magic Tower play launch); 8/8 viewport DOM audits PASS with 0 overflow, 0 small mobile touch targets, 0 dark/military green, 0 nicknames, 0 grid orphans, 0 page errors."
+    },
+    {
+      "check": "ui-kb audit --url http://127.0.0.1:13942/index.html --viewports 1440x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0; hard failures: 0 across all 4 viewports (compact_layout PASS, overflow 0, grid_orphan PASS, focus_visible 8/8 PASS, css_prehide_opacity PASS, page_errors none; advisory warnings belong solely to pre-existing index.html legacy chrome/header controls)."
+    },
+    {
+      "check": "ui-kb audit --url http://127.0.0.1:13942/index.html#promo --viewports 1440x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0; hard failures: 0 across all 4 viewports (compact_layout PASS, overflow 0, grid_orphan PASS, focus_visible 8/8 PASS, placeholder_as_label PASS, css_prehide_opacity PASS, page_errors none)."
+    },
+    {
+      "check": "ui-kb audit --url http://127.0.0.1:13942/index.html#leaderboard --viewports 1440x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0; hard failures: 0 across all 4 viewports (minimal_ui 0 on <main>, compact_layout 11 groups PASS, overflow 0, grid_orphan PASS, focus_visible 8/8 PASS, css_prehide_opacity PASS, page_errors none)."
+    },
+    {
+      "check": "Visual inspection of captured screenshots via read_file",
+      "status": "PASS",
+      "evidence": "Inspected all 6 screenshots (1440 Arena strip, 1440 Promo onboard pre/post scroll-margin polish, 1440 Promo 9 boards pre/post alignment polish, 1440 Leaderboard radar+pareto+drawer, 390 mobile Promo 9 boards & Arena strip); verified clean typography, zero overlap, zero clipping, and zero dark/military green."
+    }
+  ],
+  "limitations": [
+    "Pre-existing index.html header nav tabs and legacy Arena portal cards remain unmodified per strict 1-line ownership boundary, accounting for the non-blocking advisory warnings in ui-kb audit --style-advisory.",
+    "When served via static python3 -m http.server without a custom /api/h5-vault backend, the sibling script js/nas-vault-games.js logs a benign 404 console warning for /api/h5-vault/catalog.json; js/home-onboard-boards.js itself produces 0 network or console errors.",
+    "VoiceOver audio screen-reader pass was not manually performed; ARIA attributes, focus rings, keyboard Escape handling, and focus visibility were verified in Chromium."
+  ]
+}

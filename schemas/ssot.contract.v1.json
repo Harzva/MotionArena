@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "motionarena.ssot.contract.v1",
+  "version": "2.0.0",
+  "frozen_at": "2026-12-26",
+  "source_roundtable": "roundtable-20261226-123954-81d829",
+  "primary_navigation": {
+    "count": 4,
+    "tabs": [
+      {
+        "id": "arena",
+        "hash": "#arena",
+        "label_zh": "擂台",
+        "slot_id": "maSlotArena",
+        "legacy_tabs": ["promo", "arena"],
+        "legacy_hashes": ["#home", "#promo", "#arena", "#battle", "#top8/funnel", "#top8-funnel"]
+      },
+      {
+        "id": "leaderboard",
+        "hash": "#leaderboard",
+        "label_zh": "天梯",
+        "slot_id": "maSlotLeaderboard",
+        "modes": ["stage", "radar"],
+        "subtabs": ["standings", "pareto", "iq"],
+        "legacy_tabs": ["matrix", "leaderboard", "top8"],
+        "legacy_hashes": ["#matrix", "#ladder", "#leaderboard", "#benchmark", "#top8", "#top8/radar", "#top8-radar", "#iq"]
+      },
+      {
+        "id": "connect",
+        "hash": "#connect",
+        "label_zh": "接入",
+        "slot_id": "maSlotConnect",
+        "legacy_tabs": ["adapter", "agent"],
+        "legacy_hashes": ["#adapter", "#bench", "#agent", "#prompts", "#connect", "#top8/core", "#top8-byok"]
+      },
+      {
+        "id": "studio",
+        "hash": "#studio",
+        "label_zh": "工坊",
+        "slot_id": "maSlotStudio",
+        "legacy_tabs": ["wemedia", "directory"],
+        "legacy_hashes": ["#studio", "#hub", "#wemedia", "#directory", "#repos", "#opensource", "#top8/media", "#top8-media"]
+      }
+    ],
+    "header_iq_pill": {
+      "element_id": "maHeaderIqPill",
+      "target_hash": "#leaderboard?mode=radar&tab=iq",
+      "states": ["HEALTHY", "VERSION_SHIFT", "INFRA_OR_WATCH", "CONFIRMED_DEGRADED"]
+    },
+    "legacy_dom_ids_preserved": [
+      "tabBtnPromo",
+      "tabBtnArena",
+      "tabBtnMatrix",
+      "tabBtnTop8",
+      "tabBtnAdapter",
+      "tabBtnAgent",
+      "tabBtnWemedia",
+      "tabBtnDirectory",
+      "viewPromo",
+      "viewArena",
+      "viewMatrix",
+      "viewTop8",
+      "viewAdapter",
+      "viewAgent",
+      "viewWemedia",
+      "viewDirectory"
+    ]
+  },
+  "global_namespaces": {
+    "window.MA_SSOT": {
+      "bundle_path": "js/ssot-bundle.js",
+      "max_bytes": 256000,
+      "frozen": true,
+      "required_keys": [
+        "schema_version",
+        "generated_at",
+        "rule_semver",
+        "summary",
+        "dimensions",
+        "games",
+        "leaderboard",
+        "cross_harness_leaderboard",
+        "pareto_frontier",
+        "replay_index",
+        "ghost_ticker_frames",
+        "free_stack_status"
+      ]
+    },
+    "window.MA_IQ": {
+      "json_path": "data/iq_health.json",
+      "bundle_path": "js/ssot-bundle.js",
+      "frozen": true,
+      "required_keys": [
+        "schema_version",
+        "generated_at",
+        "overall_status",
+        "canary_suite_version",
+        "models",
+        "daily_matrix",
+        "alerts"
+      ],
+      "status_enum": ["HEALTHY", "VERSION_SHIFT", "INFRA_OR_WATCH", "CONFIRMED_DEGRADED"]
+    },
+    "window.__onArenaReplay": {
+      "signature": "(match_uid: string, replayData: object) => void",
+      "shard_path_template": "data/replays/<match_uid>.js",
+      "timeout_ms": 3000,
+      "lru_max_entries": 5
+    },
+    "window.MotionArena.Nav": {
+      "methods": ["go(route, opts)", "getState()", "onChange(fn)", "resolveLegacy(rawHashOrTab)", "registerLifecycle(id, lifecycle)"],
+      "safe_storage": "window.MotionArena.safeStorage"
+    }
+  },
+  "honesty_and_topology_invariants": {
+    "track_a_topologies": ["1v1", "ffa_k", "team_kvk"],
+    "non_pvp_topologies_excluded_from_track_a_rd": ["solo_env", "coop_pve"],
+    "delta_n_eff_per_match_per_model": 1,
+    "single_game_weight_cap": 0.25,
+    "coop_weight_cap": 0.10,
+    "unrated_min_matches": 10,
+    "verified_min_matches": 25,
+    "verified_max_rd": 65,
+    "forbidden_nicknames": ["DS快版", "DS快板", "DS慢版", "ds快版", "ds慢版", "千问Max", "千问35B", "千问3.7", "千问3.8", "智谱5.4", "豆包Pro"],
+    "privacy_redaction_forbidden_patterns": ["/Users/", "/Volumes/", "harzva", "acct-primary", "sk-", "AIza", "Bearer "]
+  },
+  "edge_and_free_stack_invariants": {
+    "cloudflare_kv_bindings_allowed": 0,
+    "cloudflare_kv_writes_allowed": 0,
+    "d1_daily_vote_limit_per_subnet": 20,
+    "d1_soft_fuse_rows_threshold": 80000,
+    "worker_soft_fuse_requests_threshold": 75000,
+    "soft_fuse_header": "X-Arena-Quota-Guard: readonly",
+    "background_hidden_polling_req_per_min": 0,
+    "tier2_cli_max_lines": 400,
+    "tier2_cli_daemon_allowed": false,
+    "quota_guard_min_pct": 35,
+    "quota_guard_max_daily_delta_pct": 10,
+    "ci_secrets_required": "none",
+    "ci_main_writeback_allowed": false
+  },
+  "visual_theme_invariants": {
+    "light_palette": "codex-gray (#FFFFFF / #F9F9F9 / #F3F3F3 / #EEEFEF / #202123 / #4E5052 / #646669 / #191C1D)",
+    "dark_palette": "carbon-high-contrast (#0B0D10 / #14171C / #1E232B / #F3F4F6 / #D1D5DB)",
+    "forbidden_colors": ["dark green", "military green", "olive green", "neon green terminal"],
+    "es_modules_in_index_html_allowed": false,
+    "local_unified_origin": "http://127.0.0.1:8788"
+  }
+}

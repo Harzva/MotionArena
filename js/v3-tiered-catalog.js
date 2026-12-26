@@ -1,0 +1,2075 @@
+/* MotionArena v3 · Tiered Game Catalog Portal (Classic IIFE, local-file safe, zero build step)
+ * Registers window.MotionArenaV3.tieredCatalog
+ * Strict Codex Gray palette (light default + carbon dark + forced-colors), borderless controls,
+ * single visible search bar, align-items:start grids, no green hues, immediate initial visibility.
+ */
+(function (root) {
+  'use strict';
+
+  if (!root) return;
+  root.MotionArenaV3 = root.MotionArenaV3 || {};
+
+  var VERSION = '3.0.0';
+  var STYLE_ID = 'ma-v3-tiered-catalog-style';
+  var LEDGER_PAGE_SIZE = 60;
+
+  var SOURCE_LABELS = {
+    all: '全部来源',
+    botstudio: 'BotStudio 内核',
+    pve_bespoke: 'PvE 定制',
+    vault_nas: 'Vault 实装',
+    native_parent: '原生母引擎',
+    h5_c2: 'H5 街机 C2',
+    nas_offline: 'NAS 离线',
+    nas_audited: 'NAS 已审'
+  };
+
+  var ADAPTER_LABELS = {
+    node_turn: 'Node 回合',
+    universal_h5: 'Universal H5',
+    native_js: 'Native JS',
+    c2_bridge: 'C2 Bridge'
+  };
+
+  var SCORE_MODE_LABELS = {
+    node_authoritative: 'Node 权威裁定',
+    deterministic_js: '确定性 JS',
+    deterministic_dom: '确定性 DOM',
+    blind_entertainment: '盲测娱乐'
+  };
+
+  var PVE_MODE_LABELS = {
+    turn_based_authoritative: '回合权威 PvE',
+    same_seed_ghost_score_attack: '同种幽灵竞速',
+    none: '无 PvE'
+  };
+
+  var REASON_LABELS = {
+    all: '全部原因',
+    folded_reskin_preset: '已折叠换皮',
+    runtime_crash_quarantined: '运行崩溃隔离',
+    external_cdn_blocked: '外链 CDN 阻塞',
+    low_video_roi_d_tier: 'NAS D-Tier',
+    php_only_missing_html: 'PHP 缺入口',
+    server_required: '需独立后端',
+    encrypted_blocked: '加密包阻塞',
+    non_game: '非游戏/演示',
+    other: '其他归档'
+  };
+
+  function getSourceLabel(src, tier) {
+    if (tier === 'tier_b' && src === 'vault_nas') return 'NAS 离线已审';
+    if (tier === 'tier_d' && src === 'vault_nas') return 'NAS 审计归档';
+    return SOURCE_LABELS[src] || src || '—';
+  }
+
+  var GENRE_ACCENTS = {
+    botstudio: '#2563EB',
+    pve_bespoke: '#4338CA',
+    vault_nas: '#B45309',
+    native_parent: '#334155',
+    h5_c2: '#475569',
+    nas_offline: '#64748B',
+    nas_audited: '#64748B',
+    quarantine: '#B91C1C'
+  };
+
+  // Internal runtime state (one mounted instance at a time; safe without DOM)
+  var state = {
+    mounted: false,
+    data: null,
+    theme: 'light',
+    activeTier: 'all', // 'all' | 'tier_s' | 'engines' | 'tier_b' | 'tier_d'
+    sourceFilter: 'all',
+    tierBFilter: 'all',
+    ledgerReason: 'all',
+    ledgerPage: 1,
+    ledgerShowAll: false,
+    ledgerOpen: false,
+    tierBOpen: false,
+    search: '',
+    selectedPresets: {}, // engine_id -> preset_id
+    expandedEngines: {}, // engine_id -> boolean
+    lastFocusedBeforeDrawer: null,
+    highlightEngineId: null,
+    sheetPayload: null,
+    toastTimer: null,
+    container: null,
+    options: {}
+  };
+
+  function getActiveData() {
+    if (state.data) return state.data;
+    if (root.MotionArenaV3 && root.MotionArenaV3.tieredCatalogData) {
+      return root.MotionArenaV3.tieredCatalogData;
+    }
+    return null;
+  }
+
+  function escapeHtml(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(val) {
+    return escapeHtml(val);
+  }
+
+  function normalizeText(val) {
+    return String(val == null ? '' : val).toLowerCase().trim();
+  }
+
+  function utf8ToBase64(str) {
+    try {
+      if (typeof root.btoa === 'function') {
+        var bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (_, p1) {
+          return String.fromCharCode(parseInt(p1, 16));
+        });
+        return root.btoa(bytes);
+      }
+    } catch (_) {
+      // ignore
+    }
+    try {
+      if (typeof Buffer !== 'undefined') {
+        return Buffer.from(str, 'utf8').toString('base64');
+      }
+    } catch (_) {
+      // ignore
+    }
+    return '';
+  }
+
+  function truncateWordBoundary(str, maxLen) {
+    var s = String(str || '').trim();
+    if (s.length <= maxLen) return s;
+    var cut = s.slice(0, maxLen);
+    var lastSpace = cut.lastIndexOf(' ');
+    if (lastSpace > Math.floor(maxLen * 0.55)) {
+      cut = cut.slice(0, lastSpace);
+    }
+    return cut.replace(/[\s,·•—–-]+$/, '') + '…';
+  }
+
+  function makeFallbackSvgDataUri(item, kind) {
+    var srcKey = (item && (item.source || kind)) || 'native_parent';
+    var accent = GENRE_ACCENTS[srcKey] || '#475569';
+    var id = String((item && (item.game_id || item.engine_id || item.id)) || 'game');
+    var title = String((item && (item.title_zh || item.title || item.title_en || id)) || 'Game');
+    var sub = String((item && (item.title_en || item.adapter_type || item.source || 'MotionArena')) || 'MotionArena');
+    var badge = srcKey === 'botstudio'
+      ? 'NODE KERNEL'
+      : srcKey === 'pve_bespoke'
+        ? 'PVE ARENA'
+        : srcKey === 'vault_nas'
+          ? 'VAULT H5'
+          : srcKey === 'h5_c2'
+            ? 'C2 ARCADE'
+            : 'ENGINE';
+
+    var safeTitleText = title.length > 15 ? title.slice(0, 14) + '…' : title;
+    var titleFontSize = safeTitleText.length <= 8 ? 20 : safeTitleText.length <= 11 ? 17 : 15;
+    var safeTitle = escapeHtml(safeTitleText);
+    var safeSub = escapeHtml(truncateWordBoundary(sub, 36));
+    var safeCode = escapeHtml(id.slice(0, 22).toUpperCase());
+
+    // Pick a deterministic monochrome geometric motif placed strictly inside top-right zone (220..302 x 18..90)
+    var h = 0;
+    for (var i = 0; i < id.length; i++) {
+      h = ((h << 5) - h + id.charCodeAt(i)) | 0;
+    }
+    var variant = Math.abs(h) % 5;
+    var motif = '';
+    if (variant === 0) {
+      // Compact isometric board grid
+      motif =
+        '<g stroke="#CBD5E1" stroke-width="1.4" fill="none">' +
+        '<rect x="208" y="34" width="84" height="84" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>' +
+        '<line x1="236" y1="34" x2="236" y2="118"/><line x1="264" y1="34" x2="264" y2="118"/>' +
+        '<line x1="208" y1="62" x2="292" y2="62"/><line x1="208" y1="90" x2="292" y2="90"/>' +
+        '<circle cx="222" cy="48" r="7" fill="' + accent + '" stroke="none"/>' +
+        '<circle cx="250" cy="76" r="7" fill="#334155" stroke="none"/>' +
+        '<circle cx="278" cy="104" r="7" fill="#94A3B8" stroke="none"/>' +
+        '</g>';
+    } else if (variant === 1) {
+      // Compact card fan / imperfect info motif
+      motif =
+        '<g stroke="#CBD5E1" stroke-width="1.6">' +
+        '<rect x="208" y="46" width="44" height="62" rx="6" fill="#FFFFFF" transform="rotate(-12 230 77)"/>' +
+        '<rect x="228" y="40" width="44" height="62" rx="6" fill="#F8FAFC" transform="rotate(0 250 71)"/>' +
+        '<rect x="248" y="46" width="44" height="62" rx="6" fill="#FFFFFF" stroke="' + accent + '" transform="rotate(12 270 77)"/>' +
+        '<circle cx="250" cy="71" r="6" fill="' + accent + '" stroke="none"/>' +
+        '</g>';
+    } else if (variant === 2) {
+      // Compact trajectory / physics arc
+      motif =
+        '<g fill="none">' +
+        '<path d="M196 112 Q242 26 296 92" stroke="' + accent + '" stroke-width="2.8" stroke-dasharray="5 4"/>' +
+        '<rect x="196" y="112" width="102" height="5" rx="2" fill="#CBD5E1"/>' +
+        '<rect x="242" y="76" width="8" height="36" rx="2" fill="#94A3B8"/>' +
+        '<circle cx="196" cy="112" r="5.5" fill="#191C1D"/>' +
+        '<circle cx="296" cy="92" r="7.5" fill="' + accent + '"/>' +
+        '</g>';
+    } else if (variant === 3) {
+      // Compact radar / strategy rings
+      motif =
+        '<g fill="none" stroke="#CBD5E1" stroke-width="1.4">' +
+        '<circle cx="250" cy="76" r="42" fill="#FFFFFF" stroke="#E2E8F0"/>' +
+        '<circle cx="250" cy="76" r="28"/>' +
+        '<circle cx="250" cy="76" r="14"/>' +
+        '<line x1="208" y1="76" x2="292" y2="76"/>' +
+        '<line x1="250" y1="34" x2="250" y2="118"/>' +
+        '<line x1="250" y1="76" x2="278" y2="48" stroke="' + accent + '" stroke-width="2.4"/>' +
+        '<circle cx="268" cy="58" r="4.5" fill="' + accent + '" stroke="none"/>' +
+        '</g>';
+    } else {
+      // Compact modular stepped arena
+      motif =
+        '<g>' +
+        '<rect x="206" y="88" width="24" height="28" rx="4" fill="#E2E8F0"/>' +
+        '<rect x="238" y="66" width="24" height="50" rx="4" fill="#CBD5E1"/>' +
+        '<rect x="270" y="42" width="24" height="74" rx="4" fill="' + accent + '"/>' +
+        '<line x1="202" y1="120" x2="298" y2="120" stroke="#94A3B8" stroke-width="1.8"/>' +
+        '</g>';
+    }
+
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">' +
+      '<rect width="320" height="200" fill="#F4F4F5"/>' +
+      '<rect x="0" y="0" width="320" height="4" fill="' + accent + '"/>' +
+      '<g opacity="0.5" stroke="#E5E7EB" stroke-width="1">' +
+      '<line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="80" x2="320" y2="80"/>' +
+      '<line x1="0" y1="120" x2="320" y2="120"/><line x1="0" y1="160" x2="320" y2="160"/>' +
+      '</g>' +
+      '<g transform="translate(88 -6) scale(0.72)">' + motif + '</g>' +
+      '<text x="18" y="114" font-family="system-ui,-apple-system,PingFang SC,sans-serif" font-size="' + titleFontSize + '" font-weight="700" fill="#202123">' + safeTitle + '</text>' +
+      '<text x="18" y="136" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#505254">' + safeSub + '</text>' +
+      '<line x1="18" y1="156" x2="302" y2="156" stroke="#D1D5DB" stroke-width="1"/>' +
+      '<text x="18" y="177" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#646669">' + safeCode + '</text>' +
+      '<text x="302" y="177" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600" fill="' + accent + '" letter-spacing="0.05em">' + badge + '</text>' +
+      '</svg>';
+
+    var b64 = utf8ToBase64(svg);
+    return b64 ? 'data:image/svg+xml;base64,' + b64 : '';
+  }
+
+  function resolveThumbSrc(item, kind) {
+    if (item && typeof item.thumb_data_uri === 'string' && item.thumb_data_uri.indexOf('data:image/') === 0) {
+      return item.thumb_data_uri;
+    }
+    if (item && typeof item.thumb_url === 'string' && item.thumb_url.indexOf('data:image/') === 0) {
+      return item.thumb_url;
+    }
+    return makeFallbackSvgDataUri(item, kind);
+  }
+
+  function normalizeEnginePreset(engine, preset) {
+    var engineId = engine.engine_id || engine.id || '';
+    var presetId = preset.preset_id || preset.id || preset.raw_game_id || '';
+    var rawGameId = preset.raw_game_id || preset.game_id || preset.id || presetId;
+    var mode = preset.mode || engine.mode || '';
+    var variant = preset.variant != null ? String(preset.variant) : '';
+    var launchQuery = preset.launch_query || (
+      mode
+        ? ('?mode=' + encodeURIComponent(mode) + (variant ? '&variant=' + encodeURIComponent(variant) : ''))
+        : ('?variant=' + encodeURIComponent(rawGameId))
+    );
+    return {
+      engine_id: engineId,
+      engine_title_zh: engine.title_zh || engine.title || engineId,
+      preset_id: presetId,
+      raw_game_id: rawGameId,
+      title: preset.title || preset.title_zh || preset.name || rawGameId,
+      mode: mode,
+      variant: variant,
+      category: preset.category || engine.category || '',
+      launch_query: launchQuery,
+      launch_url: preset.launch_url || ('index.html' + launchQuery)
+    };
+  }
+
+  function getAllReachableVariantsInternal(data) {
+    if (!data || !Array.isArray(data.parent_engines)) return [];
+    var out = [];
+    for (var i = 0; i < data.parent_engines.length; i++) {
+      var eng = data.parent_engines[i];
+      var presets = Array.isArray(eng.presets) ? eng.presets : [];
+      for (var j = 0; j < presets.length; j++) {
+        out.push(normalizeEnginePreset(eng, presets[j]));
+      }
+    }
+    return out;
+  }
+
+  function normalizeLedgerReasonKey(entry) {
+    var raw = String((entry && (entry.archive_reason || entry.reason_code || entry.reason_category || entry.reason || entry.category)) || 'other').toLowerCase();
+    if (raw === 'folded_reskin_preset' || raw.indexOf('fold') >= 0 || raw.indexOf('reskin') >= 0 || entry.parent_engine_id) {
+      return 'folded_reskin_preset';
+    }
+    if (raw === 'runtime_crash_quarantined' || raw.indexOf('crash') >= 0 || raw.indexOf('quarantin') >= 0 || String(entry.raw_game_id || entry.game_id || entry.archive_id || '') === 'h5-17') {
+      return 'runtime_crash_quarantined';
+    }
+    if (raw === 'external_cdn_blocked' || raw.indexOf('cdn') >= 0 || raw.indexOf('external') >= 0) {
+      return 'external_cdn_blocked';
+    }
+    if (raw === 'php_only_missing_html' || raw.indexOf('php') >= 0) {
+      return 'php_only_missing_html';
+    }
+    if (raw === 'server_required' || raw.indexOf('server') >= 0 || raw.indexOf('backend') >= 0) {
+      return 'server_required';
+    }
+    if (raw === 'encrypted_blocked' || raw.indexOf('encrypt') >= 0 || raw.indexOf('zip') >= 0) {
+      return 'encrypted_blocked';
+    }
+    if (raw === 'non_game_demo' || raw === 'non_game_entry' || raw.indexOf('non_game') >= 0 || raw.indexOf('non-game') >= 0 || raw.indexOf('quiz') >= 0) {
+      return 'non_game';
+    }
+    if (raw === 'low_video_roi_d_tier' || raw.indexOf('d_tier') >= 0 || raw.indexOf('d-tier') >= 0 || raw.indexOf('nas') >= 0) {
+      return 'low_video_roi_d_tier';
+    }
+    return 'other';
+  }
+
+  function getEntryId(entry) {
+    return String((entry && (entry.game_id || entry.raw_game_id || entry.archive_id || entry.id)) || '');
+  }
+
+  function getEntryTitle(entry) {
+    return String((entry && (entry.title_zh || entry.title || entry.name || entry.title_en || getEntryId(entry))) || '');
+  }
+
+  function getEntryTitleEn(entry) {
+    return String((entry && (entry.title_en || entry.en_title || '')) || '');
+  }
+
+  function getActions(item) {
+    var a = (item && item.actions) || {};
+    var id = getEntryId(item);
+    var entry = (item && item.entry_url) || ('index.html?game=' + encodeURIComponent(id));
+    return {
+      play_url: a.play_url || entry,
+      ai_url: a.ai_url || (entry + (entry.indexOf('?') >= 0 ? '&' : '?') + 'agent=1'),
+      ghost_pve_url: a.ghost_pve_url || ('pve-platform/index.html?game=' + encodeURIComponent(id)),
+      bench_url: a.bench_url || ('index.html#bench:' + encodeURIComponent(id)),
+      video_url: a.video_url || ('index.html#video:' + encodeURIComponent(id))
+    };
+  }
+
+  function matchesSearch(haystackParts, q) {
+    if (!q) return true;
+    var needle = normalizeText(q);
+    if (!needle) return true;
+    for (var i = 0; i < haystackParts.length; i++) {
+      if (normalizeText(haystackParts[i]).indexOf(needle) >= 0) return true;
+    }
+    return false;
+  }
+
+  function buildSummary(data) {
+    var s = (data && data.summary) || {};
+    var tierS = Array.isArray(data && data.tier_s) ? data.tier_s : [];
+    var tierB = Array.isArray(data && data.tier_b) ? data.tier_b : [];
+    var tierD = Array.isArray(data && data.tier_d) ? data.tier_d : [];
+    var engines = Array.isArray(data && data.parent_engines) ? data.parent_engines : [];
+    var folded = getAllReachableVariantsInternal(data);
+    var ocrCount = 0;
+    for (var i = 0; i < tierS.length; i++) {
+      if (String(tierS[i].score_mode || '').toLowerCase().indexOf('ocr') >= 0) ocrCount++;
+    }
+    return {
+      tier_s: tierS.length,
+      tier_b: tierB.length,
+      tier_d: tierD.length,
+      parent_engines: engines.length,
+      folded_variants: folded.length,
+      botstudio_kernels: s.botstudio_kernels != null ? s.botstudio_kernels : 0,
+      vault_games: s.vault_games != null ? s.vault_games : 0,
+      c2_games: s.c2_games != null ? s.c2_games : 0,
+      pve_bespoke: s.pve_bespoke != null ? s.pve_bespoke : 0,
+      nas_archived: s.nas_archived != null ? s.nas_archived : 0,
+      ocr_in_tier_s: ocrCount,
+      reskin_bloat_pct: 0
+    };
+  }
+
+  function initSelectedPresets(data) {
+    if (!data || !Array.isArray(data.parent_engines)) return;
+    for (var i = 0; i < data.parent_engines.length; i++) {
+      var eng = data.parent_engines[i];
+      var eid = eng.engine_id || eng.id;
+      if (!eid) continue;
+      if (!state.selectedPresets[eid] && Array.isArray(eng.presets) && eng.presets.length > 0) {
+        var first = normalizeEnginePreset(eng, eng.presets[0]);
+        state.selectedPresets[eid] = first.preset_id;
+      }
+    }
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = [
+      '/* MotionArena v3 Tiered Catalog — Codex Gray, Borderless Minimalism, Zero Green */',
+      '.ma-portal-root {',
+      '  --ma-bg: #FFFFFF;',
+      '  --ma-surface: #F9F9F9;',
+      '  --ma-surface-2: #F4F4F5;',
+      '  --ma-hover: #F3F3F3;',
+      '  --ma-selected: #EEEFEF;',
+      '  --ma-hairline: #E5E7EB;',
+      '  --ma-heading: #202123;',
+      '  --ma-body: #4E5052;',
+      '  --ma-muted: #646669;',
+      '  --ma-cta-bg: #191C1D;',
+      '  --ma-cta-hover: #343839;',
+      '  --ma-cta-ink: #FFFFFF;',
+      '  --ma-focus: #191C1D;',
+      '  --ma-blue-ink: #1D4ED8;',
+      '  --ma-blue-bg: #EFF6FF;',
+      '  --ma-amber-ink: #B45309;',
+      '  --ma-amber-bg: #FEF3C7;',
+      '  --ma-red-ink: #B91C1C;',
+      '  --ma-red-bg: #FEE2E2;',
+      '  --ma-slate-ink: #475569;',
+      '  --ma-slate-bg: #F1F5F9;',
+      '  --ma-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;',
+      '  --ma-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;',
+      '  font-family: var(--ma-font-sans);',
+      '  background: var(--ma-bg);',
+      '  color: var(--ma-body);',
+      '  min-height: 100vh;',
+      '  width: 100%;',
+      '  box-sizing: border-box;',
+      '  line-height: 1.45;',
+      '  -webkit-font-smoothing: antialiased;',
+      '  overflow-x: clip;',
+      '}',
+      '.ma-portal-root *, .ma-portal-root *::before, .ma-portal-root *::after { box-sizing: border-box; }',
+      '.ma-portal-root[data-theme="dark"] {',
+      '  --ma-bg: #111315;',
+      '  --ma-surface: #181B1F;',
+      '  --ma-surface-2: #1E2228;',
+      '  --ma-hover: #22262D;',
+      '  --ma-selected: #282D35;',
+      '  --ma-hairline: #2C313A;',
+      '  --ma-heading: #F3F4F6;',
+      '  --ma-body: #D1D5DB;',
+      '  --ma-muted: #9CA3AF;',
+      '  --ma-cta-bg: #F3F4F6;',
+      '  --ma-cta-hover: #FFFFFF;',
+      '  --ma-cta-ink: #111315;',
+      '  --ma-focus: #93C5FD;',
+      '  --ma-blue-ink: #93C5FD;',
+      '  --ma-blue-bg: rgba(37, 99, 235, 0.22);',
+      '  --ma-amber-ink: #FCD34D;',
+      '  --ma-amber-bg: rgba(180, 83, 9, 0.24);',
+      '  --ma-red-ink: #FCA5A5;',
+      '  --ma-red-bg: rgba(185, 28, 28, 0.24);',
+      '  --ma-slate-ink: #CBD5E1;',
+      '  --ma-slate-bg: rgba(148, 163, 184, 0.16);',
+      '}',
+      '.ma-portal-root .ma-tabular { font-variant-numeric: tabular-nums; }',
+      '.ma-portal-root :focus-visible {',
+      '  outline: 2px solid var(--ma-focus);',
+      '  outline-offset: 2px;',
+      '}',
+      '.ma-portal-root button {',
+      '  font-family: inherit;',
+      '  border: 0;',
+      '  box-shadow: none;',
+      '  background: transparent;',
+      '  color: inherit;',
+      '  cursor: pointer;',
+      '  transition: background-color 140ms cubic-bezier(0.2, 0.7, 0.3, 1), color 140ms cubic-bezier(0.2, 0.7, 0.3, 1);',
+      '}',
+      '.ma-portal-root button:hover { background: var(--ma-hover); }',
+      '.ma-portal-root button.ma-btn-primary {',
+      '  background: var(--ma-cta-bg);',
+      '  color: var(--ma-cta-ink);',
+      '  font-weight: 600;',
+      '}',
+      '.ma-portal-root button.ma-btn-primary:hover { background: var(--ma-cta-hover); }',
+      '.ma-portal-root .ma-sr-only {',
+      '  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;',
+      '  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;',
+      '}',
+      /* App Shell: sticky sidebar + main */
+      '.ma-shell {',
+      '  display: grid;',
+      '  grid-template-columns: 224px minmax(0, 1fr);',
+      '  align-items: start;',
+      '  min-height: 100vh;',
+      '}',
+      '.ma-sidebar {',
+      '  position: sticky;',
+      '  top: 0;',
+      '  align-self: start;',
+      '  min-height: 100vh;',
+      '  background: var(--ma-surface);',
+      '  padding: 18px 12px 16px;',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 18px;',
+      '}',
+      '.ma-brand {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  gap: 9px;',
+      '  padding: 4px 10px;',
+      '  color: var(--ma-heading);',
+      '  text-decoration: none;',
+      '}',
+      '.ma-brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.015em; }',
+      '.ma-brand-ver { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-muted); margin-left: 2px; }',
+      '.ma-nav { display: flex; flex-direction: column; gap: 2px; }',
+      '.ma-nav-item {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  width: 100%;',
+      '  padding: 8px 10px;',
+      '  border-radius: 7px;',
+      '  font-size: 13px;',
+      '  font-weight: 500;',
+      '  color: var(--ma-body);',
+      '  text-align: left;',
+      '}',
+      '.ma-nav-item[aria-current="page"] {',
+      '  background: var(--ma-selected);',
+      '  color: var(--ma-heading);',
+      '  font-weight: 600;',
+      '}',
+      '.ma-nav-count { font-family: var(--ma-font-mono); font-size: 11.5px; color: var(--ma-muted); }',
+      '.ma-sidebar-divider { height: 1px; background: var(--ma-hairline); margin: 0 10px; }',
+      '.ma-sidebar-meta { padding: 0 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--ma-muted); }',
+      '.ma-sidebar-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }',
+      '.ma-sidebar-meta-val { font-family: var(--ma-font-mono); color: var(--ma-heading); font-weight: 600; font-size: 11.5px; }',
+      '.ma-sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding-top: 12px; }',
+      '.ma-theme-btn {',
+      '  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px;',
+      '  font-size: 12.5px; font-weight: 500; color: var(--ma-body); width: 100%; text-align: left;',
+      '}',
+      /* Main Column */
+      '.ma-main { min-width: 0; display: flex; flex-direction: column; }',
+      '.ma-topbar {',
+      '  position: sticky;',
+      '  top: 0;',
+      '  z-index: 20;',
+      '  background: var(--ma-bg);',
+      '  border-bottom: 1px solid var(--ma-hairline);',
+      '  padding: 10px 24px;',
+      '  display: flex;',
+      '  align-items: center;',
+      '  gap: 12px;',
+      '}',
+      '.ma-search-wrap {',
+      '  flex: 1 1 auto;',
+      '  max-width: 520px;',
+      '  min-width: 0;',
+      '  position: relative;',
+      '  display: flex;',
+      '  align-items: center;',
+      '  background: var(--ma-surface);',
+      '  border-radius: 8px;',
+      '  border: 1px solid var(--ma-hairline);',
+      '  padding: 0 10px;',
+      '  height: 36px;',
+      '}',
+      '.ma-search-wrap:focus-within { border-color: var(--ma-focus); }',
+      '.ma-search-icon { color: var(--ma-muted); flex: 0 0 auto; margin-right: 7px; display: flex; }',
+      '.ma-search-input {',
+      '  flex: 1 1 auto;',
+      '  min-width: 0;',
+      '  width: 100%;',
+      '  height: 100%;',
+      '  border: 0;',
+      '  background: transparent;',
+      '  color: var(--ma-heading);',
+      '  font-family: inherit;',
+      '  font-size: 13px;',
+      '  outline: none;',
+      '}',
+      '.ma-search-input::placeholder { color: var(--ma-muted); }',
+      '.ma-search-clear {',
+      '  flex: 0 0 auto;',
+      '  padding: 3px 6px;',
+      '  border-radius: 4px;',
+      '  font-size: 12px;',
+      '  color: var(--ma-muted);',
+      '}',
+      '.ma-search-stat {',
+      '  flex: 0 0 auto;',
+      '  font-family: var(--ma-font-mono);',
+      '  font-size: 11px;',
+      '  color: var(--ma-muted);',
+      '  margin-left: 6px;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-topbar-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: 0 0 auto; }',
+      '.ma-topbar-btn {',
+      '  padding: 7px 10px;',
+      '  border-radius: 7px;',
+      '  font-size: 12.5px;',
+      '  font-weight: 500;',
+      '  color: var(--ma-heading);',
+      '  white-space: nowrap;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 6px;',
+      '}',
+      '.ma-topbar-btn-soft { background: var(--ma-surface); }',
+      '.ma-mobile-theme-btn { display: none; }',
+      '.ma-mobile-nav { display: none; }',
+      /* Content container */
+      '.ma-content { padding: 18px 24px 56px; display: flex; flex-direction: column; gap: 28px; min-width: 0; }',
+      /* Compact Hero + Single continuous metric bar */
+      '.ma-hero {',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 14px 24px;',
+      '}',
+      '.ma-hero-copy { min-width: 0; flex: 1 1 320px; }',
+      '.ma-h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--ma-heading); line-height: 1.25; }',
+      '.ma-hero-sub { margin: 4px 0 0; font-size: 13px; color: var(--ma-muted); }',
+      '.ma-summary-bar {',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: stretch;',
+      '  background: var(--ma-surface);',
+      '  border-radius: 9px;',
+      '  padding: 4px;',
+      '  gap: 2px;',
+      '}',
+      '.ma-metric-btn {',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  align-items: flex-start;',
+      '  justify-content: center;',
+      '  padding: 7px 13px;',
+      '  border-radius: 6px;',
+      '  text-align: left;',
+      '  min-width: 88px;',
+      '}',
+      '.ma-metric-val { font-size: 16px; font-weight: 700; color: var(--ma-heading); line-height: 1.2; font-variant-numeric: tabular-nums; }',
+      '.ma-metric-lbl { font-size: 11px; color: var(--ma-muted); margin-top: 2px; white-space: nowrap; }',
+      /* Search cross-tier hit strip */
+      '.ma-search-hits {',
+      '  background: var(--ma-surface);',
+      '  border-radius: 8px;',
+      '  padding: 10px 14px;',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px 16px;',
+      '  font-size: 12.5px;',
+      '  color: var(--ma-body);',
+      '}',
+      '.ma-search-hits-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }',
+      '.ma-inline-link { padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--ma-heading); background: var(--ma-selected); }',
+      /* Section Header */
+      '.ma-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }',
+      '.ma-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }',
+      '.ma-h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ma-heading); letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 8px; }',
+      '.ma-section-note { font-size: 12.5px; color: var(--ma-muted); }',
+      /* Continuous borderless filter strip */
+      '.ma-filter-strip {',
+      '  display: inline-flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  background: var(--ma-surface);',
+      '  border-radius: 8px;',
+      '  padding: 3px;',
+      '  gap: 2px;',
+      '  max-width: 100%;',
+      '}',
+      '.ma-tab-btn {',
+      '  padding: 5px 10px;',
+      '  border-radius: 6px;',
+      '  font-size: 12px;',
+      '  font-weight: 500;',
+      '  color: var(--ma-muted);',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-tab-btn[aria-pressed="true"] {',
+      '  background: var(--ma-selected);',
+      '  color: var(--ma-heading);',
+      '  font-weight: 600;',
+      '}',
+      /* Badges (status ONLY, zero green!) */
+      '.ma-badge {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  padding: 2px 6px;',
+      '  border-radius: 4px;',
+      '  font-size: 10.5px;',
+      '  font-weight: 600;',
+      '  line-height: 1.35;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-badge-blue { background: var(--ma-blue-bg); color: var(--ma-blue-ink); }',
+      '.ma-badge-amber { background: var(--ma-amber-bg); color: var(--ma-amber-ink); }',
+      '.ma-badge-red { background: var(--ma-red-bg); color: var(--ma-red-ink); }',
+      '.ma-badge-slate { background: var(--ma-slate-bg); color: var(--ma-slate-ink); }',
+      /* Tier-S Flagship Grid (align-items: start; zero orphans via lead span classes) */
+      '.ma-tier-s-grid {',
+      '  display: grid;',
+      '  grid-template-columns: repeat(3, minmax(0, 1fr));',
+      '  gap: 16px;',
+      '  align-items: start;',
+      '}',
+      '.ma-card {',
+      '  background: var(--ma-bg);',
+      '  border-bottom: 1px solid var(--ma-hairline);',
+      '  padding-bottom: 12px;',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 9px;',
+      '  min-width: 0;',
+      '  align-self: start;',
+      '}',
+      '.ma-card-thumb-wrap {',
+      '  position: relative;',
+      '  width: 100%;',
+      '  aspect-ratio: 16 / 10;',
+      '  background: var(--ma-surface-2);',
+      '  border-radius: 8px;',
+      '  overflow: hidden;',
+      '}',
+      '.ma-card-thumb {',
+      '  width: 100%;',
+      '  height: 100%;',
+      '  object-fit: cover;',
+      '  display: block;',
+      '}',
+      '.ma-card-thumb-badge {',
+      '  position: absolute;',
+      '  top: 10px;',
+      '  left: 10px;',
+      '  padding: 3px 7px;',
+      '  border-radius: 5px;',
+      '  font-size: 10.5px;',
+      '  font-weight: 600;',
+      '}',
+      '.ma-card-thumb-badge.ma-badge-blue { background: #1D4ED8; color: #FFFFFF; }',
+      '.ma-card-thumb-badge.ma-badge-amber { background: #B45309; color: #FFFFFF; }',
+      '.ma-card-thumb-badge.ma-badge-red { background: #B91C1C; color: #FFFFFF; }',
+      '.ma-card-thumb-badge.ma-badge-slate { background: #191C1D; color: #FFFFFF; }',
+      '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-blue { background: #1E40AF; color: #FFFFFF; }',
+      '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-amber { background: #92400E; color: #FFFFFF; }',
+      '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-red { background: #991B1B; color: #FFFFFF; }',
+      '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-slate { background: #181B1F; color: #F3F4F6; }',
+      '.ma-portal-root[data-theme="dark"] .ma-card-thumb[data-thumb-kind="svg"] { filter: brightness(0.9) contrast(1.04); }',
+      '.ma-card-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }',
+      '.ma-card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }',
+      '.ma-card-title {',
+      '  margin: 0;',
+      '  font-size: 14.5px;',
+      '  font-weight: 650;',
+      '  color: var(--ma-heading);',
+      '  letter-spacing: -0.01em;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-card-ver { font-family: var(--ma-font-mono); font-size: 10.5px; color: var(--ma-muted); flex: 0 0 auto; }',
+      '.ma-card-en {',
+      '  font-size: 12px;',
+      '  color: var(--ma-muted);',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-card-meta {',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  gap: 4px 8px;',
+      '  font-size: 11.5px;',
+      '  color: var(--ma-muted);',
+      '}',
+      '.ma-card-meta-dot { color: var(--ma-hairline); }',
+      '.ma-card-actions {',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  gap: 4px;',
+      '  margin-top: 2px;',
+      '}',
+      '.ma-act-btn {',
+      '  padding: 5px 8px;',
+      '  border-radius: 6px;',
+      '  font-size: 11.5px;',
+      '  font-weight: 500;',
+      '  color: var(--ma-body);',
+      '  white-space: nowrap;',
+      '  min-height: 28px;',
+      '}',
+      '.ma-act-btn.ma-btn-primary { padding: 5px 10px; }',
+      /* Featured wide card for zero last-row orphan cards */
+      '.ma-card.ma-span-3 {',
+      '  grid-column: 1 / -1;',
+      '  display: grid;',
+      '  grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);',
+      '  gap: 18px;',
+      '  align-items: center;',
+      '  background: var(--ma-surface);',
+      '  border-radius: 10px;',
+      '  padding: 14px;',
+      '  border-bottom: 0;',
+      '}',
+      '.ma-card.ma-span-3 .ma-card-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }',
+      '.ma-card.ma-span-3 .ma-card-title { font-size: 17px; white-space: normal; }',
+      '.ma-card.ma-span-2 {',
+      '  grid-column: span 2;',
+      '  display: grid;',
+      '  grid-template-columns: minmax(300px, 50%) minmax(0, 1fr);',
+      '  gap: 20px;',
+      '  align-items: center;',
+      '  background: var(--ma-surface);',
+      '  border-radius: 10px;',
+      '  padding: 16px;',
+      '  border-bottom: 0;',
+      '}',
+      '.ma-card.ma-span-2 .ma-card-body { display: flex; flex-direction: column; gap: 9px; min-width: 0; }',
+      '.ma-card-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }',
+      '.ma-card-note { font-size: 12px; color: var(--ma-body); margin: 0; }',
+      /* 10 Parent Engines Grid */
+      '.ma-engines-grid {',
+      '  display: grid;',
+      '  grid-template-columns: repeat(2, minmax(0, 1fr));',
+      '  gap: 14px;',
+      '  align-items: start;',
+      '}',
+      '.ma-engine-card {',
+      '  background: var(--ma-surface);',
+      '  border-radius: 10px;',
+      '  padding: 14px;',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 10px;',
+      '  min-width: 0;',
+      '  align-self: start;',
+      '}',
+      '.ma-engine-card.ma-engine-highlight {',
+      '  outline: 2px solid var(--ma-blue-ink);',
+      '  outline-offset: -2px;',
+      '}',
+      '.ma-engine-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }',
+      '.ma-engine-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }',
+      '.ma-engine-icon { width: 30px; height: 30px; border-radius: 7px; background: var(--ma-selected); color: var(--ma-heading); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; font-family: var(--ma-font-mono); font-size: 12px; font-weight: 700; }',
+      '.ma-engine-title { margin: 0; font-size: 14px; font-weight: 650; color: var(--ma-heading); }',
+      '.ma-engine-sub { font-size: 11.5px; color: var(--ma-muted); }',
+      '.ma-engine-picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
+      '.ma-engine-label { font-size: 12px; font-weight: 500; color: var(--ma-muted); white-space: nowrap; }',
+      '.ma-engine-select {',
+      '  flex: 1 1 180px;',
+      '  min-width: 0;',
+      '  height: 36px;',
+      '  padding: 0 10px;',
+      '  border-radius: 7px;',
+      '  border: 0;',
+      '  box-shadow: none;',
+      '  background: var(--ma-bg);',
+      '  color: var(--ma-heading);',
+      '  font-family: inherit;',
+      '  font-size: 12.5px;',
+      '  cursor: pointer;',
+      '}',
+      '.ma-engine-select:hover { background: var(--ma-hover); }',
+      '.ma-engine-readout {',
+      '  background: var(--ma-bg);',
+      '  border-radius: 7px;',
+      '  padding: 9px 11px;',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px;',
+      '}',
+      '.ma-engine-readout-meta { min-width: 0; flex: 1 1 180px; }',
+      '.ma-engine-variant-name { font-size: 12.5px; font-weight: 600; color: var(--ma-heading); }',
+      '.ma-engine-query { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-muted); word-break: break-all; margin-top: 2px; }',
+      '.ma-engine-chips-toggle { font-size: 12px; font-weight: 500; color: var(--ma-muted); padding: 4px 8px; border-radius: 6px; align-self: flex-start; }',
+      '.ma-preset-chips { display: flex; flex-wrap: wrap; gap: 5px; }',
+      '.ma-preset-chip {',
+      '  padding: 4px 8px;',
+      '  border-radius: 5px;',
+      '  font-size: 11.5px;',
+      '  color: var(--ma-body);',
+      '  background: var(--ma-bg);',
+      '  max-width: 100%;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-preset-chip[aria-pressed="true"] {',
+      '  background: var(--ma-cta-bg);',
+      '  color: var(--ma-cta-ink);',
+      '  font-weight: 600;',
+      '}',
+      /* Collapsible Tier-B Blind Arcade */
+      '.ma-tier-b-details {',
+      '  background: var(--ma-surface);',
+      '  border-radius: 10px;',
+      '  padding: 14px 16px;',
+      '}',
+      '.ma-tier-b-summary {',
+      '  list-style: none;',
+      '  cursor: pointer;',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px 16px;',
+      '  font-weight: 650;',
+      '  color: var(--ma-heading);',
+      '  font-size: 14.5px;',
+      '}',
+      '.ma-tier-b-summary::-webkit-details-marker { display: none; }',
+      '.ma-tier-b-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }',
+      '.ma-tier-b-grid {',
+      '  display: grid;',
+      '  grid-template-columns: repeat(4, minmax(0, 1fr));',
+      '  gap: 12px;',
+      '  align-items: start;',
+      '}',
+      '.ma-b-card {',
+      '  background: var(--ma-bg);',
+      '  border-radius: 8px;',
+      '  overflow: hidden;',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  min-width: 0;',
+      '}',
+      '.ma-b-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--ma-surface-2); }',
+      '.ma-b-body { padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }',
+      '.ma-b-title { font-size: 12.5px; font-weight: 600; color: var(--ma-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.ma-b-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }',
+      '.ma-b-src { font-family: var(--ma-font-mono); font-size: 10.5px; color: var(--ma-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.ma-b-launch { padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; background: var(--ma-selected); color: var(--ma-heading); white-space: nowrap; }',
+      /* Tier-D Audit Ledger Drawer */
+      '.ma-drawer-backdrop {',
+      '  position: fixed;',
+      '  inset: 0;',
+      '  z-index: 60;',
+      '  background: rgba(17, 19, 21, 0.36);',
+      '  display: flex;',
+      '  justify-content: flex-end;',
+      '}',
+      '.ma-drawer-backdrop[hidden] { display: none; }',
+      '.ma-drawer {',
+      '  width: min(880px, 100vw);',
+      '  height: 100vh;',
+      '  background: var(--ma-bg);',
+      '  border-left: 1px solid var(--ma-hairline);',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  min-width: 0;',
+      '}',
+      '.ma-drawer-head {',
+      '  padding: 14px 20px;',
+      '  border-bottom: 1px solid var(--ma-hairline);',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 12px;',
+      '  background: var(--ma-surface);',
+      '}',
+      '.ma-drawer-title { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ma-heading); }',
+      '.ma-drawer-sub { font-size: 12px; color: var(--ma-muted); margin-top: 2px; }',
+      '.ma-drawer-filters { padding: 10px 20px; border-bottom: 1px solid var(--ma-hairline); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }',
+      '.ma-drawer-scroll { flex: 1 1 auto; overflow: auto; padding: 0 20px 20px; }',
+      '.ma-ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; }',
+      '.ma-ledger-table th {',
+      '  position: sticky; top: 0; z-index: 2;',
+      '  background: var(--ma-bg);',
+      '  text-align: left;',
+      '  padding: 10px 8px;',
+      '  font-size: 11px;',
+      '  font-weight: 600;',
+      '  color: var(--ma-muted);',
+      '  border-bottom: 1px solid var(--ma-hairline);',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-ledger-table td { padding: 8px 8px; border-bottom: 1px solid var(--ma-hairline); vertical-align: middle; color: var(--ma-body); }',
+      '.ma-ledger-id { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-muted); word-break: break-all; }',
+      '.ma-ledger-name { font-weight: 500; color: var(--ma-heading); }',
+      '.ma-jump-btn { padding: 4px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600; color: var(--ma-blue-ink); background: var(--ma-blue-bg); white-space: nowrap; }',
+      '.ma-jump-btn:hover { background: var(--ma-selected); color: var(--ma-heading); }',
+      '.ma-drawer-foot {',
+      '  padding: 10px 20px;',
+      '  border-top: 1px solid var(--ma-hairline);',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px;',
+      '  background: var(--ma-surface);',
+      '  font-size: 12px;',
+      '  color: var(--ma-muted);',
+      '}',
+      '.ma-pager { display: flex; align-items: center; gap: 6px; }',
+      '.ma-pager-btn { padding: 5px 9px; border-radius: 6px; font-size: 12px; color: var(--ma-heading); background: var(--ma-bg); }',
+      '.ma-pager-btn:disabled { color: var(--ma-muted); cursor: default; }',
+      /* Non-blocking Action Sheet / Toast */
+      '.ma-sheet {',
+      '  position: fixed;',
+      '  right: 18px;',
+      '  bottom: 18px;',
+      '  z-index: 70;',
+      '  width: min(400px, calc(100vw - 24px));',
+      '  background: var(--ma-surface);',
+      '  border: 1px solid var(--ma-hairline);',
+      '  border-radius: 10px;',
+      '  padding: 14px 16px;',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 9px;',
+      '  color: var(--ma-body);',
+      '}',
+      '.ma-sheet[hidden] { display: none; }',
+      '.ma-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }',
+      '.ma-sheet-title { font-size: 13.5px; font-weight: 700; color: var(--ma-heading); margin: 0; }',
+      '.ma-sheet-url { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-heading); background: var(--ma-bg); padding: 7px 9px; border-radius: 6px; word-break: break-all; }',
+      '.ma-sheet-note { font-size: 12px; color: var(--ma-muted); margin: 0; }',
+      '.ma-sheet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }',
+      '.ma-empty { padding: 28px 16px; text-align: center; background: var(--ma-surface); border-radius: 9px; color: var(--ma-muted); font-size: 13px; }',
+      '.ma-footer-note { font-size: 11.5px; color: var(--ma-muted); padding-top: 8px; border-top: 1px solid var(--ma-hairline); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }',
+      /* Responsive */
+      '@media (max-width: 1180px) {',
+      '  .ma-tier-s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '  .ma-card.ma-span-3 { grid-column: 1 / -1; }',
+      '  .ma-card.ma-span-2 { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; background: var(--ma-bg); border-radius: 0; padding: 0 0 12px; border-bottom: 1px solid var(--ma-hairline); }',
+      '  .ma-tier-b-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }',
+      '}',
+      '@media (max-width: 1023px) {',
+      '  .ma-shell { grid-template-columns: minmax(0, 1fr); }',
+      '  .ma-sidebar { display: none; }',
+      '  .ma-mobile-theme-btn { display: inline-flex; }',
+      '  .ma-topbar { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }',
+      '  .ma-search-wrap { order: 2; flex: 1 1 100%; max-width: none; }',
+      '  .ma-topbar-actions { order: 1; width: 100%; justify-content: space-between; margin-left: 0; }',
+      '  .ma-mobile-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 14px; background: var(--ma-surface); border-bottom: 1px solid var(--ma-hairline); }',
+      '  .ma-mobile-nav .ma-nav-item { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 8px 10px; min-height: 44px; font-size: 12px; gap: 5px; }',
+      '  .ma-content { padding: 14px 14px 56px; gap: 22px; }',
+      '}',
+      '@media (max-width: 767px) {',
+      '  .ma-tier-s-grid { grid-template-columns: minmax(0, 1fr); }',
+      '  .ma-card.ma-span-3, .ma-card.ma-span-2 { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; padding: 10px; }',
+      '  .ma-engines-grid { grid-template-columns: minmax(0, 1fr); }',
+      '  .ma-tier-b-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '  .ma-summary-bar { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }',
+      '  .ma-metric-btn { min-width: 0; min-height: 48px; padding: 8px 10px; }',
+      '  .ma-metric-btn:last-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }',
+      '  .ma-topbar-btn { min-height: 44px; min-width: 44px; justify-content: center; }',
+      '  .ma-tab-btn { min-height: 44px; padding: 8px 11px; display: inline-flex; align-items: center; }',
+      '  .ma-sheet { left: 0; right: 0; bottom: 0; width: 100vw; border-radius: 14px 14px 0 0; }',
+      '  .ma-act-btn { min-height: 44px; min-width: 44px; padding: 8px 10px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }',
+      '  .ma-b-launch { min-height: 44px; min-width: 44px; padding: 6px 10px; }',
+      '  .ma-preset-chip { min-height: 44px; min-width: 44px; padding: 6px 10px; }',
+      '  .ma-engine-chips-toggle, .ma-inline-link, .ma-pager-btn, .ma-jump-btn, .ma-search-clear { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }',
+      '  .ma-engine-chips-toggle { justify-content: flex-start; padding: 8px 10px; }',
+      '  .ma-drawer-head, .ma-drawer-filters, .ma-drawer-scroll, .ma-drawer-foot { padding-left: 12px; padding-right: 12px; }',
+      '}',
+      '@media (max-width: 390px) {',
+      '  .ma-tier-b-grid { grid-template-columns: minmax(0, 1fr); }',
+      '  .ma-topbar { padding: 8px 10px; }',
+      '  .ma-mobile-nav { padding: 6px 10px; }',
+      '  .ma-mobile-nav .ma-nav-item { padding: 7px 8px; font-size: 12px; }',
+      '  .ma-content { padding: 12px 10px 64px; }',
+      '  .ma-topbar-btn { padding: 6px 10px; font-size: 12px; }',
+      '  .ma-card-title { white-space: normal; }',
+      '}',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  .ma-portal-root, .ma-portal-root * { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; scroll-behavior: auto !important; }',
+      '}',
+      '@media (forced-colors: active) {',
+      '  .ma-portal-root { background: Canvas; color: CanvasText; }',
+      '  .ma-portal-root button, .ma-portal-root select, .ma-search-wrap { border: 1px solid ButtonText; }',
+      '  .ma-portal-root :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }',
+      '  .ma-portal-root button[aria-pressed="true"], .ma-portal-root .ma-nav-item[aria-current="page"] { background: Highlight; color: HighlightText; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function logoSvg() {
+    return '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">' +
+      '<rect x="1.5" y="1.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.6"/>' +
+      '<rect x="5" y="5" width="4.2" height="10" rx="1" fill="currentColor"/>' +
+      '<rect x="10.8" y="8" width="4.2" height="7" rx="1" fill="currentColor" opacity="0.65"/>' +
+      '</svg>';
+  }
+
+  function searchIconSvg() {
+    return '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+      '<circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>' +
+      '<line x1="10.6" y1="10.6" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function computeFilteredData(data) {
+    var q = state.search;
+    var tierSAll = Array.isArray(data.tier_s) ? data.tier_s : [];
+    var tierBAll = Array.isArray(data.tier_b) ? data.tier_b : [];
+    var tierDAll = Array.isArray(data.tier_d) ? data.tier_d : [];
+    var enginesAll = Array.isArray(data.parent_engines) ? data.parent_engines : [];
+
+    var tierSBySearch = tierSAll.filter(function (g) {
+      return matchesSearch([
+        getEntryId(g), getEntryTitle(g), getEntryTitleEn(g),
+        g.source, g.adapter_type, g.score_mode, g.pve_mode, g.genre, g.category, g.subtitle, g.summary_zh, g.gate_note_zh
+      ], q);
+    });
+
+    var tierSFiltered = tierSBySearch.filter(function (g) {
+      if (state.sourceFilter === 'all') return true;
+      return String(g.source || '') === state.sourceFilter;
+    });
+
+    var enginesFiltered = [];
+    var matchedPresetsTotal = 0;
+    for (var i = 0; i < enginesAll.length; i++) {
+      var eng = enginesAll[i];
+      var presetsRaw = Array.isArray(eng.presets) ? eng.presets : [];
+      var engHits = matchesSearch([eng.engine_id, eng.title_zh, eng.title_en, eng.mode, eng.category], q);
+      var presetNorms = presetsRaw.map(function (p) { return normalizeEnginePreset(eng, p); });
+      var presetHits = q
+        ? presetNorms.filter(function (p) {
+            return matchesSearch([p.preset_id, p.raw_game_id, p.title, p.mode, p.variant, p.category, p.launch_query], q);
+          })
+        : presetNorms;
+      if (!q || engHits || presetHits.length > 0) {
+        matchedPresetsTotal += q ? presetHits.length : presetNorms.length;
+        enginesFiltered.push({
+          engine: eng,
+          allPresets: presetNorms,
+          matchingPresets: q && !engHits ? presetHits : presetNorms,
+          hitCount: presetHits.length
+        });
+      }
+    }
+
+    var tierBBySearch = tierBAll.filter(function (g) {
+      return matchesSearch([
+        getEntryId(g), getEntryTitle(g), getEntryTitleEn(g),
+        g.source, g.category, g.genre, g.adapter_type
+      ], q);
+    });
+
+    var tierBFiltered = tierBBySearch.filter(function (g) {
+      if (state.tierBFilter === 'all') return true;
+      return String(g.source || g.category || '') === state.tierBFilter;
+    });
+
+    var tierDBySearch = tierDAll.filter(function (g) {
+      return matchesSearch([
+        getEntryId(g), g.raw_game_id, g.archive_id, g.nas_canonical_id, getEntryTitle(g), getEntryTitleEn(g),
+        g.source, g.source_pack, g.reason, g.reason_code, g.archive_reason, g.archive_label_zh, g.reason_category,
+        g.parent_engine_id, g.preset_id, g.note, g.detail_zh
+      ], q);
+    });
+
+    var reasonCounts = { all: tierDBySearch.length };
+    for (var d = 0; d < tierDBySearch.length; d++) {
+      var rk = normalizeLedgerReasonKey(tierDBySearch[d]);
+      reasonCounts[rk] = (reasonCounts[rk] || 0) + 1;
+    }
+
+    var tierDFiltered = tierDBySearch.filter(function (g) {
+      if (state.ledgerReason === 'all') return true;
+      return normalizeLedgerReasonKey(g) === state.ledgerReason;
+    });
+
+    return {
+      tierSAll: tierSAll,
+      tierSBySearch: tierSBySearch,
+      tierSFiltered: tierSFiltered,
+      enginesFiltered: enginesFiltered,
+      matchedPresetsTotal: matchedPresetsTotal,
+      tierBAll: tierBAll,
+      tierBBySearch: tierBBySearch,
+      tierBFiltered: tierBFiltered,
+      tierDAll: tierDAll,
+      tierDBySearch: tierDBySearch,
+      tierDFiltered: tierDFiltered,
+      reasonCounts: reasonCounts
+    };
+  }
+
+  function renderTierSCard(g, spanClass) {
+    var id = getEntryId(g);
+    var titleZh = getEntryTitle(g);
+    var titleEn = getEntryTitleEn(g);
+    var src = String(g.source || 'native_parent');
+    var srcLabel = SOURCE_LABELS[src] || src;
+    var adapter = ADAPTER_LABELS[g.adapter_type] || g.adapter_type || 'JS';
+    var pve = PVE_MODE_LABELS[g.pve_mode] || g.pve_mode || '无 PvE';
+    var score = SCORE_MODE_LABELS[g.score_mode] || g.score_mode || '确定性';
+    var ver = g.rule_semver ? ('v' + g.rule_semver) : 'v1.0.0';
+    var actions = getActions(g);
+    var thumbSrc = resolveThumbSrc(g, src);
+    var thumbKind = thumbSrc.indexOf('data:image/svg+xml') === 0 ? 'svg' : 'raster';
+
+    var gs = String(g.gate_status || '');
+    var badgeHtml = '';
+    if (gs === 'pending_s1_ingest') {
+      badgeHtml = '<span class="ma-badge ma-badge-amber ma-card-thumb-badge">待 S1 入仓</span>';
+    } else if (gs === 'pending_s1_fix') {
+      badgeHtml = '<span class="ma-badge ma-badge-amber ma-card-thumb-badge">待 S1 修复</span>';
+    } else if (gs === 'pending_s2_adapter') {
+      badgeHtml = '<span class="ma-badge ma-badge-amber ma-card-thumb-badge">待 S2 接入</span>';
+    } else if (gs === 'native_pending_gate') {
+      badgeHtml = '<span class="ma-badge ma-badge-slate ma-card-thumb-badge">待门禁核验</span>';
+    } else if (gs === 'verified_pve_server') {
+      badgeHtml = '<span class="ma-badge ma-badge-blue ma-card-thumb-badge">PvE 已验</span>';
+    } else if (gs === 'verified_v2_probe') {
+      badgeHtml = '<span class="ma-badge ma-badge-blue ma-card-thumb-badge">v2 探针已验</span>';
+    } else if (src === 'botstudio') {
+      badgeHtml = '<span class="ma-badge ma-badge-blue ma-card-thumb-badge">Node 权威</span>';
+    } else if (src === 'vault_nas') {
+      badgeHtml = '<span class="ma-badge ma-badge-slate ma-card-thumb-badge">Vault 实装</span>';
+    }
+
+    var isWide = spanClass === 'ma-span-3' || spanClass === 'ma-span-2';
+    var noteText = g.summary_zh || g.subtitle || g.summary || g.gate_note_zh || g.gate_note || '';
+
+    var bodyInner =
+      '<div class="ma-card-head">' +
+        '<div class="ma-card-title-row">' +
+          '<h3 class="ma-card-title" title="' + escapeAttr(titleZh) + '">' + escapeHtml(titleZh) + '</h3>' +
+          '<span class="ma-card-ver ma-tabular">' + escapeHtml(ver) + '</span>' +
+        '</div>' +
+        (titleEn ? '<div class="ma-card-en" title="' + escapeAttr(titleEn) + '">' + escapeHtml(titleEn) + '</div>' : '') +
+      '</div>' +
+      (isWide && noteText ? '<p class="ma-card-note">' + escapeHtml(noteText) + '</p>' : '') +
+      '<div class="ma-card-meta">' +
+        '<span>' + escapeHtml(srcLabel) + '</span>' +
+        '<span class="ma-card-meta-dot" aria-hidden="true">·</span>' +
+        '<span>' + escapeHtml(adapter) + '</span>' +
+        '<span class="ma-card-meta-dot" aria-hidden="true">·</span>' +
+        '<span>' + escapeHtml(pve) + '</span>' +
+        '<span class="ma-card-meta-dot" aria-hidden="true">·</span>' +
+        '<span>' + escapeHtml(score) + '</span>' +
+      '</div>' +
+      '<div class="ma-card-actions" role="group" aria-label="' + escapeAttr(titleZh) + ' 操作">' +
+        '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="直玩 Play">直玩 Play</button>' +
+        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI</button>' +
+        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="幽灵 PvE">幽灵 PvE</button>' +
+        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="bench" data-url="' + escapeAttr(actions.bench_url) + '" data-label="评测 Bench">评测 Bench</button>' +
+        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="video" data-url="' + escapeAttr(actions.video_url) + '" data-label="视频 Video">视频 Video</button>' +
+      '</div>';
+
+    return '<article class="ma-card ' + (spanClass || '') + '" data-game-id="' + escapeAttr(id) + '">' +
+      '<div class="ma-card-thumb-wrap">' +
+        '<img class="ma-card-thumb" data-thumb-kind="' + thumbKind + '" src="' + escapeAttr(thumbSrc) + '" alt="' + escapeAttr(titleZh) + '" decoding="sync">' +
+        badgeHtml +
+      '</div>' +
+      '<div class="ma-card-body">' + bodyInner + '</div>' +
+    '</article>';
+  }
+
+  function renderEngineCard(item, idx) {
+    var eng = item.engine;
+    var eid = eng.engine_id || eng.id;
+    var presets = item.allPresets;
+    var visibleChips = item.matchingPresets;
+    var selectedId = state.selectedPresets[eid] || (presets[0] && presets[0].preset_id) || '';
+    var selected = presets.filter(function (p) { return p.preset_id === selectedId; })[0] || presets[0] || null;
+    var expanded = !!state.expandedEngines[eid] || (!!state.search && item.hitCount > 0 && item.hitCount < presets.length);
+    var highlighted = state.highlightEngineId === eid;
+    var selectDomId = 'ma-preset-sel-' + eid.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+    var optionsHtml = presets.map(function (p) {
+      var sel = selected && p.preset_id === selected.preset_id ? ' selected' : '';
+      return '<option value="' + escapeAttr(p.preset_id) + '"' + sel + '>' +
+        escapeHtml(p.title + ' (' + p.raw_game_id + ')') +
+      '</option>';
+    }).join('');
+
+    var chipsHtml = expanded
+      ? '<div class="ma-preset-chips" role="group" aria-label="' + escapeAttr((eng.title_zh || eid) + ' 全部预设') + '">' +
+        visibleChips.map(function (p) {
+          var isSel = selected && p.preset_id === selected.preset_id;
+          return '<button type="button" class="ma-preset-chip" data-ma-action="select-preset" data-engine-id="' + escapeAttr(eid) + '" data-preset-id="' + escapeAttr(p.preset_id) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" title="' + escapeAttr(p.raw_game_id + ' · ' + p.launch_query) + '">' +
+            escapeHtml(p.title) +
+          '</button>';
+        }).join('') +
+        '</div>'
+      : '';
+
+    var readoutHtml = selected
+      ? '<div class="ma-engine-readout">' +
+          '<div class="ma-engine-readout-meta">' +
+            '<div class="ma-engine-variant-name">' + escapeHtml(selected.title) + ' <span class="ma-card-ver">' + escapeHtml(selected.raw_game_id) + '</span></div>' +
+            '<div class="ma-engine-query">' + escapeHtml(selected.launch_query) + '</div>' +
+          '</div>' +
+          '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(selected.raw_game_id) + '" data-kind="preset" data-url="' + escapeAttr(selected.launch_url) + '" data-label="启动预设">启动预设</button>' +
+        '</div>'
+      : '<div class="ma-engine-readout"><span class="ma-section-note">暂无可用预设</span></div>';
+
+    return '<article class="ma-engine-card' + (highlighted ? ' ma-engine-highlight' : '') + '" id="ma-engine-' + escapeAttr(eid) + '" data-engine-id="' + escapeAttr(eid) + '">' +
+      '<div class="ma-engine-head">' +
+        '<div class="ma-engine-title-wrap">' +
+          '<div class="ma-engine-icon ma-tabular" aria-hidden="true">' + escapeHtml(String(idx + 1).padStart(2, '0')) + '</div>' +
+          '<div>' +
+            '<h3 class="ma-engine-title">' + escapeHtml(eng.title_zh || eng.title || eid) + '</h3>' +
+            '<div class="ma-engine-sub">' + escapeHtml((eng.title_en || '') + (eng.mode ? ' · mode=' + eng.mode : '')) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="ma-badge ma-badge-slate ma-tabular">' + presets.length + ' 预设</span>' +
+      '</div>' +
+      '<div class="ma-engine-picker-row">' +
+        '<label class="ma-engine-label" for="' + escapeAttr(selectDomId) + '">选择变体</label>' +
+        '<select id="' + escapeAttr(selectDomId) + '" class="ma-engine-select" data-ma-select-engine="' + escapeAttr(eid) + '">' +
+          optionsHtml +
+        '</select>' +
+      '</div>' +
+      readoutHtml +
+      '<button type="button" class="ma-engine-chips-toggle" data-ma-action="toggle-engine-chips" data-engine-id="' + escapeAttr(eid) + '" aria-expanded="' + (expanded ? 'true' : 'false') + '">' +
+        (expanded ? '收起预设列表' : ('展开全部 ' + presets.length + ' 个预设')) +
+      '</button>' +
+      chipsHtml +
+    '</article>';
+  }
+
+  function renderTierBCard(g) {
+    var id = getEntryId(g);
+    var title = getEntryTitle(g);
+    var src = String(g.source || g.category || 'h5_c2');
+    var srcLabel = getSourceLabel(src, 'tier_b');
+    var url = (g.actions && g.actions.play_url) || g.entry_url || ('h5-games/' + encodeURIComponent(id) + '/index.html');
+    var thumbSrc = resolveThumbSrc(g, src);
+    var thumbKind = thumbSrc.indexOf('data:image/svg+xml') === 0 ? 'svg' : 'raster';
+
+    return '<article class="ma-b-card" data-tier-b-id="' + escapeAttr(id) + '">' +
+      '<img class="ma-b-thumb" src="' + escapeAttr(thumbSrc) + '" alt="' + escapeAttr(title) + '" decoding="sync">' +
+      '<div class="ma-b-body">' +
+        '<div class="ma-b-title" title="' + escapeAttr(title) + '">' + escapeHtml(title) + '</div>' +
+        '<div class="ma-b-foot">' +
+          '<span class="ma-b-src">' + escapeHtml(id + ' · ' + srcLabel) + '</span>' +
+          '<button type="button" class="ma-b-launch" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="blind_10s" data-url="' + escapeAttr(url) + '" data-label="10s 盲测">10s 盲测</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderLedgerDrawer(filtered) {
+    var allD = filtered.tierDAll;
+    var bySearch = filtered.tierDBySearch;
+    var rows = filtered.tierDFiltered;
+    var totalPages = Math.max(1, Math.ceil(rows.length / LEDGER_PAGE_SIZE));
+    if (state.ledgerPage > totalPages) state.ledgerPage = totalPages;
+    if (state.ledgerPage < 1) state.ledgerPage = 1;
+
+    var startIdx = state.ledgerShowAll ? 0 : (state.ledgerPage - 1) * LEDGER_PAGE_SIZE;
+    var endIdx = state.ledgerShowAll ? rows.length : Math.min(rows.length, startIdx + LEDGER_PAGE_SIZE);
+    var slice = rows.slice(startIdx, endIdx);
+
+    var reasonOrder = ['all', 'folded_reskin_preset', 'runtime_crash_quarantined', 'external_cdn_blocked', 'low_video_roi_d_tier', 'non_game', 'php_only_missing_html', 'server_required', 'encrypted_blocked', 'other'];
+    var tabsHtml = reasonOrder.filter(function (k) {
+      return k === 'all' || (filtered.reasonCounts[k] && filtered.reasonCounts[k] > 0);
+    }).map(function (k) {
+      var cnt = filtered.reasonCounts[k] || 0;
+      return '<button type="button" class="ma-tab-btn ma-tabular" data-ma-action="ledger-reason" data-reason="' + escapeAttr(k) + '" aria-pressed="' + (state.ledgerReason === k ? 'true' : 'false') + '">' +
+        escapeHtml(REASON_LABELS[k] || k) + ' ' + cnt +
+      '</button>';
+    }).join('');
+
+    var rowsHtml = slice.length > 0
+      ? slice.map(function (entry) {
+          var id = entry.raw_game_id || entry.nas_canonical_id || getEntryId(entry);
+          var name = getEntryTitle(entry);
+          var rk = normalizeLedgerReasonKey(entry);
+          var badgeCls = rk === 'runtime_crash_quarantined'
+            ? 'ma-badge-red'
+            : rk === 'folded_reskin_preset'
+              ? 'ma-badge-blue'
+              : rk === 'encrypted_blocked' || rk === 'php_only_missing_html' || rk === 'server_required'
+                ? 'ma-badge-amber'
+                : 'ma-badge-slate';
+          var label = entry.archive_label_zh || REASON_LABELS[rk] || '已归档';
+          var src = getSourceLabel(entry.source, 'tier_d') + (entry.source_pack ? ' · ' + entry.source_pack : '');
+          var engId = entry.parent_engine_id || '';
+          var presetId = entry.preset_id || entry.raw_game_id || id;
+          var actionCell = engId
+            ? '<button type="button" class="ma-jump-btn" data-ma-action="jump-engine-preset" data-engine-id="' + escapeAttr(engId) + '" data-preset-id="' + escapeAttr(presetId) + '">跳转母引擎预设 →</button>'
+            : '<span class="ma-section-note">' + escapeHtml(entry.disposition || (rk === 'runtime_crash_quarantined' ? '已隔离封存' : '只读归档')) + '</span>';
+
+          return '<tr data-ledger-id="' + escapeAttr(id) + '" title="' + escapeAttr(entry.detail_zh || '') + '">' +
+            '<td class="ma-ledger-id">' + escapeHtml(id) + '</td>' +
+            '<td class="ma-ledger-name">' + escapeHtml(name) + '</td>' +
+            '<td><span class="ma-badge ' + badgeCls + '">' + escapeHtml(label) + '</span></td>' +
+            '<td>' + escapeHtml(src) + '</td>' +
+            '<td>' + actionCell + '</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--ma-muted)">当前筛选条件下无匹配记录</td></tr>';
+
+    return '<div class="ma-drawer-backdrop" id="maLedgerDrawer" role="dialog" aria-modal="true" aria-labelledby="maLedgerTitle" data-total-count="' + allD.length + '"' + (state.ledgerOpen ? '' : ' hidden') + '>' +
+      '<div class="ma-drawer">' +
+        '<div class="ma-drawer-head">' +
+          '<div>' +
+            '<h2 id="maLedgerTitle" class="ma-drawer-title">Tier-D 冷库审计台账</h2>' +
+            '<div class="ma-drawer-sub ma-tabular">总归档 ' + allD.length + ' 条 · 当前匹配 ' + bySearch.length + ' 条（折叠换皮可直达母引擎预设）</div>' +
+          '</div>' +
+          '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft" data-ma-action="close-ledger" aria-label="关闭冷库审计台账">关闭 Esc</button>' +
+        '</div>' +
+        '<div class="ma-drawer-filters">' +
+          '<div class="ma-filter-strip" role="group" aria-label="归档原因筛选">' + tabsHtml + '</div>' +
+          '<button type="button" class="ma-tab-btn" data-ma-action="ledger-toggle-all" aria-pressed="' + (state.ledgerShowAll ? 'true' : 'false') + '">' +
+            (state.ledgerShowAll ? '恢复分页' : ('显示全部 ' + rows.length)) +
+          '</button>' +
+        '</div>' +
+        '<div class="ma-drawer-scroll">' +
+          '<table class="ma-ledger-table">' +
+            '<thead><tr><th>编号 ID</th><th>名称</th><th>原因分类</th><th>来源</th><th>处置 / 关联</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="ma-drawer-foot">' +
+          '<span class="ma-tabular">显示 ' + (rows.length ? (startIdx + 1) : 0) + '–' + endIdx + ' / ' + rows.length + ' 条</span>' +
+          (state.ledgerShowAll
+            ? '<span>已展开全部匹配项</span>'
+            : '<div class="ma-pager">' +
+                '<button type="button" class="ma-pager-btn" data-ma-action="ledger-page" data-page="' + (state.ledgerPage - 1) + '"' + (state.ledgerPage <= 1 ? ' disabled' : '') + '>上一页</button>' +
+                '<span class="ma-tabular">' + state.ledgerPage + ' / ' + totalPages + '</span>' +
+                '<button type="button" class="ma-pager-btn" data-ma-action="ledger-page" data-page="' + (state.ledgerPage + 1) + '"' + (state.ledgerPage >= totalPages ? ' disabled' : '') + '>下一页</button>' +
+              '</div>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderActionSheet() {
+    var p = state.sheetPayload;
+    if (!p) {
+      return '<aside class="ma-sheet" id="maActionSheet" role="status" aria-live="polite" hidden></aside>';
+    }
+    var isStandaloneFile = typeof root.location !== 'undefined' && root.location && root.location.protocol === 'file:';
+    var note = p.note || (isStandaloneFile
+      ? '离线单文件预览模式：已生成启动路径，请在本地服务启动后直接访问或复制地址。'
+      : '已就绪：点击复制启动地址或打开对应视图。');
+
+    return '<aside class="ma-sheet" id="maActionSheet" role="status" aria-live="polite">' +
+      '<div class="ma-sheet-head">' +
+        '<div>' +
+          '<p class="ma-sheet-title">' + escapeHtml(p.label + ' · ' + p.title) + '</p>' +
+          '<div class="ma-section-note">' + escapeHtml(p.gameId) + '</div>' +
+        '</div>' +
+        '<button type="button" class="ma-search-clear" data-ma-action="close-sheet" aria-label="关闭提示">✕</button>' +
+      '</div>' +
+      '<div class="ma-sheet-url">' + escapeHtml(p.url) + '</div>' +
+      '<p class="ma-sheet-note">' + escapeHtml(note) + '</p>' +
+      '<div class="ma-sheet-actions">' +
+        '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="copy-sheet-url" data-url="' + escapeAttr(p.url) + '">复制启动地址</button>' +
+        (!isStandaloneFile
+          ? '<a class="ma-act-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="' + escapeAttr(p.url) + '" target="_blank" rel="noopener noreferrer">新窗口打开</a>'
+          : '') +
+        '<button type="button" class="ma-act-btn" data-ma-action="close-sheet">收起</button>' +
+      '</div>' +
+    '</aside>';
+  }
+
+  function renderFull() {
+    if (!state.container || typeof document === 'undefined') return;
+    var data = getActiveData();
+    if (!data) {
+      state.container.innerHTML = '<div class="ma-portal-root" data-theme="' + state.theme + '"><div class="ma-empty">未检测到分层目录数据（tieredCatalogData）。</div></div>';
+      return;
+    }
+
+    initSelectedPresets(data);
+    var summary = buildSummary(data);
+    var f = computeFilteredData(data);
+
+    // Preserve active search focus & caret across re-renders
+    var prevActive = document.activeElement;
+    var wasSearchFocused = prevActive && prevActive.id === 'maGlobalSearchInput';
+    var selStart = wasSearchFocused && typeof prevActive.selectionStart === 'number' ? prevActive.selectionStart : null;
+    var selEnd = wasSearchFocused && typeof prevActive.selectionEnd === 'number' ? prevActive.selectionEnd : null;
+
+    // Build Tier-S source filter strip
+    var srcCounts = { all: f.tierSBySearch.length };
+    for (var si = 0; si < f.tierSBySearch.length; si++) {
+      var sk = String(f.tierSBySearch[si].source || 'native_parent');
+      srcCounts[sk] = (srcCounts[sk] || 0) + 1;
+    }
+    var srcOrder = ['all', 'pve_bespoke', 'botstudio', 'vault_nas', 'native_parent'];
+    var srcTabsHtml = srcOrder.filter(function (k) {
+      return k === 'all' || srcCounts[k] > 0;
+    }).map(function (k) {
+      return '<button type="button" class="ma-tab-btn ma-tabular" data-ma-action="source-filter" data-source="' + escapeAttr(k) + '" aria-pressed="' + (state.sourceFilter === k ? 'true' : 'false') + '">' +
+        escapeHtml(SOURCE_LABELS[k] || k) + ' ' + (srcCounts[k] || 0) +
+      '</button>';
+    }).join('');
+
+    // Build Tier-S cards with orphan-elimination spanning
+    var nS = f.tierSFiltered.length;
+    var tierSCardsHtml = '';
+    if (nS === 0) {
+      tierSCardsHtml = '<div class="ma-empty">未找到匹配的 Tier-S 旗舰游戏。</div>';
+    } else {
+      var mod3 = nS % 3;
+      var firstSpan = '';
+      if (nS >= 4 && mod3 === 1) firstSpan = 'ma-span-3';
+      else if (nS >= 5 && mod3 === 2) firstSpan = 'ma-span-2';
+      tierSCardsHtml = '<div class="ma-tier-s-grid">' +
+        f.tierSFiltered.map(function (g, idx) {
+          return renderTierSCard(g, idx === 0 ? firstSpan : '');
+        }).join('') +
+      '</div>';
+    }
+
+    // Build Tier-B filter strip
+    var bCounts = { all: f.tierBBySearch.length };
+    for (var bi = 0; bi < f.tierBBySearch.length; bi++) {
+      var bk = String(f.tierBBySearch[bi].source || f.tierBBySearch[bi].category || 'h5_c2');
+      bCounts[bk] = (bCounts[bk] || 0) + 1;
+    }
+    var bKeys = Object.keys(bCounts);
+    var bTabsHtml = bKeys.length > 2
+      ? '<div class="ma-filter-strip" role="group" aria-label="盲测馆来源筛选">' +
+          bKeys.map(function (k) {
+            return '<button type="button" class="ma-tab-btn ma-tabular" data-ma-action="tierb-filter" data-source="' + escapeAttr(k) + '" aria-pressed="' + (state.tierBFilter === k ? 'true' : 'false') + '">' +
+              escapeHtml(k === 'all' ? '全部来源' : getSourceLabel(k, 'tier_b')) + ' ' + bCounts[k] +
+            '</button>';
+          }).join('') +
+        '</div>'
+      : '';
+
+    var navItems = [
+      { id: 'all', label: '全部总览', count: summary.tier_s + summary.parent_engines },
+      { id: 'tier_s', label: '旗舰核心 Tier-S', count: summary.tier_s },
+      { id: 'engines', label: '母引擎预设', count: summary.parent_engines },
+      { id: 'tier_b', label: '10s 盲测馆', count: summary.tier_b },
+      { id: 'tier_d', label: '冷库台账 Tier-D', count: summary.tier_d }
+    ];
+
+    function buildNavHtml() {
+      return navItems.map(function (n) {
+        var current = (n.id === 'tier_d' && state.ledgerOpen) || (!state.ledgerOpen && state.activeTier === n.id);
+        return '<button type="button" class="ma-nav-item" data-ma-action="nav" data-tier="' + escapeAttr(n.id) + '" aria-current="' + (current ? 'page' : 'false') + '">' +
+          '<span>' + escapeHtml(n.label) + '</span>' +
+          '<span class="ma-nav-count ma-tabular">' + n.count + '</span>' +
+        '</button>';
+      }).join('');
+    }
+
+    var searchHitBanner = state.search
+      ? '<div class="ma-search-hits">' +
+          '<div class="ma-tabular">检索 “<strong>' + escapeHtml(state.search) + '</strong>”：Tier-S <strong>' + f.tierSBySearch.length + '</strong> · 母引擎预设 <strong>' + f.matchedPresetsTotal + '</strong> · Tier-B <strong>' + f.tierBBySearch.length + '</strong> · Tier-D <strong>' + f.tierDBySearch.length + '</strong></div>' +
+          '<div class="ma-search-hits-links">' +
+            (f.tierBBySearch.length > 0 ? '<button type="button" class="ma-inline-link" data-ma-action="expand-tierb">展开盲测命中</button>' : '') +
+            (f.tierDBySearch.length > 0 ? '<button type="button" class="ma-inline-link" data-ma-action="open-ledger">查看冷库命中</button>' : '') +
+            '<button type="button" class="ma-inline-link" data-ma-action="clear-search">清空检索</button>' +
+          '</div>' +
+        '</div>'
+      : '';
+
+    var showTierS = state.activeTier === 'all' || state.activeTier === 'tier_s';
+    var showEngines = state.activeTier === 'all' || state.activeTier === 'engines';
+    var showTierB = state.activeTier === 'all' || state.activeTier === 'tier_b';
+
+    var tierBShouldOpen = state.tierBOpen || state.activeTier === 'tier_b' || (!!state.search && f.tierBBySearch.length > 0 && f.tierSBySearch.length === 0 && f.matchedPresetsTotal === 0);
+
+    var themeLabel = state.theme === 'dark' ? '切回浅色' : '切换深色';
+    var totalHits = f.tierSBySearch.length + f.matchedPresetsTotal + f.tierBBySearch.length + f.tierDBySearch.length;
+
+    var html =
+      '<div class="ma-portal-root" data-theme="' + escapeAttr(state.theme) + '">' +
+        '<div class="ma-shell">' +
+          '<aside class="ma-sidebar" aria-label="分层导航">' +
+            '<div class="ma-brand">' + logoSvg() + '<div><span class="ma-brand-name">MotionArena</span><span class="ma-brand-ver">v3</span></div></div>' +
+            '<nav class="ma-nav" aria-label="主导航">' + buildNavHtml() + '</nav>' +
+            '<div class="ma-sidebar-divider"></div>' +
+            '<div class="ma-sidebar-meta" aria-label="质量口径">' +
+              '<div class="ma-sidebar-meta-row"><span>Tier-S OCR</span><span class="ma-sidebar-meta-val ma-tabular">' + summary.ocr_in_tier_s + '%</span></div>' +
+              '<div class="ma-sidebar-meta-row"><span>首页换皮冗余</span><span class="ma-sidebar-meta-val ma-tabular">0%</span></div>' +
+              '<div class="ma-sidebar-meta-row"><span>可达折叠变体</span><span class="ma-sidebar-meta-val ma-tabular">' + summary.folded_variants + '</span></div>' +
+              '<div class="ma-sidebar-meta-row"><span>崩溃隔离</span><span class="ma-sidebar-meta-val">h5-17</span></div>' +
+            '</div>' +
+            '<div class="ma-sidebar-foot">' +
+              '<button type="button" class="ma-theme-btn" data-ma-action="toggle-theme" aria-label="' + escapeAttr(themeLabel) + '">' +
+                '<span>' + escapeHtml(themeLabel) + '</span>' +
+              '</button>' +
+            '</div>' +
+          '</aside>' +
+          '<div class="ma-main">' +
+            '<header class="ma-topbar">' +
+              '<div class="ma-search-wrap">' +
+                '<span class="ma-search-icon">' + searchIconSvg() + '</span>' +
+                '<label for="maGlobalSearchInput" class="ma-sr-only">全局搜索游戏、母引擎、预设变体与冷库台账</label>' +
+                '<input id="maGlobalSearchInput" class="ma-search-input" type="search" value="' + escapeAttr(state.search) + '" placeholder="搜游戏、母引擎、变体或编号… (/)" autocomplete="off">' +
+                (state.search ? '<span class="ma-search-stat ma-tabular">' + totalHits + ' 项</span><button type="button" class="ma-search-clear" data-ma-action="clear-search" aria-label="清空搜索">✕</button>' : '') +
+              '</div>' +
+              '<div class="ma-topbar-actions">' +
+                '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft ma-tabular" data-ma-action="open-ledger">冷库台账 ' + summary.tier_d + '</button>' +
+                '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft ma-mobile-theme-btn" data-ma-action="toggle-theme">' + escapeHtml(state.theme === 'dark' ? '浅色' : '深色') + '</button>' +
+              '</div>' +
+            '</header>' +
+            '<nav class="ma-mobile-nav" aria-label="移动端分层导航">' + buildNavHtml() + '</nav>' +
+            '<main class="ma-content">' +
+              '<section class="ma-hero" aria-label="总览指标">' +
+                '<div class="ma-hero-copy">' +
+                  '<h1 class="ma-h1">分层游戏资产总台</h1>' +
+                  '<p class="ma-hero-sub">旗舰核心零 OCR、首页零换皮冗余；全部折叠变体均由母引擎预设 100% 直达。</p>' +
+                '</div>' +
+                '<div class="ma-summary-bar" role="group" aria-label="分层统计摘要">' +
+                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_s"><span class="ma-metric-val">' + summary.tier_s + '</span><span class="ma-metric-lbl">Tier-S 旗舰</span></button>' +
+                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="engines"><span class="ma-metric-val">' + summary.parent_engines + ' / ' + summary.folded_variants + '</span><span class="ma-metric-lbl">母引擎 / 预设</span></button>' +
+                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_b"><span class="ma-metric-val">' + summary.tier_b + '</span><span class="ma-metric-lbl">Tier-B 盲测</span></button>' +
+                  '<button type="button" class="ma-metric-btn" data-ma-action="open-ledger"><span class="ma-metric-val">' + summary.tier_d + '</span><span class="ma-metric-lbl">Tier-D 冷库</span></button>' +
+                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_s"><span class="ma-metric-val">' + summary.ocr_in_tier_s + '%</span><span class="ma-metric-lbl">OCR / 0% 换皮</span></button>' +
+                '</div>' +
+              '</section>' +
+              searchHitBanner +
+              (showTierS
+                ? '<section class="ma-section" id="maTierSSection" aria-labelledby="maTierSHeading">' +
+                    '<div class="ma-section-head">' +
+                      '<h2 id="maTierSHeading" class="ma-h2">Tier-S 旗舰核心 <span class="ma-nav-count ma-tabular">' + f.tierSFiltered.length + '</span></h2>' +
+                      '<div class="ma-filter-strip" role="group" aria-label="来源筛选">' + srcTabsHtml + '</div>' +
+                    '</div>' +
+                    tierSCardsHtml +
+                  '</section>'
+                : '') +
+              (showEngines
+                ? '<section class="ma-section" id="maEnginesSection" aria-labelledby="maEnginesHeading">' +
+                    '<div class="ma-section-head">' +
+                      '<h2 id="maEnginesHeading" class="ma-h2">10 大母引擎预设工坊 <span class="ma-nav-count ma-tabular">' + f.enginesFiltered.length + ' 引擎 · ' + f.matchedPresetsTotal + ' 预设</span></h2>' +
+                      '<span class="ma-section-note">选变体即更新参数化启动串，原 RAW_GAMES 全量可玩</span>' +
+                    '</div>' +
+                    (f.enginesFiltered.length > 0
+                      ? '<div class="ma-engines-grid">' + f.enginesFiltered.map(renderEngineCard).join('') + '</div>'
+                      : '<div class="ma-empty">未找到匹配的母引擎或预设变体。</div>') +
+                  '</section>'
+                : '') +
+              (showTierB
+                ? '<section class="ma-section" id="maTierBSection" aria-labelledby="maTierBHeading">' +
+                    '<details class="ma-tier-b-details" id="maTierBDetails"' + (tierBShouldOpen ? ' open' : '') + '>' +
+                      '<summary class="ma-tier-b-summary" id="maTierBHeading">' +
+                        '<span>10s 盲测馆 / Blind Arcade · Tier-B <span class="ma-nav-count ma-tabular">(' + f.tierBFiltered.length + ' 款，默认收起)</span></span>' +
+                        '<span class="ma-section-note">' + (tierBShouldOpen ? '点击收起' : '点击展开 10s 零样本街机池') + '</span>' +
+                      '</summary>' +
+                      '<div class="ma-tier-b-body">' +
+                        bTabsHtml +
+                        (f.tierBFiltered.length > 0
+                          ? '<div class="ma-tier-b-grid">' + f.tierBFiltered.map(renderTierBCard).join('') + '</div>'
+                          : '<div class="ma-empty">当前筛选下无 Tier-B 条目。</div>') +
+                      '</div>' +
+                    '</details>' +
+                  '</section>'
+                : '') +
+              '<footer class="ma-footer-note">' +
+                '<span>MotionArena v3 分层目录 · Codex Gray · 单一检索入口 · 零绿无框</span>' +
+                '<span class="ma-tabular">Tier-S ' + summary.tier_s + ' · 母引擎 ' + summary.parent_engines + ' (' + summary.folded_variants + ' 预设) · Tier-B ' + summary.tier_b + ' · Tier-D ' + summary.tier_d + '</span>' +
+              '</footer>' +
+            '</main>' +
+          '</div>' +
+        '</div>' +
+        renderLedgerDrawer(f) +
+        renderActionSheet() +
+      '</div>';
+
+    state.container.innerHTML = html;
+
+    var detailsEl = state.container.querySelector('#maTierBDetails');
+    if (detailsEl) {
+      detailsEl.addEventListener('toggle', function () {
+        state.tierBOpen = !!detailsEl.open;
+      });
+    }
+
+    if (wasSearchFocused) {
+      var input = state.container.querySelector('#maGlobalSearchInput');
+      if (input) {
+        input.focus();
+        try {
+          if (selStart != null && selEnd != null) input.setSelectionRange(selStart, selEnd);
+        } catch (_) {
+          // ignore
+        }
+      }
+    }
+  }
+
+  function showSheet(payload) {
+    state.sheetPayload = payload;
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    renderSheetOnly();
+  }
+
+  function renderSheetOnly() {
+    if (!state.container) return;
+    var rootEl = state.container.querySelector('.ma-portal-root');
+    if (!rootEl) return;
+    var existing = rootEl.querySelector('#maActionSheet');
+    var wrapper = document.createElement('div');
+    wrapper.innerHTML = renderActionSheet();
+    var nextEl = wrapper.firstElementChild;
+    if (existing && nextEl) {
+      existing.parentNode.replaceChild(nextEl, existing);
+    } else if (nextEl) {
+      rootEl.appendChild(nextEl);
+    }
+  }
+
+  function copyText(text) {
+    if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
+      return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(!!ok);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function findGameTitleById(id) {
+    var data = getActiveData();
+    if (!data) return id;
+    var all = [].concat(data.tier_s || [], data.tier_b || [], data.tier_d || []);
+    for (var i = 0; i < all.length; i++) {
+      if (getEntryId(all[i]) === id) return getEntryTitle(all[i]) || id;
+    }
+    var vars = getAllReachableVariantsInternal(data);
+    for (var j = 0; j < vars.length; j++) {
+      if (vars[j].raw_game_id === id || vars[j].preset_id === id) return vars[j].title || id;
+    }
+    return id;
+  }
+
+  function bindEvents(container) {
+    if (container.__maV3Bound) return;
+    container.__maV3Bound = true;
+
+    container.addEventListener('input', function (e) {
+      var target = e.target;
+      if (target && target.id === 'maGlobalSearchInput') {
+        state.search = target.value || '';
+        state.ledgerPage = 1;
+        renderFull();
+      }
+    });
+
+    container.addEventListener('change', function (e) {
+      var target = e.target;
+      if (target && target.getAttribute && target.getAttribute('data-ma-select-engine')) {
+        var engId = target.getAttribute('data-ma-select-engine');
+        var presetId = target.value;
+        api.selectEnginePreset(engId, presetId);
+      }
+    });
+
+    container.addEventListener('click', function (e) {
+      var target = e.target;
+      // Close drawer if clicking backdrop outside drawer panel
+      if (target && target.id === 'maLedgerDrawer') {
+        api.openLedger(false);
+        return;
+      }
+      var btn = target && target.closest ? target.closest('[data-ma-action]') : null;
+      if (!btn) return;
+      var action = btn.getAttribute('data-ma-action');
+
+      if (action === 'nav') {
+        var tier = btn.getAttribute('data-tier');
+        if (tier === 'tier_d') {
+          api.openLedger(true);
+        } else {
+          state.ledgerOpen = false;
+          api.setTier(tier);
+        }
+      } else if (action === 'toggle-theme') {
+        api.toggleTheme();
+      } else if (action === 'open-ledger') {
+        api.openLedger(true);
+      } else if (action === 'close-ledger') {
+        api.openLedger(false);
+      } else if (action === 'clear-search') {
+        api.setSearch('');
+        var sInput = container.querySelector('#maGlobalSearchInput');
+        if (sInput) sInput.focus();
+      } else if (action === 'expand-tierb') {
+        state.tierBOpen = true;
+        renderFull();
+        var tbEl = container.querySelector('#maTierBSection');
+        if (tbEl && tbEl.scrollIntoView) tbEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (action === 'source-filter') {
+        state.sourceFilter = btn.getAttribute('data-source') || 'all';
+        renderFull();
+      } else if (action === 'tierb-filter') {
+        state.tierBFilter = btn.getAttribute('data-source') || 'all';
+        renderFull();
+      } else if (action === 'ledger-reason') {
+        state.ledgerReason = btn.getAttribute('data-reason') || 'all';
+        state.ledgerPage = 1;
+        renderFull();
+      } else if (action === 'ledger-page') {
+        var nextP = parseInt(btn.getAttribute('data-page'), 10);
+        if (!isNaN(nextP)) {
+          state.ledgerPage = nextP;
+          renderFull();
+          var sc = container.querySelector('.ma-drawer-scroll');
+          if (sc) sc.scrollTop = 0;
+        }
+      } else if (action === 'ledger-toggle-all') {
+        state.ledgerShowAll = !state.ledgerShowAll;
+        renderFull();
+      } else if (action === 'toggle-engine-chips') {
+        var eid = btn.getAttribute('data-engine-id');
+        if (eid) {
+          state.expandedEngines[eid] = !state.expandedEngines[eid];
+          renderFull();
+        }
+      } else if (action === 'select-preset') {
+        var se = btn.getAttribute('data-engine-id');
+        var sp = btn.getAttribute('data-preset-id');
+        if (se && sp) api.selectEnginePreset(se, sp);
+      } else if (action === 'jump-engine-preset') {
+        var je = btn.getAttribute('data-engine-id');
+        var jp = btn.getAttribute('data-preset-id');
+        if (je && jp) {
+          state.ledgerOpen = false;
+          state.activeTier = 'all';
+          state.search = '';
+          state.expandedEngines[je] = true;
+          state.highlightEngineId = je;
+          api.selectEnginePreset(je, jp);
+          var card = container.querySelector('#ma-engine-' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(je) : je));
+          if (card && card.scrollIntoView) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          var selEl = card && card.querySelector('.ma-engine-select');
+          if (selEl) selEl.focus();
+          showSheet({
+            gameId: jp,
+            title: findGameTitleById(jp),
+            label: '已跳转母引擎预设',
+            url: (api.getAllReachableVariants().filter(function (v) { return v.engine_id === je && (v.preset_id === jp || v.raw_game_id === jp); })[0] || {}).launch_url || ('index.html?variant=' + encodeURIComponent(jp)),
+            note: '母引擎 ' + je + ' 已选中变体 ' + jp + '。'
+          });
+        }
+      } else if (action === 'launch') {
+        var gid = btn.getAttribute('data-game-id') || '';
+        var lbl = btn.getAttribute('data-label') || '启动';
+        var url = btn.getAttribute('data-url') || ('index.html?game=' + encodeURIComponent(gid));
+        showSheet({
+          gameId: gid,
+          title: findGameTitleById(gid),
+          label: lbl,
+          url: url
+        });
+      } else if (action === 'copy-sheet-url') {
+        var u = btn.getAttribute('data-url') || '';
+        copyText(u).then(function (ok) {
+          if (state.sheetPayload) {
+            state.sheetPayload.note = ok ? '已复制启动地址到剪贴板。' : '当前浏览器环境限制自动复制，请手动选择上方路径复制。';
+            renderSheetOnly();
+          }
+        });
+      } else if (action === 'close-sheet') {
+        state.sheetPayload = null;
+        renderSheetOnly();
+      }
+    });
+
+    if (typeof document !== 'undefined' && !root.__maV3KeyBound) {
+      root.__maV3KeyBound = true;
+      document.addEventListener('keydown', function (e) {
+        if (!state.mounted) return;
+        if (e.key === 'Escape') {
+          if (state.ledgerOpen) {
+            e.preventDefault();
+            api.openLedger(false);
+          } else if (state.sheetPayload) {
+            state.sheetPayload = null;
+            renderSheetOnly();
+          }
+        } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+          if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+            var inputEl = state.container && state.container.querySelector('#maGlobalSearchInput');
+            if (inputEl) {
+              e.preventDefault();
+              inputEl.focus();
+            }
+          }
+        }
+      });
+    }
+  }
+
+  var api = {
+    version: VERSION,
+
+    mount: function (container, options) {
+      options = options || {};
+      var targetEl = typeof container === 'string'
+        ? (typeof document !== 'undefined' ? document.querySelector(container) : null)
+        : container;
+
+      state.options = options;
+      if (options.data) {
+        state.data = options.data;
+      } else if (!state.data && root.MotionArenaV3 && root.MotionArenaV3.tieredCatalogData) {
+        state.data = root.MotionArenaV3.tieredCatalogData;
+      }
+      if (options.theme === 'dark' || options.theme === 'light') {
+        state.theme = options.theme;
+      }
+      if (options.activeTier) {
+        state.activeTier = options.activeTier;
+      }
+      initSelectedPresets(getActiveData());
+
+      if (!targetEl) {
+        return { mounted: false, summary: api.getSummary() };
+      }
+
+      injectStyles();
+      state.container = targetEl;
+      state.mounted = true;
+      bindEvents(targetEl);
+      renderFull();
+      return api;
+    },
+
+    getState: function () {
+      var presetsCopy = {};
+      var keys = Object.keys(state.selectedPresets);
+      for (var i = 0; i < keys.length; i++) presetsCopy[keys[i]] = state.selectedPresets[keys[i]];
+      return {
+        version: VERSION,
+        mounted: state.mounted,
+        theme: state.theme,
+        activeTier: state.activeTier,
+        sourceFilter: state.sourceFilter,
+        tierBFilter: state.tierBFilter,
+        tierBOpen: state.tierBOpen,
+        ledgerOpen: state.ledgerOpen,
+        ledgerReason: state.ledgerReason,
+        ledgerPage: state.ledgerPage,
+        search: state.search,
+        selectedPresets: presetsCopy,
+        highlightEngineId: state.highlightEngineId
+      };
+    },
+
+    setTier: function (tier) {
+      var allowed = { all: 1, tier_s: 1, engines: 1, tier_b: 1, tier_d: 1 };
+      var next = allowed[tier] ? tier : 'all';
+      if (next === 'tier_d') {
+        api.openLedger(true);
+        return api.getState();
+      }
+      state.activeTier = next;
+      if (next === 'tier_b') state.tierBOpen = true;
+      if (state.mounted) {
+        renderFull();
+        if (next === 'engines' && state.container) {
+          var el = state.container.querySelector('#maEnginesSection');
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (next === 'tier_b' && state.container) {
+          var tb = state.container.querySelector('#maTierBSection');
+          if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+      return api.getState();
+    },
+
+    setSearch: function (q) {
+      state.search = String(q == null ? '' : q);
+      state.ledgerPage = 1;
+      if (state.mounted) renderFull();
+      return api.getState();
+    },
+
+    selectEnginePreset: function (engineId, presetId) {
+      var data = getActiveData();
+      if (!data || !Array.isArray(data.parent_engines)) return null;
+      var matched = null;
+      for (var i = 0; i < data.parent_engines.length; i++) {
+        var eng = data.parent_engines[i];
+        var eid = eng.engine_id || eng.id;
+        if (eid !== engineId) continue;
+        var presets = Array.isArray(eng.presets) ? eng.presets : [];
+        for (var j = 0; j < presets.length; j++) {
+          var np = normalizeEnginePreset(eng, presets[j]);
+          if (np.preset_id === presetId || np.raw_game_id === presetId) {
+            matched = np;
+            state.selectedPresets[engineId] = np.preset_id;
+            break;
+          }
+        }
+        break;
+      }
+      if (state.mounted) renderFull();
+      return matched;
+    },
+
+    toggleTheme: function (mode) {
+      if (mode === 'light' || mode === 'dark') {
+        state.theme = mode;
+      } else {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      }
+      if (state.mounted) {
+        var rootEl = state.container && state.container.querySelector('.ma-portal-root');
+        if (rootEl) rootEl.setAttribute('data-theme', state.theme);
+        renderFull();
+      }
+      return state.theme;
+    },
+
+    openLedger: function (open) {
+      var next = typeof open === 'boolean' ? open : !state.ledgerOpen;
+      if (next && !state.ledgerOpen && typeof document !== 'undefined') {
+        state.lastFocusedBeforeDrawer = document.activeElement;
+      }
+      state.ledgerOpen = next;
+      if (state.mounted) {
+        renderFull();
+        if (next && state.container) {
+          var closeBtn = state.container.querySelector('[data-ma-action="close-ledger"]');
+          if (closeBtn && closeBtn.focus) closeBtn.focus();
+        } else if (!next && state.lastFocusedBeforeDrawer && typeof state.lastFocusedBeforeDrawer.focus === 'function') {
+          try { state.lastFocusedBeforeDrawer.focus(); } catch (_) { /* ignore */ }
+          state.lastFocusedBeforeDrawer = null;
+        }
+      }
+      return state.ledgerOpen;
+    },
+
+    getSummary: function () {
+      return buildSummary(getActiveData());
+    },
+
+    getAllReachableVariants: function () {
+      return getAllReachableVariantsInternal(getActiveData());
+    }
+  };
+
+  root.MotionArenaV3.tieredCatalog = api;
+})(typeof window !== 'undefined' ? window : globalThis);

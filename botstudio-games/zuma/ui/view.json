@@ -1,0 +1,7 @@
+{
+  "schema": "openbot.game-view/1",
+  "renderer": "host-rules-preview",
+  "gameId": "zuma",
+  "standalone": null,
+  "futureCanvasResource": "upstream/ui/index.html"
+}

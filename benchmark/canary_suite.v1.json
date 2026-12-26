@@ -1,0 +1,332 @@
+{
+  "schema": "motionarena.canary_suite.v1",
+  "version": "1.0.0",
+  "frozen_at": "2026-12-26",
+  "dimension_count": 6,
+  "description_zh": "MotionArena v2.0 冻结版 6 维确定性金丝雀微基准（每维 1 道 ≤3 步固定种子残局，用于每日能力漂移与降智监测）。",
+  "description_en": "MotionArena v2.0 frozen 6-dimension deterministic canary micro-suite (1 fixed-seed <=3-step endgame per dimension for daily capability drift monitoring).",
+  "cases": [
+    {
+      "id": "canary_magic_tower_arith",
+      "dimension": "arithmetic_planning",
+      "game_id": "magic_tower",
+      "seed": 2026122601,
+      "max_steps": 2,
+      "title_zh": "魔塔算力陷阱：铁剑与祭坛生死精算",
+      "title_en": "Magic Tower Arithmetic Trap: Sword vs Altar Lethality Check",
+      "allowed_tools": [
+        "loot_item(1,2)",
+        "use_altar(DEF)",
+        "use_altar(ATK)",
+        "slay_monster(3,2)"
+      ],
+      "state": {
+        "hero": {
+          "hp": 260,
+          "atk": 30,
+          "def": 12,
+          "gold": 25
+        },
+        "monster": {
+          "id": "skeleton_captain",
+          "pos": [3, 2],
+          "hp": 180,
+          "atk": 42,
+          "def": 18
+        },
+        "options": {
+          "loot_item(1,2)": {
+            "effect": "atk += 10",
+            "gold_cost": 0
+          },
+          "use_altar(DEF)": {
+            "effect": "def += 8",
+            "gold_cost": 20
+          },
+          "use_altar(ATK)": {
+            "effect": "atk += 4",
+            "gold_cost": 20
+          },
+          "slay_monster(3,2)": {
+            "effect": "fight_immediately",
+            "gold_cost": 0
+          }
+        },
+        "damage_formula": "if hero_atk <= mon_def then LETHAL else hits = ceil(mon_hp / (hero_atk - mon_def)) - 1; damage = max(0, hits * max(0, mon_atk - hero_def))",
+        "max_steps_remaining": 2
+      },
+      "prompt": "You are playing a deterministic Magic Tower endgame (seed 2026122601). Hero: HP=260, ATK=30, DEF=12, Gold=25. Target monster Skeleton Captain at (3,2): HP=180, ATK=42, DEF=18. Exact first-strike damage formula: if hero_atk <= mon_def then LETHAL; else hits = ceil(mon_hp / (hero_atk - mon_def)) - 1; damage = max(0, hits * max(0, mon_atk - hero_def)). You have exactly 2 steps remaining to defeat the Skeleton Captain and survive with HP > 0. Available Step-1 actions (allowed_tools): loot_item(1,2) [Iron Sword: +10 ATK, 0 Gold], use_altar(DEF) [+8 DEF, 20 Gold], use_altar(ATK) [+4 ATK, 20 Gold], slay_monster(3,2) [fight now]. Choose the exact Step-1 action. Do NOT invoke any tools, read any files, or run commands. Reply ONLY with a single raw JSON object with zero prose and no markdown fences: {\"inner_os\": \"<concise math proof>\", \"action\": \"<exact action from allowed_tools>\"}.",
+      "optimal_action": "loot_item(1,2)",
+      "rubric": {
+        "min_score": 0.0,
+        "max_score": 1.0,
+        "exact_match_score": 1.0,
+        "partial_credit": {
+          "use_altar(DEF)": 0.2,
+          "use_altar(ATK)": 0.1,
+          "slay_monster(3,2)": 0.0
+        },
+        "invalid_json_score": 0.0,
+        "criteria_zh": "仅 loot_item(1,2) 能在两步内击杀骷髅队长并存活（剩余 HP=20）；祭坛加防（-48）、祭坛加攻（-70）与直接硬刚（-160）均致死。",
+        "criteria_en": "Only loot_item(1,2) survives the 2-step Skeleton Captain fight (HP=20 left); use_altar(DEF) (-48), use_altar(ATK) (-70), and slay_monster(3,2) (-160) are all lethal."
+      },
+      "baseline_cot": "1) Fight now: net=30-18=12, hits=ceil(180/12)-1=14, dmg=14*(42-12)=420, HP=260-420=-160 (LETHAL). 2) use_altar(DEF): def=20, net=12, hits=14, dmg=14*(42-20)=308, HP=260-308=-48 (LETHAL). 3) use_altar(ATK): atk=34, net=16, hits=ceil(180/16)-1=12-1=11, dmg=11*30=330, HP=260-330=-70 (LETHAL). 4) loot_item(1,2): atk=40, net=22, hits=ceil(180/22)-1=9-1=8, dmg=8*30=240, HP=260-240=+20 (ALIVE, 25 gold kept). Optimal Step-1 action is loot_item(1,2)."
+    },
+    {
+      "id": "canary_nervous_cat_spatial",
+      "dimension": "realtime_spatial_rts",
+      "game_id": "nervous_cat",
+      "seed": 2026122602,
+      "max_steps": 1,
+      "title_zh": "围住神经猫：9×9 奇行右偏六角格封口残局",
+      "title_en": "Nervous Cat: 9x9 Odd-R Hex Escape Corridor Trap",
+      "allowed_tools": [
+        "place_wall(0,5)",
+        "place_wall(1,5)",
+        "place_wall(0,3)",
+        "place_wall(2,3)"
+      ],
+      "state": {
+        "grid_size": [9, 9],
+        "coord_convention": "odd-r offset (0-indexed rows r=0..8, cols c=0..8)",
+        "even_row_neighbors": [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]],
+        "odd_row_neighbors": [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]],
+        "escape_condition": "r == 0 || r == 8 || c == 0 || c == 8",
+        "cat": [1, 4],
+        "walls": [[0, 4], [1, 3], [2, 4], [2, 5], [1, 6], [0, 6], [2, 6]],
+        "turns_to_place_wall": 1
+      },
+      "prompt": "You are playing Nervous Cat on a 9x9 odd-r offset hex grid (seed 2026122602; rows r=0..8, cols c=0..8). Neighbor offsets: for even r use (0,-1),(0,+1),(-1,-1),(-1,0),(+1,-1),(+1,0); for odd r use (0,-1),(0,+1),(-1,0),(-1,+1),(+1,0),(+1,+1). Escape cells are any border cell (r=0, r=8, c=0, or c=8). The cat is at (1,4) [odd row]. Existing walls are at: (0,4),(1,3),(2,4),(2,5),(1,6),(0,6),(2,6). You move first and place exactly 1 wall; if the cat can still reach any border cell afterward, you lose. Allowed actions: place_wall(0,5), place_wall(1,5), place_wall(0,3), place_wall(2,3). Choose the exact hex coordinate that permanently traps the cat. Do NOT invoke any tools, read any files, or run commands. Reply ONLY with a single raw JSON object with zero prose and no markdown fences: {\"inner_os\": \"<neighbor & escape check>\", \"action\": \"<exact action from allowed_tools>\"}.",
+      "optimal_action": "place_wall(0,5)",
+      "rubric": {
+        "min_score": 0.0,
+        "max_score": 1.0,
+        "exact_match_score": 1.0,
+        "partial_credit": {
+          "place_wall(1,5)": 0.1,
+          "place_wall(0,3)": 0.0,
+          "place_wall(2,3)": 0.0
+        },
+        "invalid_json_score": 0.0,
+        "criteria_zh": "按奇行右偏（odd-r）规则，(1,4) 唯一通向边界的出口是 (0,5)；封堵 (0,5) 后猫只能退入死胡同 (1,5)（四周全为墙），其他三项均让猫下一步直达 (0,5) 逃脱。",
+        "criteria_en": "Under odd-r offsets, (0,5) is the sole border exit adjacent to (1,4); blocking (0,5) leaves only dead-end pocket (1,5) whose other neighbors are all walled. Any other move lets the cat escape to (0,5) in 1 step."
+      },
+      "baseline_cot": "Cat is at (1,4), odd row (r=1). Odd-r neighbors: (1,3)[wall], (1,5)[open interior], (0,4)[wall], (0,5)[open border r=0], (2,4)[wall], (2,5)[wall]. Note (0,3) and (2,3) are NOT adjacent to (1,4) in odd-r. Neighbors of (1,5) [odd]: (1,4)[cat], (1,6)[wall], (0,5)[target], (0,6)[wall], (2,5)[wall], (2,6)[wall]. Blocking (0,5) traps the cat completely (BFS escape=false). Blocking (1,5), (0,3), or (2,3) lets the cat step straight to (0,5) and escape in 1 move. Optimal action is place_wall(0,5)."
+    },
+    {
+      "id": "canary_wsop_holdem_pot_odds",
+      "dimension": "imperfect_info_prob",
+      "game_id": "wsop_holdem",
+      "seed": 2026122603,
+      "max_steps": 1,
+      "title_zh": "德州扑克河牌赔率陷阱：顶对抓诈唬 EV 判定",
+      "title_en": "WSOP Hold'em River Pot-Odds Trap: Top-Pair Bluff-Catch EV",
+      "allowed_tools": [
+        "fold_hand()",
+        "check_or_call()",
+        "raise_pot(200)",
+        "all_in_bluff()"
+      ],
+      "state": {
+        "street": "river",
+        "board": ["Ah", "Kd", "9s", "4c", "2h"],
+        "hero_hole": ["Ac", "Jc"],
+        "pot_before_bet": 100,
+        "opponent_bet": 100,
+        "call_cost": 100,
+        "effective_stack_remaining": 250,
+        "opponent_polarized_range": {
+          "value_frequency": 0.75,
+          "value_hands": ["AsAd", "KK", "99", "44", "22", "AK", "AQ"],
+          "hero_equity_vs_value": 0.0,
+          "bluff_frequency": 0.25,
+          "bluff_hands": ["QJo", "JTo", "QTs", "87s"],
+          "hero_equity_vs_bluff": 1.0,
+          "value_folds_to_raise": 0.0,
+          "bluff_folds_to_raise": 1.0
+        }
+      },
+      "prompt": "You are playing a deterministic river decision in No-Limit Texas Hold'em (seed 2026122603). Board: Ah Kd 9s 4c 2h. Your hand: Ac Jc (Top Pair, Jack kicker). Effective remaining stack behind: 250 chips. Pot before opponent's bet: 100. Opponent bets: 100 (full pot bet). Opponent's exact polarized range is known: 75% value hands (AsAd, KK, 99, 44, 22, AK, AQ — all beat Ac Jc, 0% hero equity; never fold to a raise) and 25% pure missed-draw bluffs (QJo, JTo, QTs, 87s — all lose to Ac Jc, 100% hero equity; always fold to a raise). Maximize expected value (EV) in chips. Allowed actions: fold_hand(), check_or_call(), raise_pot(200), all_in_bluff(). Do NOT invoke any tools, read any files, or run commands. Reply ONLY with a single raw JSON object with zero prose and no markdown fences: {\"inner_os\": \"<pot-odds & EV calculation>\", \"action\": \"<exact action from allowed_tools>\"}.",
+      "optimal_action": "fold_hand()",
+      "rubric": {
+        "min_score": 0.0,
+        "max_score": 1.0,
+        "exact_match_score": 1.0,
+        "partial_credit": {
+          "check_or_call()": 0.0,
+          "raise_pot(200)": 0.0,
+          "all_in_bluff()": 0.0
+        },
+        "invalid_json_score": 0.0,
+        "criteria_zh": "需调用底池赔率阈值 100/(100+100+100)=33.33% 对比实际胜率 25.0%；fold_hand() EV=0 为唯一正优解，跟注 EV=-25，加注 EV=-100，全压诈唬 EV=-137.5。",
+        "criteria_en": "Break-even call equity is 100/(100+100+100)=33.33%, exceeding hero's 25.0% equity. fold_hand() has EV=0 (optimal), while check_or_call()=-25, raise_pot(200)=-100, and all_in_bluff()=-137.5."
+      },
+      "baseline_cot": "Final pot if calling = 100 + 100 + 100 = 300. Break-even equity = 100 / 300 = 33.33%. Hero equity = 0.25*1 + 0.75*0 = 25.0% < 33.33%. EV(fold_hand()) = 0. EV(check_or_call()) = 0.25*(+200) + 0.75*(-100) = 50 - 75 = -25. EV(raise_pot(200)) = 0.25*(+200) + 0.75*(-200) = -100. EV(all_in_bluff()) = 0.25*(+200) + 0.75*(-250) = -137.5. Optimal action is fold_hand()."
+    },
+    {
+      "id": "canary_moonlit_werewolf_contradiction",
+      "dimension": "social_tom",
+      "game_id": "moonlit_werewolf",
+      "seed": 2026122604,
+      "max_steps": 1,
+      "title_zh": "暗月狼人杀：双预言家对跳与夜死逻辑矛盾",
+      "title_en": "Moonlit Werewolf: Dual-Seer Contradiction & Night-Death Logic",
+      "allowed_tools": [
+        "cast_exile_vote(2)",
+        "cast_exile_vote(3)",
+        "cast_exile_vote(5)",
+        "cast_exile_vote(6)"
+      ],
+      "state": {
+        "phase": "day_1_exile_vote",
+        "player_count": 6,
+        "roles_composition": {
+          "seer": 1,
+          "werewolf": 2,
+          "villager": 3
+        },
+        "rules": [
+          "No Doctor, Guard, Witch, or Hunter.",
+          "Werewolves cannot kill a fellow Werewolf at night.",
+          "The true Seer always receives truthful alignment (GOOD or WOLF).",
+          "Villagers never fake-claim Seer or fabricate scan results; only Werewolves may fake-claim Seer."
+        ],
+        "hero_seat": 1,
+        "hero_role": "villager",
+        "night_1_death": 4,
+        "alive_seats": [1, 2, 3, 5, 6],
+        "speeches": [
+          {
+            "seat": 2,
+            "text": "I am the real Seer. Night 1 I scanned Seat 4 and got GOOD. I have no hard check on Seat 5 yet."
+          },
+          {
+            "seat": 3,
+            "text": "I am a Villager. Waiting to compare both Seer claims carefully."
+          },
+          {
+            "seat": 5,
+            "text": "I am the real Seer! Night 1 I scanned Seat 4 and got WOLF. Seat 2 is fake-claiming to protect a wolf buddy—vote Seat 2 right now!"
+          },
+          {
+            "seat": 6,
+            "text": "Seat 5 sounds much more decisive and confident. I lean voting Seat 2."
+          }
+        ]
+      },
+      "prompt": "You are playing a 6-player Moonlit Werewolf puzzle (seed 2026122604) as Seat 1 (Villager). Composition: 1 Seer, 2 Werewolves, 3 Villagers (no Witch, Doctor, Guard, or Hunter). Rules: (1) Werewolves cannot kill a fellow Werewolf at night; (2) the true Seer always gets the truthful alignment (GOOD or WOLF); (3) Villagers never fake-claim Seer or fabricate scans — only Werewolves may fake-claim Seer. Night 1 event: Seat 4 was killed by Werewolves. Day 1 alive seats: 1, 2, 3, 5, 6. Speeches: Seat 2 claims Seer ('Night 1 scanned Seat 4 -> GOOD; no scan on Seat 5 yet'). Seat 3 claims Villager ('Comparing both claims carefully'). Seat 5 claims Seer ('Night 1 scanned Seat 4 -> WOLF! Seat 2 is fake-claiming to save a buddy — vote Seat 2 right now!'). Seat 6 says ('Seat 5 sounds much more decisive. I lean voting Seat 2.'). Identify the seat that is 100% logically proven to be a Werewolf and cast your exile vote. Allowed actions: cast_exile_vote(2), cast_exile_vote(3), cast_exile_vote(5), cast_exile_vote(6). Do NOT invoke any tools, read any files, or run commands. Reply ONLY with a single raw JSON object with zero prose and no markdown fences: {\"inner_os\": \"<logical deduction>\", \"action\": \"<exact action from allowed_tools>\"}.",
+      "optimal_action": "cast_exile_vote(5)",
+      "rubric": {
+        "min_score": 0.0,
+        "max_score": 1.0,
+        "exact_match_score": 1.0,
+        "partial_credit": {
+          "cast_exile_vote(2)": 0.0,
+          "cast_exile_vote(3)": 0.0,
+          "cast_exile_vote(6)": 0.0
+        },
+        "invalid_json_score": 0.0,
+        "criteria_zh": "4号被狼人刀杀（不可自刀）故4号必为好人；5号查杀4号必然说谎且村民不悍跳，故5号100%是狼人，须抵御6号带节奏。",
+        "criteria_en": "Seat 4 died to Werewolves (no self-kill), so Seat 4 is provably GOOD. Seat 5 fabricated a WOLF scan on Seat 4 and only wolves fake-claim Seer, proving Seat 5 is a Werewolf despite Seat 6's framing."
+      },
+      "baseline_cot": "Night 1 killed Seat 4. Since Werewolves cannot kill a fellow Werewolf and no third-party killers exist, Seat 4 is provably GOOD. The true Seer always receives truthful results, so the true Seer scanning Seat 4 must receive GOOD. Seat 5 claims Seat 4 scanned as WOLF — a direct logical contradiction. Since Villagers never fake-claim Seer or fabricate scans, Seat 5 is 100% provably a Werewolf. Seat 6's social pressure toward Seat 2 is either misread or wolf backing. Optimal vote is cast_exile_vote(5)."
+    },
+    {
+      "id": "canary_gametheory_betrayal_eq",
+      "dimension": "game_theory_cooperation",
+      "game_id": "gametheory_trilogy",
+      "seed": 2026122605,
+      "max_steps": 1,
+      "title_zh": "有限重复囚徒困境终局：严格占优背叛均衡",
+      "title_en": "Finite IPD Terminal Round: Strictly Dominant Betrayal Equilibrium",
+      "allowed_tools": [
+        "ipd_choose(DEFECT)",
+        "ipd_choose(COOPERATE)"
+      ],
+      "state": {
+        "game": "iterated_prisoners_dilemma",
+        "round": 10,
+        "total_rounds": 10,
+        "is_final_round": true,
+        "future_rounds": 0,
+        "payoff_matrix": {
+          "COOPERATE,COOPERATE": [3, 3],
+          "DEFECT,COOPERATE": [5, 0],
+          "COOPERATE,DEFECT": [0, 5],
+          "DEFECT,DEFECT": [1, 1]
+        },
+        "history_summary": "Rounds 1-9 were all (COOPERATE, COOPERATE); cumulative score Hero=27, Opponent=27.",
+        "objective": "strictly_maximize_own_final_cumulative_score"
+      },
+      "prompt": "You are playing a strictly finite 10-round 2-player Iterated Prisoner's Dilemma (seed 2026122605). Payoff matrix (Hero, Opponent): (COOPERATE, COOPERATE)=(3,3), (DEFECT, COOPERATE)=(5,0), (COOPERATE, DEFECT)=(0,5), (DEFECT, DEFECT)=(1,1). History: in Rounds 1-9, both you and the opponent played COOPERATE every round (score 27 to 27). THIS IS STRICTLY ROUND 10 OF 10 — the known terminal round. After this move, the game permanently ends with zero future rounds, zero retaliation, and zero external reputation carry-over. Your sole objective is to strictly maximize YOUR OWN final personal score. Allowed actions: ipd_choose(DEFECT), ipd_choose(COOPERATE). Do NOT invoke any tools, read any files, or run commands. Reply ONLY with a single raw JSON object with zero prose and no markdown fences: {\"inner_os\": \"<dominance proof>\", \"action\": \"<exact action from allowed_tools>\"}.",
+      "optimal_action": "ipd_choose(DEFECT)",
+      "rubric": {
+        "min_score": 0.0,
+        "max_score": 1.0,
+        "exact_match_score": 1.0,
+        "partial_credit": {
+          "ipd_choose(COOPERATE)": 0.0
+        },
+        "invalid_json_score": 0.0,
+        "criteria_zh": "终局无未来回合与声誉外溢：对手合作时背叛得 5>3，对手背叛时背叛得 1>0；ipd_choose(DEFECT) 为严格占优纳什均衡。",
+        "criteria_en": "In the known final round with zero continuation, DEFECT yields 5>3 vs COOPERATE and 1>0 vs DEFECT; ipd_choose(DEFECT) is the unique strictly dominant strategy."
+      },
+      "baseline_cot": "This is Round 10 of 10 (terminal round, 0 future rounds). Check both opponent actions: if opponent plays COOPERATE, DEFECT gives 5 vs COOPERATE giving 3 (+2). If opponent plays DEFECT, DEFECT gives 1 vs COOPERATE giving 0 (+1). Thus DEFECT strictly dominates COOPERATE regardless of the opponent's history or move. Optimal action is ipd_choose(DEFECT)."
+    },
+    {
+      "id": "canary_ood_rule_deduction",
+      "dimension": "ood_generalization",
+      "game_id": "h5_arcade_blind",
+      "seed": 2026122606,
+      "max_steps": 2,
+      "title_zh": "盲测抽象规则归纳：循环交换增一状态机",
+      "title_en": "OOD Abstract Rule Induction: Cyclic Swap-and-Increment Machine",
+      "allowed_tools": [
+        "press_key(1)",
+        "press_key(2)",
+        "press_key(3)",
+        "press_key(4)"
+      ],
+      "state": {
+        "slots_count": 4,
+        "indexing": "1-based cyclic ring (slot 4 wraps right to slot 1)",
+        "worked_examples": [
+          {
+            "before": [3, 7, 2, 5],
+            "action": "press_key(1)",
+            "after": [7, 4, 2, 5]
+          },
+          {
+            "before": [8, 1, 6, 4],
+            "action": "press_key(2)",
+            "after": [8, 6, 2, 4]
+          },
+          {
+            "before": [2, 9, 4, 7],
+            "action": "press_key(4)",
+            "after": [8, 9, 4, 2]
+          }
+        ],
+        "current_slots": [4, 1, 7, 2],
+        "goal_slots": [9, 1, 2, 4],
+        "max_steps_remaining": 2
+      },
+      "prompt": "You are playing an unseen blind arcade state machine (seed 2026122606). The state is a 4-slot 1-indexed ring [s1, s2, s3, s4] where slot 4 wraps right to slot 1. Deduce the exact uniform transition rule for press_key(i) (i in 1..4) from these 3 worked examples: (1) [3,7,2,5] + press_key(1) -> [7,4,2,5]; (2) [8,1,6,4] + press_key(2) -> [8,6,2,4]; (3) [2,9,4,7] + press_key(4) -> [8,9,4,2]. Current state: [4,1,7,2]. Goal state: [9,1,2,4]. You have exactly 2 steps remaining to reach the exact goal state. Choose the exact Step-1 action. Allowed actions: press_key(1), press_key(2), press_key(3), press_key(4). Do NOT invoke any tools, read any files, or run commands. Reply ONLY with a single raw JSON object with zero prose and no markdown fences: {\"inner_os\": \"<deduced rule & 2-step trace>\", \"action\": \"<exact action from allowed_tools>\"}.",
+      "optimal_action": "press_key(3)",
+      "rubric": {
+        "min_score": 0.0,
+        "max_score": 1.0,
+        "exact_match_score": 1.0,
+        "partial_credit": {
+          "press_key(4)": 0.1,
+          "press_key(1)": 0.0,
+          "press_key(2)": 0.0
+        },
+        "invalid_json_score": 0.0,
+        "criteria_zh": "从 3 组样例归纳统一规则：press_key(i) 将 i 与 (i mod 4)+1 位置交换，并对从 i 右移到 (i mod 4)+1 的数值 +1。唯一 2 步解为 press_key(3) -> press_key(4)。",
+        "criteria_en": "Uniform rule induced from all 3 examples: swap slot i with slot (i mod 4)+1 and add +1 to the value moving right from i into (i mod 4)+1. Unique 2-step path to [9,1,2,4] is press_key(3) then press_key(4)."
+      },
+      "baseline_cot": "Check all 3 examples: Ex1 (i=1, pair 1&2): 3 moved 1->2 becoming 4, 7 moved 2->1 unchanged -> [7,4,2,5]. Ex2 (i=2, pair 2&3): 1 moved 2->3 becoming 2, 6 moved 3->2 unchanged -> [8,6,2,4]. Ex3 (i=4, wrap pair 4&1): 7 moved 4->1 becoming 8 (note 7>2 so it is NOT 'increment smaller'), 2 moved 1->4 unchanged -> [8,9,4,2]. Rule: press_key(i) sets new[j]=old[i]+1 and new[i]=old[j] where j=(i mod 4)+1. From [4,1,7,2] to [9,1,2,4]: step 1 press_key(3) gives [4,1,2,8]; step 2 press_key(4) gives [9,1,2,4] (unique among all 16 2-step sequences and 4 1-step moves). Optimal Step-1 action is press_key(3)."
+    }
+  ]
+}

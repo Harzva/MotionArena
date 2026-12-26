@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MotionArena v3 · Node 真内核擂台</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #FFFFFF;
+      color: #4E5052;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-ma-theme="light"]),
+      html:not([data-ma-theme="light"]) body {
+        background: #111315;
+        color: #C7CCD1;
+      }
+    }
+    html[data-ma-theme="dark"],
+    html[data-ma-theme="dark"] body {
+      background: #111315;
+      color: #C7CCD1;
+    }
+    .skip-link {
+      position: absolute;
+      left: 8px;
+      top: -64px;
+      z-index: 1000;
+      padding: 8px 12px;
+      background: #191C1D;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+    .skip-link:focus {
+      top: 8px;
+      outline: 2px solid #4E5052;
+      outline-offset: 2px;
+    }
+    .nojs-notice {
+      max-width: 720px;
+      margin: 48px auto;
+      padding: 20px 24px;
+      background: #F9F9F9;
+      color: #202123;
+      font-size: 14px;
+      line-height: 1.6;
+      border-radius: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .nojs-notice { background: #181B1F; color: #F2F4F5; }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ma_v3_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-ma-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#ma-v3-stage-main">跳转到对局主区</a>
+  <div id="app">
+    <main id="ma-v3-stage-main" class="nojs-notice">
+      <h1 style="margin:0 0 8px;font-size:18px;">MotionArena v3 · Node 真内核擂台</h1>
+      <p style="margin:0;">正在载入 9 款 Tier-S Node 确定性博弈引擎工作台。若脚本未运行，请通过 <code>node preview-server.mjs</code> 启动预览服务并在浏览器打开。</p>
+    </main>
+  </div>
+  <noscript>
+    <div class="nojs-notice">本页面需要启用 JavaScript 以挂载交互式 Node 真内核擂台。</div>
+  </noscript>
+  <script src="../../js/v3-node-arena.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById('app');
+      if (!host || !window.MotionArenaV3 || !window.MotionArenaV3.nodeArena) return;
+      var apiBase = '/api/v3/node-arena';
+      if (window.location.protocol === 'file:') {
+        apiBase = '';
+      }
+      window.MotionArenaV3.nodeArena.mount(host, {
+        apiBase: apiBase,
+        defaultGame: 'doudizhu',
+        autoConnect: true
+      });
+    })();
+  </script>
+</body>
+</html>

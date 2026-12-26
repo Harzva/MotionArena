@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d8c89c">
+  <title>祖玛·遗迹弹珠</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="presentation">
+            <path d="M24 4 40 13v20L24 42 8 33V13z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M24 10v28M12 17l24 14M36 17 12 31" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/>
+            <circle cx="24" cy="24" r="6" fill="currentColor"/>
+            <circle cx="24" cy="24" r="2" fill="#d8c89c"/>
+          </svg>
+        </div>
+        <div>
+          <h1>祖玛·遗迹弹珠</h1>
+          <p class="subtitle">古神庙 · 弹珠试炼</p>
+        </div>
+      </div>
+      <div class="top-state" aria-live="polite">
+        <span class="state-ornament" aria-hidden="true"></span>
+        <span id="topStatus">等待开始</span>
+      </div>
+    </header>
+
+    <section class="game-layout" aria-label="祖玛游戏">
+      <div class="board-column">
+        <div class="board-heading">
+          <h2>遗迹回廊</h2>
+          <span id="modeLabel">手动试炼</span>
+        </div>
+        <div class="board-frame">
+          <canvas id="gameCanvas" width="900" height="600" tabindex="0"
+            aria-label="祖玛游戏棋盘。点击棋盘瞄准并发射；方向键调整，空格发射。"
+            aria-describedby="boardHelp"></canvas>
+        </div>
+        <div class="board-foot">
+          <p id="boardHelp">点击场地瞄准并发射 · ← → 调整方向 · 空格发射 · X 换球 · P 暂停</p>
+          <span class="board-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="M10 1 12 8l7 2-7 2-2 7-2-7-7-2 7-2z" fill="currentColor"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <aside class="control-panel" aria-label="对局控制">
+        <div class="score-strip">
+          <div class="score-cell">
+            <span class="field-label">得分</span>
+            <strong id="scoreValue">0</strong>
+          </div>
+          <div class="score-cell">
+            <span class="field-label">轨道剩余</span>
+            <strong id="remainingValue">—</strong>
+          </div>
+        </div>
+
+        <div class="ammo-row">
+          <div class="ammo-display">
+            <span class="field-label">当前弹珠</span>
+            <div class="marble-readout">
+              <span id="currentMarble" class="mini-marble empty" aria-hidden="true">·</span>
+              <span id="currentLabel">尚未装填</span>
+            </div>
+          </div>
+          <div class="ammo-display next-ammo">
+            <span class="field-label">下一颗</span>
+            <div class="marble-readout">
+              <span id="nextMarble" class="mini-marble empty" aria-hidden="true">·</span>
+              <span id="nextLabel">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button id="startButton" class="button primary" type="button">开始游戏</button>
+          <div class="button-row">
+            <button id="pauseButton" class="button secondary" type="button" disabled>暂停</button>
+            <button id="restartButton" class="button secondary" type="button">重开</button>
+          </div>
+          <label class="bot-toggle">
+            <input id="botToggle" type="checkbox">
+            <span class="toggle-track" aria-hidden="true"><span></span></span>
+            <span class="toggle-copy">
+              <strong>规则 BOT</strong>
+              <small>自动选择合法落点</small>
+            </span>
+          </label>
+          <button id="replayButton" class="button quiet" type="button" disabled>播放上局</button>
+        </div>
+
+        <div class="seed-area">
+          <label for="seedInput">种子编号</label>
+          <div class="seed-entry">
+            <input id="seedInput" type="text" inputmode="numeric" autocomplete="off" value="2026" aria-describedby="seedError">
+            <span class="seed-glyph" aria-hidden="true">#</span>
+          </div>
+          <p id="seedError" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <div class="result-line" id="resultLine" role="status" aria-live="polite">
+          选择种子，开启一局试炼。
+        </div>
+
+        <details class="how-to">
+          <summary>玩法说明</summary>
+          <div class="how-to-copy">
+            <p>让三颗或更多同纹弹珠相连即可消除，空格发射，X 交换当前与下一颗。</p>
+            <p>轨道抵达洞口前清空弹珠。规则 BOT 使用内置规则挑选落点。</p>
+            <div class="legend" aria-label="弹珠纹样图例">
+              <span><i class="legend-stone c0">1</i>赤陶</span>
+              <span><i class="legend-stone c1">2</i>苔绿</span>
+              <span><i class="legend-stone c2">3</i>琥珀</span>
+              <span><i class="legend-stone c3">4</i>青石</span>
+            </div>
+          </div>
+        </details>
+      </aside>
+    </section>
+    <footer class="page-footer">
+      <span>守住回廊 · 封住洞口</span>
+      <span id="roundCount">尚未开始</span>
+    </footer>
+  </main>
+  <script src="../engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

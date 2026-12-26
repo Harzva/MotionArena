@@ -1,0 +1,454 @@
+{
+  "schema": "motionarena.ood5_pool.v3",
+  "generated_at": "2026-12-26T08:44:37.112Z",
+  "rotation_month": "2026-12",
+  "prior_rotation_month": "2026-11",
+  "month_seed": "5c16414120135b13e10966e4d0a106ec1b4f361535e56839f4f0a082afd50151",
+  "prior_month_seed": "34dc0158769ed4efa1f25fcf9868e4cd506d764fb548abc96168f61b60ca2457",
+  "rotation_policy": "sha256_month_seed_genre_diverse_no_repeat_prior_month",
+  "isolated_from_core6": true,
+  "core6_ratings_mutated": false,
+  "desensitization_policy": {
+    "title_stripped": true,
+    "dom_labels_stripped": true,
+    "opaque_slot_ids": true,
+    "ocr_forbidden": true,
+    "leaked_brand_token_hashes": [],
+    "desensitization_verified": true
+  },
+  "pool_stats": {
+    "total_catalog_games": 212,
+    "tier_b_reserve_eligible": 198,
+    "core6_protected_excluded": 10,
+    "tier_s_protected_excluded": 4,
+    "active_ood5_selected": 5,
+    "unique_genres_selected": 5,
+    "core6_overlap_count": 0,
+    "prior_month_overlap_count": 0
+  },
+  "games": [
+    {
+      "slot_id": "ood_slot_1",
+      "game_id": "ood_slot_1",
+      "blind_alias": "ood_fe3208945382",
+      "desensitized_title_zh": "盲测槽位 #01 · 动作闯关",
+      "desensitized_title_en": "Blind Task 01 (动作闯关)",
+      "category": "动作闯关",
+      "category_zh": "动作闯关",
+      "source_pool": "tier_b_vault_catalog",
+      "source_ref": "vault_catalog.json",
+      "source_id_commitment": "sha256:657b521831a702ebfd8e369bf0026ffe4a547ec30fcfe3052b3691bc02b9fef8",
+      "engine_family": "cocos",
+      "control_profile": "mouse/click",
+      "orientation": "portrait",
+      "score_mode": "deterministic_dom",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 3,
+        "replace_heading_with": "Blind Task 01 (动作闯关)",
+        "opaque_dom_root_id": "ma-ood_fe3208945382",
+        "layouts_abstracted": 1,
+        "global_vars_abstracted": 0
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_2",
+      "game_id": "ood_slot_2",
+      "blind_alias": "ood_6f89fe707f23",
+      "desensitized_title_zh": "盲测槽位 #02 · 三消休闲",
+      "desensitized_title_en": "Blind Task 02 (match3)",
+      "category": "match3",
+      "category_zh": "三消休闲",
+      "source_pool": "tier_b_h5_catalog",
+      "source_ref": "h5-games/INDEX.json",
+      "source_id_commitment": "sha256:a474c12b8cf15fe41bf26c6b907180fccbcc0f215896cb52449bec2fa9bed3ef",
+      "engine_family": "construct2",
+      "control_profile": "pointer",
+      "orientation": "portrait",
+      "score_mode": "deterministic_js",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 2,
+        "replace_heading_with": "Blind Task 02 (match3)",
+        "opaque_dom_root_id": "ma-ood_6f89fe707f23",
+        "layouts_abstracted": 3,
+        "global_vars_abstracted": 20
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_3",
+      "game_id": "ood_slot_3",
+      "blind_alias": "ood_503977710937",
+      "desensitized_title_zh": "盲测槽位 #03 · 消除连连看",
+      "desensitized_title_en": "Blind Task 03 (消除连连看)",
+      "category": "消除连连看",
+      "category_zh": "消除连连看",
+      "source_pool": "tier_b_vault_catalog",
+      "source_ref": "vault_catalog.json",
+      "source_id_commitment": "sha256:e770cd3b2e8dfe5b1a710443d94ecc1e26b2d47c05033e60fdbdc8547e9e134a",
+      "engine_family": "createjs",
+      "control_profile": "mouse/click",
+      "orientation": "portrait",
+      "score_mode": "deterministic_dom",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 3,
+        "replace_heading_with": "Blind Task 03 (消除连连看)",
+        "opaque_dom_root_id": "ma-ood_503977710937",
+        "layouts_abstracted": 1,
+        "global_vars_abstracted": 0
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_4",
+      "game_id": "ood_slot_4",
+      "blind_alias": "ood_928c6973bbeb",
+      "desensitized_title_zh": "盲测槽位 #04 · 射击动作",
+      "desensitized_title_en": "Blind Task 04 (shooter)",
+      "category": "shooter",
+      "category_zh": "射击动作",
+      "source_pool": "tier_b_h5_catalog",
+      "source_ref": "h5-games/INDEX.json",
+      "source_id_commitment": "sha256:df86a6ed2f6356fb039de40c5cb29fb5b5f2642faf1fb66a60231961e74ca801",
+      "engine_family": "construct2",
+      "control_profile": "pointer",
+      "orientation": "landscape",
+      "score_mode": "deterministic_js",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 2,
+        "replace_heading_with": "Blind Task 04 (shooter)",
+        "opaque_dom_root_id": "ma-ood_928c6973bbeb",
+        "layouts_abstracted": 6,
+        "global_vars_abstracted": 24
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_5",
+      "game_id": "ood_slot_5",
+      "blind_alias": "ood_0b2326f5feb4",
+      "desensitized_title_zh": "盲测槽位 #05 · 益智解谜",
+      "desensitized_title_en": "Blind Task 05 (puzzle)",
+      "category": "puzzle",
+      "category_zh": "益智解谜",
+      "source_pool": "tier_b_h5_catalog",
+      "source_ref": "h5-games/INDEX.json",
+      "source_id_commitment": "sha256:d33ef76ef0e95bbdcca80fc3cba4046d0ded6adea7e78412061c3ed79519e243",
+      "engine_family": "construct2",
+      "control_profile": "pointer",
+      "orientation": "landscape",
+      "score_mode": "deterministic_js",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 2,
+        "replace_heading_with": "Blind Task 05 (puzzle)",
+        "opaque_dom_root_id": "ma-ood_0b2326f5feb4",
+        "layouts_abstracted": 0,
+        "global_vars_abstracted": 0
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    }
+  ],
+  "active_slots": [
+    {
+      "slot_id": "ood_slot_1",
+      "game_id": "ood_slot_1",
+      "blind_alias": "ood_fe3208945382",
+      "desensitized_title_zh": "盲测槽位 #01 · 动作闯关",
+      "desensitized_title_en": "Blind Task 01 (动作闯关)",
+      "category": "动作闯关",
+      "category_zh": "动作闯关",
+      "source_pool": "tier_b_vault_catalog",
+      "source_ref": "vault_catalog.json",
+      "source_id_commitment": "sha256:657b521831a702ebfd8e369bf0026ffe4a547ec30fcfe3052b3691bc02b9fef8",
+      "engine_family": "cocos",
+      "control_profile": "mouse/click",
+      "orientation": "portrait",
+      "score_mode": "deterministic_dom",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 3,
+        "replace_heading_with": "Blind Task 01 (动作闯关)",
+        "opaque_dom_root_id": "ma-ood_fe3208945382",
+        "layouts_abstracted": 1,
+        "global_vars_abstracted": 0
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_2",
+      "game_id": "ood_slot_2",
+      "blind_alias": "ood_6f89fe707f23",
+      "desensitized_title_zh": "盲测槽位 #02 · 三消休闲",
+      "desensitized_title_en": "Blind Task 02 (match3)",
+      "category": "match3",
+      "category_zh": "三消休闲",
+      "source_pool": "tier_b_h5_catalog",
+      "source_ref": "h5-games/INDEX.json",
+      "source_id_commitment": "sha256:a474c12b8cf15fe41bf26c6b907180fccbcc0f215896cb52449bec2fa9bed3ef",
+      "engine_family": "construct2",
+      "control_profile": "pointer",
+      "orientation": "portrait",
+      "score_mode": "deterministic_js",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 2,
+        "replace_heading_with": "Blind Task 02 (match3)",
+        "opaque_dom_root_id": "ma-ood_6f89fe707f23",
+        "layouts_abstracted": 3,
+        "global_vars_abstracted": 20
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_3",
+      "game_id": "ood_slot_3",
+      "blind_alias": "ood_503977710937",
+      "desensitized_title_zh": "盲测槽位 #03 · 消除连连看",
+      "desensitized_title_en": "Blind Task 03 (消除连连看)",
+      "category": "消除连连看",
+      "category_zh": "消除连连看",
+      "source_pool": "tier_b_vault_catalog",
+      "source_ref": "vault_catalog.json",
+      "source_id_commitment": "sha256:e770cd3b2e8dfe5b1a710443d94ecc1e26b2d47c05033e60fdbdc8547e9e134a",
+      "engine_family": "createjs",
+      "control_profile": "mouse/click",
+      "orientation": "portrait",
+      "score_mode": "deterministic_dom",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 3,
+        "replace_heading_with": "Blind Task 03 (消除连连看)",
+        "opaque_dom_root_id": "ma-ood_503977710937",
+        "layouts_abstracted": 1,
+        "global_vars_abstracted": 0
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_4",
+      "game_id": "ood_slot_4",
+      "blind_alias": "ood_928c6973bbeb",
+      "desensitized_title_zh": "盲测槽位 #04 · 射击动作",
+      "desensitized_title_en": "Blind Task 04 (shooter)",
+      "category": "shooter",
+      "category_zh": "射击动作",
+      "source_pool": "tier_b_h5_catalog",
+      "source_ref": "h5-games/INDEX.json",
+      "source_id_commitment": "sha256:df86a6ed2f6356fb039de40c5cb29fb5b5f2642faf1fb66a60231961e74ca801",
+      "engine_family": "construct2",
+      "control_profile": "pointer",
+      "orientation": "landscape",
+      "score_mode": "deterministic_js",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 2,
+        "replace_heading_with": "Blind Task 04 (shooter)",
+        "opaque_dom_root_id": "ma-ood_928c6973bbeb",
+        "layouts_abstracted": 6,
+        "global_vars_abstracted": 24
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    },
+    {
+      "slot_id": "ood_slot_5",
+      "game_id": "ood_slot_5",
+      "blind_alias": "ood_0b2326f5feb4",
+      "desensitized_title_zh": "盲测槽位 #05 · 益智解谜",
+      "desensitized_title_en": "Blind Task 05 (puzzle)",
+      "category": "puzzle",
+      "category_zh": "益智解谜",
+      "source_pool": "tier_b_h5_catalog",
+      "source_ref": "h5-games/INDEX.json",
+      "source_id_commitment": "sha256:d33ef76ef0e95bbdcca80fc3cba4046d0ded6adea7e78412061c3ed79519e243",
+      "engine_family": "construct2",
+      "control_profile": "pointer",
+      "orientation": "landscape",
+      "score_mode": "deterministic_js",
+      "ocr_used": false,
+      "dom_redaction": {
+        "applied": true,
+        "strip_html_title": true,
+        "strip_meta_tags": [
+          "description",
+          "og:title",
+          "keywords"
+        ],
+        "strip_game_vars": [
+          "GAME_NAME",
+          "DESCRIPTION",
+          "REDIRECT_URL",
+          "IMAGE"
+        ],
+        "strip_brand_tokens_count": 2,
+        "replace_heading_with": "Blind Task 05 (puzzle)",
+        "opaque_dom_root_id": "ma-ood_0b2326f5feb4",
+        "layouts_abstracted": 0,
+        "global_vars_abstracted": 0
+      },
+      "isolated_from_core6": true,
+      "affects_core6_ratings": false,
+      "obs_tier": "ood_blind_monthly",
+      "rule_semver": "3.0.0"
+    }
+  ],
+  "core6_overlap_check": {
+    "checked_slots": 5,
+    "overlap_count": 0,
+    "passed": true
+  },
+  "prior_month_rotation_check": {
+    "prior_month": "2026-11",
+    "overlap_count": 0,
+    "passed": true
+  },
+  "dry_run": true
+}

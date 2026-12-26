@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "iteration": "motionarena-v2.1-motion-20261226",
+  "scope": "MotionArena v2.1 CodexRadar-inspired dynamic motion polish + 8-model AGY Ultra all-6-dim zero-API-cost Grand Tournament integration: 20-bucket Polar Telemetry Radar + range scrubber, 6-axis Hex Scope with 7.2s phase-synced sweep wedge + CSS :has() axis spotlight, vertical CSS odometer rollers, discrete segmented speed LEDs, per-row 84x22 SVG sparklines, Interactive JSONP Playback Theatre drawer with real inner_os/public_speech, #iq 6-dim heatmap + multi-batch hollow-dot trend chart with rule_semver caliber bands, and WWDC18 elastic nav underline.",
+  "problem_evidence": [
+    "After v2.0 shipped, live inspection of codexradar.com & deng.codexradar.com revealed rich dynamic telemetry patterns absent in v2.0: 20-bucket polar telemetry radar with range scrubber, sweeping 6-axis hex scope with :has() spotlight, vertical odometer digit rollers, segmented LED latency bars, per-row sparklines, and multi-batch hollow-dot IQ trend curves with vertical rule_semver caliber bands.",
+    "v2.0 replay drawer fell back to summary mode on JSONP shards emitting replay_timeline + inner_os/public_speech, and #iq heatmap populated only 1 of 6 columns due to single-dimension aggregation.",
+    "Visual inspection of initial v2.1 screenshots caught and fixed: (1) duplicate latency values in Stage table cells; (2) 8-model multi-winner badge overflow and missing match-level avg_latency_ms LED fallback in Polar Radar; (3) data/iq_health.json exceeding the 65KB size cap after expanding to 26 models x 6 dims."
+  ],
+  "components": [
+    {
+      "library": "Project",
+      "component": "CodexRadar Motion & Telemetry Primitives (Polar Radar, Hex Sweep Scope, Odometer, Segmented Speed LED, Sparkline, One-Shot Refresh Pulse)",
+      "source": "assets/codex-tones/we-media-colors.css",
+      "version": "2026-12-26",
+      "mode": "adapted",
+      "mechanism": "Pure CSS @property + vanilla JS classic IIFE engine (window.MotionArenaMotion v2.1.0) built strictly in Codex Gray Light + Carbon High-Contrast Dark with zero dark/military/olive/neon green tokens, prefers-reduced-motion support, document.hidden 0-RAF pause, and [data-fx-off] live motion toggle.",
+      "implementation": [
+        "js/codex-radar-motion.js",
+        "css/codex-motion-fx.css",
+        "css/codex-theme.css",
+        "index.html"
+      ],
+      "reason": "Ported live CodexRadar dynamic telemetry mechanics into MotionArena while preserving 100% file:// offline execution, zero ESM modules, and Codex Gray frameless aesthetics."
+    },
+    {
+      "library": "BoardUI",
+      "component": "Interactive JSONP Playback Theatre & 6-Dim Multi-Batch #iq Trend Panel",
+      "source": "references/design-workflow.md",
+      "version": "2.1",
+      "mode": "adapted",
+      "mechanism": "Non-modal Escape-closable replay theatre with Play/Pause/Prev/Next/1x-2x speed/turn scrubber/latency sparkline/actor filters rendering real inner_os and public_speech from lazy JSONP shards; #iq 26x6 dimension heatmap paired with multi-batch hollow-dot SVG trend chart, rule_semver caliber bands, aligned hover tooltips, and range/Y-axis switches.",
+      "implementation": [
+        "js/leaderboard-unified.js",
+        "js/iq-radar-panel.js",
+        "benchmark/iq_health_scorer.py"
+      ],
+      "reason": "Resolved v2.0 replay summary fallback and 5 empty #iq heatmap columns while delivering scannable multi-batch cognitive drift trends across all 26 benchmarked models."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "Verified via live 1440x900 Light/Dark, 768x900, 390x844, and 320x568 Playwright screenshots: Polar Radar, Stage Table with Odometer + Sparklines + Speed LEDs + Sweeping Hex Scope, and #iq Multi-Batch Trend + 6-Dim Heatmap establish crisp visual hierarchy without nested-box clutter."
+    },
+    {
+      "dimension": "visual_system",
+      "before": 1,
+      "after": 2,
+      "evidence": "Automated HSL zero-green audits across codex-motion-fx.css, codex-radar-motion.js, leaderboard-unified.js, iq-radar-panel.js, and live computed styles confirmed 0 dark/military/olive/neon green colors; WWDC18 180ms elastic nav underline and frameless toggles align with Codex Gray + Carbon Dark."
+    },
+    {
+      "dimension": "responsiveness",
+      "before": 1,
+      "after": 2,
+      "evidence": "All 4 viewports (1440x900, 768x900, 390x844, 320x568) verified scrollWidth === innerWidth with zero horizontal overflow, clean 8-model winner truncation in Polar Radar, and >=44px mobile touch targets across all V2 controls."
+    },
+    {
+      "dimension": "factual_integrity",
+      "before": 1,
+      "after": 2,
+      "evidence": "All 8 AGY Ultra models expanded to 6/6 full canonical dimensions via 10 real multi-agent games + 18 canary probes ($0.00 API cost); SSOT converged to 26 models / 96 matches / 96 JSONP replay shards / 94 populated #iq cells / 7 trend batches with 0 privacy leaks and 0 forbidden nicknames."
+    }
+  ],
+  "verification": [
+    {
+      "check": "Playwright CodexRadar Motion E2E (tests/e2e/codex-motion.spec.mjs --strict)",
+      "status": "PASS",
+      "evidence": "16/16 checks passed (PASS=16, SKIP=0, FAIL=0, exit 0) on both http://127.0.0.1:8788/#leaderboard and file://./index.html#leaderboard covering Polar Radar scrub, JSONP Playback Theatre, Odometer, Speed LEDs, Hex sweep + :has() spotlight + fx-off pause, #iq hollow-dot trend & 6-dim heatmap, and 4 viewports."
+    },
+    {
+      "check": "Mandatory L3 ui-kb audit --style-advisory across 5 live & file:// routes",
+      "status": "PASS",
+      "evidence": "All 5 routes (#leaderboard, #leaderboard?mode=radar&tab=iq, #connect, #studio, file://index.html#leaderboard) exited 0 with 0 hard failures across 1440x900, 768x900, 390x844, and 320x568."
+    },
+    {
+      "check": "Python & Node full regression + determinism + size gates",
+      "status": "PASS",
+      "evidence": "test_scorer.py (15/15) + test_scorer_and_iq.py (18/18) + test_iq_6dim.py (8/8, iq_health.json < 65KB, ssot-bundle.js < 256KB, bit-identical SHA-256) + M1/M2/M4/Top-8/Worker/CLI suites all PASS."
+    }
+  ],
+  "limitations": [
+    "Non-blocking ui-kb advisory notices remain on untouched legacy top8-media-studio.js buttons (36px mobile height) and 3-column .malu-bar-row progress tracks.",
+    "Optional community health overlay remains OFF by default unless toggled on by the user."
+  ]
+}

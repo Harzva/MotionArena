@@ -1,0 +1,690 @@
+{
+  "schema": "motionarena.s6_qa_report.v1",
+  "slice": "s6-debloat-portal",
+  "timestamp": "2026-12-26T07:43:16.542Z",
+  "node_test": {
+    "command": "node --test ./upgrade-v3/s6-debloat-portal/test_debloat_portal.mjs",
+    "exit_code": 0,
+    "summary": {
+      "tests": 16,
+      "suites": 5,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 431.087916
+    },
+    "stdout_tail": "✔ 2. 100% RAW_GAMES accounting & 0% reskin bloat (42.691959ms)\n▶ 3. Canonical S/B/D cardinality & schema rules\n  ✔ enforces tier cardinalities and 10 parent engines (2.028334ms)\n  ✔ enforces ZERO OCR score_mode and full v3 manifest + 5 actions on every tier_s entry (2.3295ms)\n  ✔ strictly quarantines h5-17 in tier_d (absent from tier_s and tier_b) (4.669625ms)\n✔ 3. Canonical S/B/D cardinality & schema rules (9.240542ms)\n▶ 4. 100% preset reachability & classic IIFE runtime contract\n  ✔ every folded RAW_GAMES variant ID is reachable inside parent_engines[].presets[] (4.983291ms)\n  ✔ js/v3-tiered-catalog.js is a classic IIFE with no ES module import/export (9.678417ms)\n  ✔ VM sandbox loads tiered_catalog_data.js + js/v3-tiered-catalog.js and returns every folded variant (26.460208ms)\n✔ 4. 100% preset reachability & classic IIFE runtime contract (41.497792ms)\n▶ 5. UI, Privacy & Standalone preview.html redlines\n  ✔ contains zero private paths or account names across shipped JSON/JS/HTML artifacts (20.169375ms)\n  ✔ contains zero dark green / military green / olive colors in v3-tiered-catalog.js and preview.html (6.48225ms)\n  ✔ contains zero opacity: 0 pre-hide declarations in preview.html and js/v3-tiered-catalog.js (5.001208ms)\n  ✔ preview.html is standalone: base64-only images, zero file://, zero external scripts, <= 1 visible search input (27.241792ms)\n✔ 5. UI, Privacy & Standalone preview.html redlines (59.062625ms)\nℹ tests 16\nℹ suites 5\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 431.087916"
+  },
+  "ui_kb_audit": {
+    "command": "<LOCAL_BIN> audit --url ./upgrade-v3/s6-debloat-portal/preview.html --style-advisory",
+    "exit_code": 0,
+    "json_exit_code": 0,
+    "summary_text": "PASS [1440x900] minimal_ui  0 on <main> (201 controls)\nPASS [1440x900] compact_layout  35 groups checked\nPASS [1440x900] overflow  {\"scrollWidth\":1440,\"innerWidth\":1440}\nPASS [1440x900] page_errors  none\nPASS [1440x900] lazy_iframe  0 visible iframe[loading=lazy]\nPASS [1440x900] search_boxes  1 visible search inputs\nPASS [1440x900] grid_orphan  no orphan card rows\nPASS [1440x900] broken_images  all visible images decoded\nPASS [1440x900] focus_visible  8 tab stops show a focus ring\nPASS [1440x900] canvas_sync_redraw  no visible canvas\nPASS [1440x900] iframe_non_blank  all visible iframes have content\nPASS [1440x900] hover_focus_guard  {\"checked\":7,\"hijacked\":false,\"by\":null}\nPASS [1440x900] css_prehide_opacity  no pre-hidden content blocks\nPASS [1440x900] placeholder_as_label  all visible inputs with placeholder are labeled\nPASS [1440x900] disabled_submit_btn  no unexplained disabled submit buttons\nPASS [1440x900] console_errors  0 unexpected\nPASS [768x900] minimal_ui  0 on <main> (201 controls)\nPASS [768x900] compact_layout  36 groups checked\nPASS [768x900] overflow  {\"scrollWidth\":768,\"innerWidth\":768}\nPASS [768x900] page_errors  none\nPASS [768x900] lazy_iframe  0 visible iframe[loading=lazy]\nPASS [768x900] search_boxes  1 visible search inputs\nPASS [768x900] grid_orphan  no orphan card rows\nPASS [768x900] broken_images  all visible images decoded\nPASS [768x900] focus_visible  8 tab stops show a focus ring\nPASS [768x900] canvas_sync_redraw  no visible canvas\nPASS [768x900] iframe_non_blank  all visible iframes have content\nPASS [768x900] hover_focus_guard  {\"checked\":7,\"hijacked\":false,\"by\":null}\nPASS [768x900] css_prehide_opacity  no pre-hidden content blocks\nPASS [768x900] placeholder_as_label  all visible inputs with placeholder are labeled\nPASS [768x900] disabled_submit_btn  no unexplained disabled submit buttons\nPASS [768x900] console_errors  0 unexpected\nPASS [390x844] minimal_ui  0 on <main> (201 controls)\nPASS [390x844] compact_layout  36 groups checked\nPASS [390x844] overflow  {\"scrollWidth\":390,\"innerWidth\":390}\nPASS [390x844] page_errors  none\nPASS [390x844] lazy_iframe  0 visible iframe[loading=lazy]\nPASS [390x844] search_boxes  1 visible search inputs\nPASS [390x844] grid_orphan  no orphan card rows\nPASS [390x844] broken_images  all visible images decoded\nPASS [390x844] focus_visible  8 tab stops show a focus ring\nPASS [390x844] canvas_sync_redraw  no visible canvas\nPASS [390x844] iframe_non_blank  all visible iframes have content\nPASS [390x844] hover_focus_guard  {\"checked\":7,\"hijacked\":false,\"by\":null}\nPASS [390x844] css_prehide_opacity  no pre-hidden content blocks\nPASS [390x844] placeholder_as_label  all visible inputs with placeholder are labeled\nPASS [390x844] touch_target_min  all visible primary controls >= 44px\nPASS [390x844] disabled_submit_btn  no unexplained disabled submit buttons\nPASS [390x844] console_errors  0 unexpected\nPASS runtime ./upgrade-v3/s6-debloat-portal/preview.html · hard failures: 0 · warnings: 0",
+    "stderr_text": "",
+    "parsed": {
+      "mode": "runtime",
+      "target": "./upgrade-v3/s6-debloat-portal/preview.html",
+      "runtime_status": "RUNTIME_VERIFIED",
+      "status": "PASS",
+      "hard_failures": [],
+      "warnings": [],
+      "checks": [
+        {
+          "scope": "1440x900",
+          "id": "minimal_ui",
+          "status": "PASS",
+          "evidence": "0 on <main> (201 controls)"
+        },
+        {
+          "scope": "1440x900",
+          "id": "compact_layout",
+          "status": "PASS",
+          "evidence": "35 groups checked"
+        },
+        {
+          "scope": "1440x900",
+          "id": "overflow",
+          "status": "PASS",
+          "evidence": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440
+          }
+        },
+        {
+          "scope": "1440x900",
+          "id": "page_errors",
+          "status": "PASS",
+          "evidence": "none"
+        },
+        {
+          "scope": "1440x900",
+          "id": "lazy_iframe",
+          "status": "PASS",
+          "evidence": "0 visible iframe[loading=lazy]"
+        },
+        {
+          "scope": "1440x900",
+          "id": "search_boxes",
+          "status": "PASS",
+          "evidence": "1 visible search inputs"
+        },
+        {
+          "scope": "1440x900",
+          "id": "grid_orphan",
+          "status": "PASS",
+          "evidence": "no orphan card rows"
+        },
+        {
+          "scope": "1440x900",
+          "id": "broken_images",
+          "status": "PASS",
+          "evidence": "all visible images decoded"
+        },
+        {
+          "scope": "1440x900",
+          "id": "focus_visible",
+          "status": "PASS",
+          "evidence": "8 tab stops show a focus ring"
+        },
+        {
+          "scope": "1440x900",
+          "id": "canvas_sync_redraw",
+          "status": "PASS",
+          "evidence": "no visible canvas"
+        },
+        {
+          "scope": "1440x900",
+          "id": "iframe_non_blank",
+          "status": "PASS",
+          "evidence": "all visible iframes have content"
+        },
+        {
+          "scope": "1440x900",
+          "id": "hover_focus_guard",
+          "status": "PASS",
+          "evidence": {
+            "checked": 7,
+            "hijacked": false,
+            "by": null
+          }
+        },
+        {
+          "scope": "1440x900",
+          "id": "css_prehide_opacity",
+          "status": "PASS",
+          "evidence": "no pre-hidden content blocks"
+        },
+        {
+          "scope": "1440x900",
+          "id": "placeholder_as_label",
+          "status": "PASS",
+          "evidence": "all visible inputs with placeholder are labeled"
+        },
+        {
+          "scope": "1440x900",
+          "id": "disabled_submit_btn",
+          "status": "PASS",
+          "evidence": "no unexplained disabled submit buttons"
+        },
+        {
+          "scope": "1440x900",
+          "id": "console_errors",
+          "status": "PASS",
+          "evidence": "0 unexpected"
+        },
+        {
+          "scope": "768x900",
+          "id": "minimal_ui",
+          "status": "PASS",
+          "evidence": "0 on <main> (201 controls)"
+        },
+        {
+          "scope": "768x900",
+          "id": "compact_layout",
+          "status": "PASS",
+          "evidence": "36 groups checked"
+        },
+        {
+          "scope": "768x900",
+          "id": "overflow",
+          "status": "PASS",
+          "evidence": {
+            "scrollWidth": 768,
+            "innerWidth": 768
+          }
+        },
+        {
+          "scope": "768x900",
+          "id": "page_errors",
+          "status": "PASS",
+          "evidence": "none"
+        },
+        {
+          "scope": "768x900",
+          "id": "lazy_iframe",
+          "status": "PASS",
+          "evidence": "0 visible iframe[loading=lazy]"
+        },
+        {
+          "scope": "768x900",
+          "id": "search_boxes",
+          "status": "PASS",
+          "evidence": "1 visible search inputs"
+        },
+        {
+          "scope": "768x900",
+          "id": "grid_orphan",
+          "status": "PASS",
+          "evidence": "no orphan card rows"
+        },
+        {
+          "scope": "768x900",
+          "id": "broken_images",
+          "status": "PASS",
+          "evidence": "all visible images decoded"
+        },
+        {
+          "scope": "768x900",
+          "id": "focus_visible",
+          "status": "PASS",
+          "evidence": "8 tab stops show a focus ring"
+        },
+        {
+          "scope": "768x900",
+          "id": "canvas_sync_redraw",
+          "status": "PASS",
+          "evidence": "no visible canvas"
+        },
+        {
+          "scope": "768x900",
+          "id": "iframe_non_blank",
+          "status": "PASS",
+          "evidence": "all visible iframes have content"
+        },
+        {
+          "scope": "768x900",
+          "id": "hover_focus_guard",
+          "status": "PASS",
+          "evidence": {
+            "checked": 7,
+            "hijacked": false,
+            "by": null
+          }
+        },
+        {
+          "scope": "768x900",
+          "id": "css_prehide_opacity",
+          "status": "PASS",
+          "evidence": "no pre-hidden content blocks"
+        },
+        {
+          "scope": "768x900",
+          "id": "placeholder_as_label",
+          "status": "PASS",
+          "evidence": "all visible inputs with placeholder are labeled"
+        },
+        {
+          "scope": "768x900",
+          "id": "disabled_submit_btn",
+          "status": "PASS",
+          "evidence": "no unexplained disabled submit buttons"
+        },
+        {
+          "scope": "768x900",
+          "id": "console_errors",
+          "status": "PASS",
+          "evidence": "0 unexpected"
+        },
+        {
+          "scope": "390x844",
+          "id": "minimal_ui",
+          "status": "PASS",
+          "evidence": "0 on <main> (201 controls)"
+        },
+        {
+          "scope": "390x844",
+          "id": "compact_layout",
+          "status": "PASS",
+          "evidence": "36 groups checked"
+        },
+        {
+          "scope": "390x844",
+          "id": "overflow",
+          "status": "PASS",
+          "evidence": {
+            "scrollWidth": 390,
+            "innerWidth": 390
+          }
+        },
+        {
+          "scope": "390x844",
+          "id": "page_errors",
+          "status": "PASS",
+          "evidence": "none"
+        },
+        {
+          "scope": "390x844",
+          "id": "lazy_iframe",
+          "status": "PASS",
+          "evidence": "0 visible iframe[loading=lazy]"
+        },
+        {
+          "scope": "390x844",
+          "id": "search_boxes",
+          "status": "PASS",
+          "evidence": "1 visible search inputs"
+        },
+        {
+          "scope": "390x844",
+          "id": "grid_orphan",
+          "status": "PASS",
+          "evidence": "no orphan card rows"
+        },
+        {
+          "scope": "390x844",
+          "id": "broken_images",
+          "status": "PASS",
+          "evidence": "all visible images decoded"
+        },
+        {
+          "scope": "390x844",
+          "id": "focus_visible",
+          "status": "PASS",
+          "evidence": "8 tab stops show a focus ring"
+        },
+        {
+          "scope": "390x844",
+          "id": "canvas_sync_redraw",
+          "status": "PASS",
+          "evidence": "no visible canvas"
+        },
+        {
+          "scope": "390x844",
+          "id": "iframe_non_blank",
+          "status": "PASS",
+          "evidence": "all visible iframes have content"
+        },
+        {
+          "scope": "390x844",
+          "id": "hover_focus_guard",
+          "status": "PASS",
+          "evidence": {
+            "checked": 7,
+            "hijacked": false,
+            "by": null
+          }
+        },
+        {
+          "scope": "390x844",
+          "id": "css_prehide_opacity",
+          "status": "PASS",
+          "evidence": "no pre-hidden content blocks"
+        },
+        {
+          "scope": "390x844",
+          "id": "placeholder_as_label",
+          "status": "PASS",
+          "evidence": "all visible inputs with placeholder are labeled"
+        },
+        {
+          "scope": "390x844",
+          "id": "touch_target_min",
+          "status": "PASS",
+          "evidence": "all visible primary controls >= 44px"
+        },
+        {
+          "scope": "390x844",
+          "id": "disabled_submit_btn",
+          "status": "PASS",
+          "evidence": "no unexplained disabled submit buttons"
+        },
+        {
+          "scope": "390x844",
+          "id": "console_errors",
+          "status": "PASS",
+          "evidence": "0 unexpected"
+        }
+      ],
+      "screenshots": []
+    }
+  },
+  "standalone_file_url_qa": {
+    "ok": true,
+    "isolated_temp_dir_files": [
+      "preview.html"
+    ],
+    "isolated_preview_bytes": 1370135,
+    "page_errors": [],
+    "console_errors": [],
+    "viewports": [
+      {
+        "label": "1440x900_light",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "screenshot": "<LOCAL_AGENT_HOME>",
+        "theme": "light",
+        "surface_bg": "rgb(255, 255, 255)",
+        "body_color": "rgb(78, 80, 82)",
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow_px": 0,
+        "overflow_ok": true,
+        "images": {
+          "total": 144,
+          "data_uri_ok": 144,
+          "broken": [],
+          "non_data_uri": []
+        },
+        "visible_search_inputs": 1,
+        "dark_green_hits": [],
+        "text_length": 8949
+      },
+      {
+        "label": "1440x900_dark",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "screenshot": "<LOCAL_AGENT_HOME>",
+        "theme": "dark",
+        "surface_bg": "rgb(17, 19, 21)",
+        "body_color": "rgb(209, 213, 219)",
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "overflow_px": 0,
+        "overflow_ok": true,
+        "images": {
+          "total": 144,
+          "data_uri_ok": 144,
+          "broken": [],
+          "non_data_uri": []
+        },
+        "visible_search_inputs": 1,
+        "dark_green_hits": [],
+        "text_length": 8949
+      },
+      {
+        "label": "768x900_light",
+        "viewport": {
+          "width": 768,
+          "height": 900
+        },
+        "screenshot": "<LOCAL_AGENT_HOME>",
+        "theme": "light",
+        "surface_bg": "rgb(255, 255, 255)",
+        "body_color": "rgb(78, 80, 82)",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "overflow_px": 0,
+        "overflow_ok": true,
+        "images": {
+          "total": 144,
+          "data_uri_ok": 144,
+          "broken": [],
+          "non_data_uri": []
+        },
+        "visible_search_inputs": 1,
+        "dark_green_hits": [],
+        "text_length": 8887
+      },
+      {
+        "label": "390x844_light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "screenshot": "<LOCAL_AGENT_HOME>",
+        "theme": "light",
+        "surface_bg": "rgb(255, 255, 255)",
+        "body_color": "rgb(78, 80, 82)",
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "overflow_px": 0,
+        "overflow_ok": true,
+        "images": {
+          "total": 144,
+          "data_uri_ok": 144,
+          "broken": [],
+          "non_data_uri": []
+        },
+        "visible_search_inputs": 1,
+        "dark_green_hits": [],
+        "text_length": 8887
+      },
+      {
+        "label": "320x568_light",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "screenshot": "<LOCAL_AGENT_HOME>",
+        "theme": "light",
+        "surface_bg": "rgb(255, 255, 255)",
+        "body_color": "rgb(78, 80, 82)",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow_px": 0,
+        "overflow_ok": true,
+        "images": {
+          "total": 144,
+          "data_uri_ok": 144,
+          "broken": [],
+          "non_data_uri": []
+        },
+        "visible_search_inputs": 1,
+        "dark_green_hits": [],
+        "text_length": 8887
+      }
+    ],
+    "interactive": {
+      "tier_s_5_actions": {
+        "ok": true,
+        "card_game_id": "pve_gomoku",
+        "button_count": 5,
+        "clicked": [
+          {
+            "kind": "play",
+            "label": "直玩 Play",
+            "sheet_visible": true,
+            "url_matches": true,
+            "sheet_title": "直玩 Play · 五子棋 9×9 人机对战",
+            "sheet_url": "/pve/?game=pve_gomoku"
+          },
+          {
+            "kind": "ai",
+            "label": "AI",
+            "sheet_visible": true,
+            "url_matches": true,
+            "sheet_title": "AI 观战 · 五子棋 9×9 人机对战",
+            "sheet_url": "index.html?view=arena&game=g121"
+          },
+          {
+            "kind": "ghost_pve",
+            "label": "幽灵 PvE",
+            "sheet_visible": true,
+            "url_matches": true,
+            "sheet_title": "幽灵 PvE · 五子棋 9×9 人机对战",
+            "sheet_url": "/pve/?game=pve_gomoku"
+          },
+          {
+            "kind": "bench",
+            "label": "评测 Bench",
+            "sheet_visible": true,
+            "url_matches": true,
+            "sheet_title": "评测 Bench · 五子棋 9×9 人机对战",
+            "sheet_url": "index.html?view=leaderboard"
+          },
+          {
+            "kind": "video",
+            "label": "视频 Video",
+            "sheet_visible": true,
+            "url_matches": true,
+            "sheet_title": "视频 Video · 五子棋 9×9 人机对战",
+            "sheet_url": "index.html?view=studio"
+          }
+        ]
+      },
+      "parent_engine_preset_switch": {
+        "ok": true,
+        "engine_selects_count": 10,
+        "engine_id": "tank",
+        "before_preset": "tank__g002",
+        "after_preset": "tank__g003",
+        "before_variant": "经典坦克大战 · 战损巷战重制 g002",
+        "after_variant": "钢铁堡垒攻坚战 g003",
+        "before_query": "?engine=tank&mode=tank&variant=classic__g002&game=g002",
+        "after_query": "?engine=tank&mode=tank&variant=fortress__g003&game=g003",
+        "after_launch_url": "index.html?engine=tank&mode=tank&variant=fortress__g003&game=g003",
+        "state_matches": true
+      },
+      "live_search_filter": {
+        "ok": true,
+        "before": {
+          "tier_s": 32,
+          "engines": 10,
+          "tier_b": 112
+        },
+        "filtered_doudizhu": {
+          "tier_s": 1,
+          "engines": 0,
+          "banner": "检索 “doudizhu”：Tier-S 1 · 母引擎预设 0 · Tier-B 0 · Tier-D 0 清空检索",
+          "stat": "1 项",
+          "has_doudizhu": true
+        },
+        "filtered_empty": {
+          "tier_s": 0,
+          "engines": 0,
+          "stat": "0 项",
+          "empty_notice": true
+        },
+        "restored": {
+          "tier_s": 32,
+          "engines": 10
+        }
+      },
+      "tier_b_expand": {
+        "ok": true,
+        "initially_open": false,
+        "expanded_open": true,
+        "rendered_item_count": 112,
+        "broken_images_in_tier_b": 0
+      },
+      "tier_d_ledger_and_jump": {
+        "drawer_found": true,
+        "drawer_visible": true,
+        "total_attr": 412,
+        "paged_rows": 60,
+        "all_expanded_rows": 412,
+        "visible_jump_buttons": 60,
+        "expected_tier_d": 412,
+        "ledger_count_ok": true,
+        "ledger_screenshot": "<LOCAL_AGENT_HOME>",
+        "jump_to_preset": {
+          "ok": true,
+          "target_engine_id": "tank",
+          "target_preset_id": "tank__g002",
+          "drawer_closed_after": true,
+          "select_value_after": "tank__g002",
+          "engine_highlighted": true,
+          "sheet_visible_after": true,
+          "state_selected_preset": "tank__g002"
+        },
+        "ok": true
+      },
+      "theme_toggle": {
+        "ok": true,
+        "before": {
+          "theme": "light",
+          "bg": "rgb(255, 255, 255)"
+        },
+        "after_dark": {
+          "theme": "dark",
+          "bg": "rgb(17, 19, 21)"
+        },
+        "after_restored": {
+          "theme": "light",
+          "bg": "rgb(255, 255, 255)"
+        }
+      }
+    }
+  },
+  "index_patch_verification": {
+    "ok": true,
+    "index_sha256_before": "1d3c4471c47e86c215f1b30dbf8ff75a332332104d485ea4606293da7a657666",
+    "index_sha256_after": "1d3c4471c47e86c215f1b30dbf8ff75a332332104d485ea4606293da7a657666",
+    "index_untouched": true,
+    "patch_target_sha256_match": true,
+    "trigger": "Click #worldRibbon button[data-eng=\"h5\"] + direct grid-less drawArcadeWorld/drawTankWorld probe",
+    "baseline_load_errors": 0,
+    "baseline_h5_click": {
+      "found": true,
+      "clicked": true,
+      "label": "🕹️ H5街机(60)"
+    },
+    "baseline_direct_probe": {
+      "drawArcadeWorld": "TypeError: Cannot read properties of undefined (reading '0')",
+      "drawTankWorld": "TypeError: Cannot read properties of undefined (reading '0')"
+    },
+    "baseline_has_target_error": true,
+    "patched_load_errors": 0,
+    "patched_h5_click": {
+      "found": true,
+      "clicked": true,
+      "label": "🕹️ H5街机(60)"
+    },
+    "patched_direct_probe": {
+      "drawArcadeWorld": "ok",
+      "drawTankWorld": "ok"
+    },
+    "patched_has_target_error": false,
+    "baseline_pageerrors": [
+      {
+        "name": "TypeError",
+        "message": "Cannot read properties of undefined (reading '0')",
+        "stack_top": "TypeError: Cannot read properties of undefined (reading '0')\n    at drawArcadeWorld (http://127.0.0.1:64137/index.html:20802:16)\n    at drawArena (http://127.0.0.1:64137/index.html:19230:12)\n    at frame (http://127.0.0.1:64137/index.html:27369:16)"
+      }
+    ],
+    "baseline_console_errors_count": 2,
+    "baseline_console_errors_sample": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Permissions policy violation: unload is not allowed in this document."
+    ],
+    "patched_pageerrors": [],
+    "patched_console_errors_count": 2,
+    "patched_console_errors_sample": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Permissions policy violation: unload is not allowed in this document."
+    ],
+    "patch_applied_info": {
+      "applied": [
+        {
+          "id": "draw-arena-h5-early-return",
+          "match_count": 1
+        },
+        {
+          "id": "draw-arcade-world-grid-guard",
+          "match_count": 1
+        },
+        {
+          "id": "draw-tank-world-grid-guard",
+          "match_count": 1
+        }
+      ],
+      "orig_bytes": 1862680,
+      "patched_bytes": 1862928
+    }
+  },
+  "screenshots": [
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>",
+    "<LOCAL_AGENT_HOME>"
+  ],
+  "all_gates_passed": true
+}

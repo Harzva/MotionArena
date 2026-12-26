@@ -1,0 +1,389 @@
+{
+  "schema": "motionarena.probe4_memory_stress.v1",
+  "measured_at": "2026-12-26T07:46:00.284Z",
+  "game_id": "waky-musket-brawl",
+  "architecture": "single_chromium_browser_n_isolated_contexts_with_per_context_renderer_processes",
+  "target_concurrency": 20,
+  "reached_concurrency": 20,
+  "stopped_early_reason": null,
+  "oom_guard_min_available_mb": 4096,
+  "host_memory_before": {
+    "total_mb": 32768,
+    "free_mb": 1664.6,
+    "available_reclaimable_mb": 10905.4,
+    "active_mb": 8979.1,
+    "wired_mb": 3986.6,
+    "purgeable_mb": 115.7
+  },
+  "host_memory_after": {
+    "total_mb": 32768,
+    "free_mb": 1987.4,
+    "available_reclaimable_mb": 10137.1,
+    "active_mb": 7175,
+    "wired_mb": 4100.6,
+    "purgeable_mb": 24.4
+  },
+  "min_observed_host_available_mb": 6222.3,
+  "browser_baseline_rss_mb": 281.94,
+  "browser_peak_rss_mb": 7238.56,
+  "browser_peak_delta_rss_mb": 6956.62,
+  "per_instance_incremental_mb": 347.83,
+  "per_instance_amortized_total_mb": 361.93,
+  "peak_process_count": 47,
+  "load_time_ms": {
+    "p50": 1169,
+    "p95": 1345,
+    "min": 1007,
+    "max": 1345
+  },
+  "success_count": 20,
+  "error_count": 0,
+  "byok_replay_worker_recommendation": {
+    "recommended_concurrency_cap": 2,
+    "rationale": "Each concurrent waky-musket-brawl Cocos context uses ~347.83 MB incremental RSS (amortized 361.93 MB total incl. browser/GPU), peak 7238.6 MB across 20 contexts with p95 load 1345 ms. Keep BYOK replay worker pool capped at 2 concurrent workers for host safety & frame stability."
+  },
+  "timeline": [
+    {
+      "active_contexts": 1,
+      "total_rss_mb": 805.7,
+      "rss_delta_mb": 523.76,
+      "per_context_mb": 523.76,
+      "process_count": 9,
+      "host_available_mb": 10649.9,
+      "last_load_ms": 1161
+    },
+    {
+      "active_contexts": 2,
+      "total_rss_mb": 1160.03,
+      "rss_delta_mb": 878.09,
+      "per_context_mb": 439.04,
+      "process_count": 11,
+      "host_available_mb": 10522.4,
+      "last_load_ms": 1345
+    },
+    {
+      "active_contexts": 3,
+      "total_rss_mb": 2011.73,
+      "rss_delta_mb": 1729.79,
+      "per_context_mb": 576.6,
+      "process_count": 13,
+      "host_available_mb": 10117.5,
+      "last_load_ms": 1007
+    },
+    {
+      "active_contexts": 4,
+      "total_rss_mb": 2845.02,
+      "rss_delta_mb": 2563.08,
+      "per_context_mb": 640.77,
+      "process_count": 15,
+      "host_available_mb": 10006.3,
+      "last_load_ms": 1037
+    },
+    {
+      "active_contexts": 5,
+      "total_rss_mb": 3819.31,
+      "rss_delta_mb": 3537.37,
+      "per_context_mb": 707.47,
+      "process_count": 17,
+      "host_available_mb": 10111.8,
+      "last_load_ms": 1153
+    },
+    {
+      "active_contexts": 6,
+      "total_rss_mb": 3624.03,
+      "rss_delta_mb": 3342.09,
+      "per_context_mb": 557.01,
+      "process_count": 19,
+      "host_available_mb": 9835.5,
+      "last_load_ms": 1289
+    },
+    {
+      "active_contexts": 7,
+      "total_rss_mb": 3705.77,
+      "rss_delta_mb": 3423.83,
+      "per_context_mb": 489.12,
+      "process_count": 21,
+      "host_available_mb": 9529.8,
+      "last_load_ms": 1169
+    },
+    {
+      "active_contexts": 8,
+      "total_rss_mb": 3945.84,
+      "rss_delta_mb": 3663.9,
+      "per_context_mb": 457.99,
+      "process_count": 23,
+      "host_available_mb": 9157.3,
+      "last_load_ms": 1264
+    },
+    {
+      "active_contexts": 9,
+      "total_rss_mb": 4284.13,
+      "rss_delta_mb": 4002.19,
+      "per_context_mb": 444.69,
+      "process_count": 25,
+      "host_available_mb": 8706.4,
+      "last_load_ms": 1141
+    },
+    {
+      "active_contexts": 10,
+      "total_rss_mb": 4795.75,
+      "rss_delta_mb": 4513.81,
+      "per_context_mb": 451.38,
+      "process_count": 27,
+      "host_available_mb": 7974.6,
+      "last_load_ms": 1182
+    },
+    {
+      "active_contexts": 11,
+      "total_rss_mb": 5209.34,
+      "rss_delta_mb": 4927.4,
+      "per_context_mb": 447.95,
+      "process_count": 29,
+      "host_available_mb": 7458.3,
+      "last_load_ms": 1307
+    },
+    {
+      "active_contexts": 12,
+      "total_rss_mb": 5027.78,
+      "rss_delta_mb": 4745.84,
+      "per_context_mb": 395.49,
+      "process_count": 31,
+      "host_available_mb": 7132.6,
+      "last_load_ms": 1057
+    },
+    {
+      "active_contexts": 13,
+      "total_rss_mb": 5155.09,
+      "rss_delta_mb": 4873.15,
+      "per_context_mb": 374.86,
+      "process_count": 33,
+      "host_available_mb": 6985.8,
+      "last_load_ms": 1032
+    },
+    {
+      "active_contexts": 14,
+      "total_rss_mb": 5375.72,
+      "rss_delta_mb": 5093.78,
+      "per_context_mb": 363.84,
+      "process_count": 35,
+      "host_available_mb": 6870.4,
+      "last_load_ms": 1082
+    },
+    {
+      "active_contexts": 15,
+      "total_rss_mb": 5744.23,
+      "rss_delta_mb": 5462.29,
+      "per_context_mb": 364.15,
+      "process_count": 37,
+      "host_available_mb": 6719.9,
+      "last_load_ms": 1052
+    },
+    {
+      "active_contexts": 16,
+      "total_rss_mb": 6138.22,
+      "rss_delta_mb": 5856.28,
+      "per_context_mb": 366.02,
+      "process_count": 39,
+      "host_available_mb": 6661.3,
+      "last_load_ms": 1117
+    },
+    {
+      "active_contexts": 17,
+      "total_rss_mb": 6650.13,
+      "rss_delta_mb": 6368.19,
+      "per_context_mb": 374.6,
+      "process_count": 41,
+      "host_available_mb": 6515.4,
+      "last_load_ms": 1201
+    },
+    {
+      "active_contexts": 18,
+      "total_rss_mb": 6940.47,
+      "rss_delta_mb": 6658.53,
+      "per_context_mb": 369.92,
+      "process_count": 43,
+      "host_available_mb": 6496.2,
+      "last_load_ms": 1263
+    },
+    {
+      "active_contexts": 19,
+      "total_rss_mb": 6767.38,
+      "rss_delta_mb": 6485.44,
+      "per_context_mb": 341.34,
+      "process_count": 45,
+      "host_available_mb": 6293.9,
+      "last_load_ms": 1232
+    },
+    {
+      "active_contexts": 20,
+      "total_rss_mb": 7238.56,
+      "rss_delta_mb": 6956.62,
+      "per_context_mb": 347.83,
+      "process_count": 47,
+      "host_available_mb": 6222.3,
+      "last_load_ms": 1298
+    }
+  ],
+  "instances": [
+    {
+      "idx": 1,
+      "ok": true,
+      "load_ms": 1161,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 2,
+      "ok": true,
+      "load_ms": 1345,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 3,
+      "ok": true,
+      "load_ms": 1007,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 4,
+      "ok": true,
+      "load_ms": 1037,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 5,
+      "ok": true,
+      "load_ms": 1153,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 6,
+      "ok": true,
+      "load_ms": 1289,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 7,
+      "ok": true,
+      "load_ms": 1169,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 8,
+      "ok": true,
+      "load_ms": 1264,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 9,
+      "ok": true,
+      "load_ms": 1141,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 10,
+      "ok": true,
+      "load_ms": 1182,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 11,
+      "ok": true,
+      "load_ms": 1307,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 12,
+      "ok": true,
+      "load_ms": 1057,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 13,
+      "ok": true,
+      "load_ms": 1032,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 14,
+      "ok": true,
+      "load_ms": 1082,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 15,
+      "ok": true,
+      "load_ms": 1052,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 16,
+      "ok": true,
+      "load_ms": 1117,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 17,
+      "ok": true,
+      "load_ms": 1201,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 18,
+      "ok": true,
+      "load_ms": 1263,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 19,
+      "ok": true,
+      "load_ms": 1232,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    },
+    {
+      "idx": 20,
+      "ok": true,
+      "load_ms": 1298,
+      "bridge_ready": true,
+      "page_errors": 0,
+      "error": null
+    }
+  ]
+}

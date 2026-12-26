@@ -1,0 +1,118 @@
+{
+  "schema": "motionarena.magpie_sweep_summary.v1",
+  "generated_at": "2026-12-26T07:42:56.109Z",
+  "provider": "magpie_gateway",
+  "rule_semver": "3.0.0",
+  "obs_tier": "tier0_official",
+  "dollar_cap_usd": 2.5,
+  "dollar_cap_tripped": false,
+  "total_usd_est": 0.456547,
+  "total_tokens_in": 175799,
+  "total_tokens_out": 178792,
+  "core6_rows": 168,
+  "harness_rows": 72,
+  "ood5_rows": 30,
+  "compliance_models_tested": 6,
+  "models_tested": [
+    "Qwen4-Max",
+    "GLM-5.4",
+    "DeepSeek-V4.1-Flash",
+    "DeepSeek-V4-Pro",
+    "Qwen3.8-Max",
+    "Qwen3.8-Flash"
+  ],
+  "games_covered": [
+    "magic_tower",
+    "waky_musket_brawl",
+    "rails",
+    "caravan",
+    "doudizhu",
+    "sealed_bid",
+    "qipashuo"
+  ],
+  "harness_games_covered": [
+    "magic_tower",
+    "waky_musket_brawl",
+    "rails",
+    "doudizhu",
+    "sealed_bid",
+    "qipashuo"
+  ],
+  "harnesses_covered": [
+    "zero_shot",
+    "react",
+    "workflow",
+    "plan_exec",
+    "reflexion",
+    "code_as_policy"
+  ],
+  "harness_anchors": [
+    "DeepSeek-V4.1-Flash",
+    "Qwen3.8-Flash"
+  ],
+  "model_stats": {
+    "GLM-5.4": {
+      "matches": 28,
+      "avg_score_norm": 56.85,
+      "tokens_in": 18013,
+      "tokens_out": 2266,
+      "avg_wall_ms": 2446,
+      "usd_est": 0.031004,
+      "compliance_passed": 3,
+      "compliance_total": 3
+    },
+    "DeepSeek-V4.1-Flash": {
+      "matches": 28,
+      "avg_score_norm": 53.45,
+      "tokens_in": 19719,
+      "tokens_out": 16558,
+      "avg_wall_ms": 5373,
+      "usd_est": 0.012891,
+      "compliance_passed": 3,
+      "compliance_total": 3
+    },
+    "Qwen4-Max": {
+      "matches": 28,
+      "avg_score_norm": 57.74,
+      "tokens_in": 19167,
+      "tokens_out": 13310,
+      "avg_wall_ms": 9288,
+      "usd_est": 0.083516,
+      "compliance_passed": 3,
+      "compliance_total": 3
+    },
+    "Qwen3.8-Flash": {
+      "matches": 28,
+      "avg_score_norm": 58.2,
+      "tokens_in": 20395,
+      "tokens_out": 18631,
+      "avg_wall_ms": 7618,
+      "usd_est": 0.009422,
+      "compliance_passed": 3,
+      "compliance_total": 3
+    },
+    "DeepSeek-V4-Pro": {
+      "matches": 28,
+      "avg_score_norm": 54.07,
+      "tokens_in": 18650,
+      "tokens_out": 31128,
+      "avg_wall_ms": 23556,
+      "usd_est": 0.073944,
+      "compliance_passed": 3,
+      "compliance_total": 3
+    },
+    "Qwen3.8-Max": {
+      "matches": 28,
+      "avg_score_norm": 63.16,
+      "tokens_in": 20189,
+      "tokens_out": 24114,
+      "avg_wall_ms": 19803,
+      "usd_est": 0.185062,
+      "compliance_passed": 3,
+      "compliance_total": 3
+    }
+  },
+  "error_count": 0,
+  "errors": [],
+  "privacy_clean": true
+}

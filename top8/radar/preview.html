@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MotionArena · 激进诚实雷达与帕累托</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23191C1D'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --p-canvas: #FFFFFF;
+      --p-surface: #F9F9F9;
+      --p-hover: #F3F3F3;
+      --p-selected: #EEEFEF;
+      --p-line: #E5E7EB;
+      --p-title: #202123;
+      --p-body: #4E5052;
+      --p-muted: #646669;
+      --p-cta-bg: #191C1D;
+      --p-cta-ink: #FFFFFF;
+      --p-cta-hover: #343839;
+      --p-focus: #2563EB;
+    }
+
+    html[data-theme="dark"] {
+      --p-canvas: #111315;
+      --p-surface: #181B1F;
+      --p-hover: #22262C;
+      --p-selected: #2B3038;
+      --p-line: #2A2F37;
+      --p-title: #F3F4F6;
+      --p-body: #C9CDD2;
+      --p-muted: #9CA3AF;
+      --p-cta-bg: #F3F4F6;
+      --p-cta-ink: #111315;
+      --p-cta-hover: #E5E7EB;
+      --p-focus: #60A5FA;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--p-canvas);
+      color: var(--p-body);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    .p-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+    }
+
+    .p-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--p-canvas);
+      border-bottom: 1px solid var(--p-line);
+      padding: 10px 0;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .p-brand {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .p-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--p-title);
+    }
+
+    .p-meta {
+      font-size: 12px;
+      color: var(--p-muted);
+    }
+
+    .p-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p-btn {
+      appearance: none;
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      color: var(--p-body);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.25;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .p-btn:hover {
+      background: var(--p-hover);
+      color: var(--p-title);
+    }
+
+    .p-btn:focus-visible {
+      outline: 2px solid var(--p-focus);
+      outline-offset: 2px;
+    }
+
+    .p-btn-primary {
+      background: var(--p-cta-bg);
+      color: var(--p-cta-ink);
+      font-weight: 600;
+    }
+
+    .p-btn-primary:hover {
+      background: var(--p-cta-hover);
+      color: var(--p-cta-ink);
+    }
+
+    .p-main {
+      width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .p-shell {
+        padding: 0 12px 24px;
+      }
+
+      .p-header {
+        padding: 8px 0;
+        margin-bottom: 12px;
+      }
+
+      .p-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      .p-title {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="p-shell">
+    <header class="p-header">
+      <div class="p-brand">
+        <h1 class="p-title">MotionArena · 激进诚实雷达与帕累托</h1>
+        <span class="p-meta">Slice S2 · 3 档前沿 · 双时钟守护</span>
+      </div>
+      <div class="p-actions">
+        <button type="button" class="p-btn" id="theme-toggle" aria-pressed="false">深色</button>
+        <button type="button" class="p-btn p-btn-primary" id="export-snapshot">导出快照</button>
+      </div>
+    </header>
+    <main class="p-main" id="radar-mount"></main>
+  </div>
+
+  <script src="./radar_data.js"></script>
+  <script src="../../js/top8-radar-pareto.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var htmlEl = document.documentElement;
+      var mountEl = document.getElementById("radar-mount");
+      var themeBtn = document.getElementById("theme-toggle");
+      var exportBtn = document.getElementById("export-snapshot");
+
+      var currentTheme = htmlEl.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      var widget = window.MotionArenaTop8 && window.MotionArenaTop8.radar
+        ? window.MotionArenaTop8.radar.mount(mountEl, { theme: currentTheme })
+        : null;
+
+      function syncThemeBtn() {
+        var isDark = currentTheme === "dark";
+        themeBtn.textContent = isDark ? "浅色" : "深色";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", isDark ? "切换到浅色模式" : "切换到深色模式");
+      }
+
+      syncThemeBtn();
+
+      themeBtn.addEventListener("click", function () {
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", currentTheme);
+        if (widget && typeof widget.setTheme === "function") {
+          widget.setTheme(currentTheme);
+        }
+        syncThemeBtn();
+      });
+
+      exportBtn.addEventListener("click", function () {
+        var snap = widget && typeof widget.getSnapshot === "function"
+          ? widget.getSnapshot()
+          : { exported_at: new Date().toISOString(), payload: (window.MotionArenaTop8Data && window.MotionArenaTop8Data.radar) || null };
+        var blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "motionarena-radar-snapshot.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+{
+  "schema": "motionarena.s4_qa_report.v1",
+  "generated_at": "2026-12-26T08:12:00.000Z",
+  "verifier": "s4-qa",
+  "status": "PASS",
+  "test_suite": {
+    "command": "node --test upgrade-v3/s4-bench-harness/test_bench_v3.mjs",
+    "exit_code": 0,
+    "suites": 8,
+    "total_tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "duration_ms": 8392.6
+  },
+  "metrics": {
+    "verified_models": 10,
+    "total_official_models": 11,
+    "unverified_models": [
+      {
+        "model_id": "Claude Sonnet 5.5",
+        "rd": 35.36,
+        "compliance_probes_passed": 2,
+        "compliance_probes_total": 3,
+        "reason": "Honest miss on determinism compliance probe (not re-rolled)"
+      }
+    ],
+    "verified_rd_range": [35.18, 36.21],
+    "rd_threshold": 55,
+    "core6_games": [
+      "magic_tower",
+      "waky_musket_brawl",
+      "rails",
+      "doudizhu",
+      "sealed_bid",
+      "qipashuo"
+    ],
+    "core6_ocr_count": 0,
+    "realtime_quantum_ticks": 12,
+    "harness_cells": 144,
+    "harness_games_count": 6,
+    "harness_types": [
+      "zero_shot",
+      "react",
+      "workflow",
+      "plan_exec",
+      "reflexion",
+      "code_as_policy"
+    ],
+    "harness_anchors": [
+      "Claude Sonnet 5.5",
+      "DeepSeek-V4.1-Flash",
+      "Gemini-4-Neon",
+      "Qwen3.8-Flash"
+    ],
+    "pareto_frontier_models": [
+      "Gemini-4-Carbon",
+      "Claude Sonnet 5.5",
+      "Claude Opus 5.5",
+      "DeepSeek-V4.1-Flash",
+      "GLM-5.4"
+    ],
+    "total_live_calls": 642,
+    "total_tokens": 430370,
+    "total_usd_est": 0.433837,
+    "contamination_counts": {
+      "cross_obs_tier": 0,
+      "cross_rule_semver": 0,
+      "byok_in_official": 0,
+      "byok_in_iq_radar": 0,
+      "ood5_in_core6": 0,
+      "ocr_games_in_core6": 0,
+      "privacy_leaks": 0,
+      "forbidden_nicknames_found": 0
+    },
+    "ui_kb_exit_code": 0,
+    "ui_kb_status": "PASS",
+    "ui_kb_viewports_tested": ["1440x900", "768x900", "390x844", "320x568"],
+    "ui_kb_checks_count": 66,
+    "ui_kb_hard_failures": 0,
+    "ui_kb_warnings": 0
+  },
+  "probe3_audit": {
+    "decision": "MOVE_WAKR_TO_EXHIBITION_ASSIGN_RAILS_SLOT3",
+    "slot3_game_id": "rails",
+    "avg_tokens_per_match_projected_q12_1p": 192502,
+    "threshold_tokens": 80000,
+    "measured_per_step_tokens": 855.6,
+    "measured_live_calls": 85,
+    "score_spread": 13.83,
+    "consistent_across_manifest_and_leaderboard": true
+  },
+  "pulse_audit": {
+    "rotation_month": "2026-12",
+    "ood5_desensitized_slots": 5,
+    "ood5_core6_overlap": 0,
+    "ood5_isolated_records": 30,
+    "weekly_iq_canary_status_counts": {
+      "PASS": 7,
+      "WARN": 1,
+      "VERSION_SHIFT": 0,
+      "DRIFT": 0
+    },
+    "weekly_byok_leaked": 0,
+    "hygiene_dry_run": true,
+    "hygiene_deleted_files": 0,
+    "hygiene_protected_total": 18
+  },
+  "routes_audit": {
+    "endpoints_verified_200_json_scrubbed": [
+      "/api/v3/bench/leaderboard",
+      "/api/v3/bench/core6",
+      "/api/v3/bench/ood5",
+      "/api/v3/bench/harness-matrix",
+      "/api/v3/bench/pareto",
+      "/api/v3/bench/byok",
+      "/api/v3/bench/probe3",
+      "/api/v3/bench/pulse",
+      "/api/v3/bench/health"
+    ],
+    "unknown_route_passthrough_false": true
+  },
+  "adversarial_unit_tests": {
+    "validateZeroContamination_catches_all_5_vectors_and_ocr": true,
+    "partitionRecordsByTrack_isolates_byok_and_rejects_mismatches": true,
+    "evaluateVerifiedGate_enforces_rd_compliance_tier_official_byok": true,
+    "computePareto3D_rejects_20x_token_burn_and_dominated_points": true,
+    "computeGlicko2Ratings_decreases_rd_and_orders_winner_above_loser": true,
+    "idempotent_eval_runner_resume_dedup_iso_apm_and_dollar_cap_breaker": true
+  },
+  "off_limits_clean": true,
+  "off_limits_files_verified_sha256": [
+    "benchmark/benchmark_suite.v1.json",
+    "benchmark/leaderboard.json",
+    "benchmark/leaderboard_data.js",
+    "index.html",
+    "js/ssot-bundle.js"
+  ],
+  "visual_spot_check": {
+    "screenshots_inspected": [
+      "v3_core6_light_1440.png",
+      "v3_core6_dark_1440.png",
+      "v3_pareto_light_1440.png",
+      "v3_harness_light_1440.png",
+      "v3_core6_390.png",
+      "v3_core6_320.png"
+    ],
+    "codex_gray_light_and_carbon_dark_ok": true,
+    "zero_dark_green_or_military_green": true,
+    "zero_horizontal_overflow": true,
+    "advisory_notes": [
+      "Non-blocking polish: in v3_pareto_light_1440.png, the dashed Pareto frontier segment passes behind the white-haloed DeepSeek-V4.1-Flash label (still legible).",
+      "Honesty note: Ultra CLI does not return raw token counts, so Ultra rows are transparently flagged tokens_exact=false.",
+      "Honesty note: 2026-12 OOD-5 single-step tasks saturated at 100.0 across all 6 tested Magpie models; recommend harder multi-step rotation for 2027-01."
+    ]
+  }
+}

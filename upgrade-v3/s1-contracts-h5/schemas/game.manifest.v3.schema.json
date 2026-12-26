@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://motionarena.dev/schemas/game.manifest.v3.schema.json",
+  "title": "MotionArena Game Manifest v3",
+  "description": "Canonical game cartridge manifest for MotionArena v3 (One Cartridge, Four Unlocks). Enforces NO OCR score_mode for tier_s, Core-6, and PvE games.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "game_id",
+    "title_zh",
+    "title_en",
+    "tier",
+    "rule_semver",
+    "adapter_type",
+    "source",
+    "decision_quantum_ticks",
+    "max_decision_steps",
+    "score_mode",
+    "replay_capture_mode",
+    "pve_mode",
+    "entry_url",
+    "thumb_url",
+    "gate_probes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "motionarena.game_manifest.v3",
+      "description": "Schema discriminator."
+    },
+    "game_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Stable lowercase slug identifying the game cartridge."
+    },
+    "title_zh": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "title_en": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["tier_s", "tier_b", "tier_d"],
+      "description": "Quality/audit tier. tier_s requires deterministic JS/DOM or node_authoritative scoring (never OCR or blind)."
+    },
+    "rule_semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "adapter_type": {
+      "type": "string",
+      "enum": ["node_turn", "universal_h5"]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["botstudio", "pve_bespoke", "vault_nas", "h5_c2", "native_parent"]
+    },
+    "decision_quantum_ticks": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 12,
+      "description": "Iso-APM lockstep decision quantum in 60Hz ticks (default 12 = 200ms, APM <= 5/s)."
+    },
+    "max_decision_steps": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 180,
+      "description": "Maximum decision steps per benchmark episode (default 180)."
+    },
+    "score_mode": {
+      "type": "string",
+      "enum": [
+        "deterministic_js",
+        "deterministic_dom",
+        "node_authoritative",
+        "blind_entertainment"
+      ],
+      "description": "Scoring extraction mode. OCR is permanently disallowed in v3."
+    },
+    "replay_capture_mode": {
+      "type": "string",
+      "enum": ["deterministic_resim", "lockstep_frame_stream"]
+    },
+    "pve_mode": {
+      "type": "string",
+      "enum": ["turn_based_authoritative", "same_seed_ghost_score_attack", "none"]
+    },
+    "entry_url": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "pattern": "^/(Users|Volumes)/"
+      },
+      "description": "Relative public entry URL (e.g., /vault/<game_id>/index.html)."
+    },
+    "thumb_url": {
+      "type": "string",
+      "not": {
+        "pattern": "^/(Users|Volumes)/"
+      },
+      "description": "Relative public thumbnail URL (e.g., /vault-thumbs/<game_id>.jpg or /catalog/thumbs/<game_id>.jpg)."
+    },
+    "gate_probes": {
+      "$ref": "#/$defs/gateProbes"
+    },
+    "bridge_version": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "string"
+    },
+    "genre": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "is_core6": {
+      "type": "boolean"
+    },
+    "core6": {
+      "type": "boolean"
+    },
+    "quarantined": {
+      "type": "boolean"
+    },
+    "quarantine_reason": {
+      "type": "string"
+    },
+    "quarantine_ref": {
+      "type": "string",
+      "not": {
+        "pattern": "^/(Users|Volumes)/"
+      }
+    },
+    "c2_compat": {
+      "type": "boolean"
+    },
+    "coop_coep": {
+      "type": "boolean"
+    },
+    "score_label": {
+      "type": "string"
+    },
+    "source_pack": {
+      "type": "string"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "canvas": {
+      "type": "object",
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "tier": { "const": "tier_s" } },
+        "required": ["tier"]
+      },
+      "then": {
+        "properties": {
+          "score_mode": {
+            "enum": ["deterministic_js", "deterministic_dom", "node_authoritative"]
+          },
+          "thumb_url": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": { "is_core6": { "const": true } },
+            "required": ["is_core6"]
+          },
+          {
+            "properties": { "core6": { "const": true } },
+            "required": ["core6"]
+          },
+          {
+            "properties": {
+              "tags": {
+                "contains": {
+                  "type": "string",
+                  "pattern": "^[Cc]ore-?6$"
+                }
+              }
+            },
+            "required": ["tags"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "score_mode": {
+            "enum": ["deterministic_js", "deterministic_dom", "node_authoritative"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": { "source": { "const": "pve_bespoke" } },
+            "required": ["source"]
+          },
+          {
+            "properties": { "pve_mode": { "const": "turn_based_authoritative" } },
+            "required": ["pve_mode"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "score_mode": {
+            "enum": ["deterministic_js", "deterministic_dom", "node_authoritative"]
+          }
+        }
+      }
+    },
+    {
+      "not": {
+        "properties": {
+          "score_mode": {
+            "type": "string",
+            "pattern": "[Oo][Cc][Rr]"
+          }
+        },
+        "required": ["score_mode"]
+      }
+    }
+  ],
+  "$defs": {
+    "gateProbes": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "load_ok",
+        "clock_drift_ms",
+        "prng_seeded",
+        "input_ok",
+        "telemetry_hook"
+      ],
+      "properties": {
+        "load_ok": {
+          "type": "boolean"
+        },
+        "clock_drift_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "prng_seeded": {
+          "type": "boolean"
+        },
+        "input_ok": {
+          "type": "boolean"
+        },
+        "telemetry_hook": {
+          "type": "boolean"
+        },
+        "load_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pause_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pageerror_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "determinism_ssim": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

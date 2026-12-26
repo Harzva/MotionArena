@@ -1,0 +1,1700 @@
+/* ==========================================================================
+   MotionArena v2.1 — CodexRadar Motion Physics & Telemetry Primitives
+   File: css/codex-motion-fx.css
+   Color policy: Codex Gray Light / Carbon High-Contrast Dark neutrals +
+   Steel Blue, Indigo, Violet, Amber, Crimson. Zero hues in 70..165 deg.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Registered Custom Property for One-Shot Refresh Pulse
+   -------------------------------------------------------------------------- */
+@property --ma-sfx-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* --------------------------------------------------------------------------
+   1. Scoped Semantic Motion Tokens (Aligned with css/codex-theme.css)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"],
+html[data-theme="light"] {
+  /* Palette accents (WCAG AA checked; zero green tones) */
+  --ma-fx-blue: #2563EB;
+  --ma-fx-blue-ink: #1D4ED8;
+  --ma-fx-blue-soft: rgba(37, 99, 235, 0.10);
+  --ma-fx-blue-glow: rgba(37, 99, 235, 0.24);
+
+  --ma-fx-indigo: #4F46E5;
+  --ma-fx-indigo-ink: #4338CA;
+  --ma-fx-indigo-soft: rgba(79, 70, 229, 0.10);
+
+  --ma-fx-violet: #7C3AED;
+  --ma-fx-violet-ink: #6D28D9;
+  --ma-fx-violet-soft: rgba(124, 58, 237, 0.10);
+
+  --ma-fx-amber: #B45309;
+  --ma-fx-amber-ink: #92400E;
+  --ma-fx-amber-soft: rgba(180, 83, 9, 0.11);
+
+  --ma-fx-crimson: #A33131;
+  --ma-fx-crimson-ink: #991B1B;
+  --ma-fx-crimson-soft: rgba(163, 49, 49, 0.10);
+
+  --ma-fx-neutral: #646669;
+  --ma-fx-neutral-ink: #4E5052;
+  --ma-fx-neutral-soft: #EEEFEF;
+
+  /* Surfaces & text (bridge cleanly to codex-theme.css) */
+  --ma-fx-bg: var(--ma-bg, #FFFFFF);
+  --ma-fx-surface: var(--ma-surface, #F9F9F9);
+  --ma-fx-surface-alt: var(--ma-surface-alt, #F3F3F3);
+  --ma-fx-hover: var(--ma-hover, #F3F3F3);
+  --ma-fx-selected: var(--ma-selected, #EEEFEF);
+  --ma-fx-heading: var(--ma-heading, #202123);
+  --ma-fx-ink: var(--ma-ink, #4E5052);
+  --ma-fx-muted: var(--ma-muted, #646669);
+  --ma-fx-line: var(--ma-line, rgba(32, 33, 35, 0.10));
+  --ma-fx-line-strong: var(--ma-line-strong, rgba(32, 33, 35, 0.18));
+  --ma-fx-focus: var(--ma-focus, #2563EB);
+  --ma-fx-cta-bg: var(--ma-cta-bg, #191C1D);
+  --ma-fx-cta-hover: var(--ma-cta-hover, #343839);
+  --ma-fx-cta-ink: var(--ma-cta-ink, #FFFFFF);
+
+  /* Geometry, grids, ticks & sweep */
+  --ma-fx-grid: rgba(32, 33, 35, 0.11);
+  --ma-fx-grid-strong: rgba(32, 33, 35, 0.22);
+  --ma-fx-tick: rgba(32, 33, 35, 0.24);
+  --ma-fx-tick-major: rgba(32, 33, 35, 0.52);
+  --ma-fx-median: rgba(78, 80, 82, 0.58);
+  --ma-fx-sweep-a: rgba(37, 99, 235, 0.22);
+  --ma-fx-sweep-b: rgba(79, 70, 229, 0.02);
+  --ma-fx-sweep-line: rgba(37, 99, 235, 0.64);
+  --ma-fx-poly-fill: rgba(37, 99, 235, 0.14);
+  --ma-fx-poly-stroke: #2563EB;
+  --ma-fx-wedge-fill: rgba(37, 99, 235, 0.10);
+  --ma-fx-wedge-stroke: rgba(37, 99, 235, 0.34);
+  --ma-fx-led-off: rgba(32, 33, 35, 0.11);
+  --ma-fx-spoke-empty: rgba(32, 33, 35, 0.16);
+  --ma-fx-pulse-sync: rgba(37, 99, 235, 0.26);
+  --ma-fx-pulse-up: rgba(124, 58, 237, 0.26);
+  --ma-fx-pulse-down: rgba(163, 49, 49, 0.24);
+  --ma-fx-scrubber-track: rgba(32, 33, 35, 0.14);
+
+  /* Timing */
+  --ma-fx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ma-fx-odo-dur: 320ms;
+  --ma-fx-led-dur: 360ms;
+  --ma-fx-sweep-dur: 7.2s;
+  --ma-fx-pulse-dur: 680ms;
+}
+
+[data-theme="dark"],
+html[data-theme="dark"],
+html.dark:not([data-theme="light"]) {
+  --ma-fx-blue: #60A5FA;
+  --ma-fx-blue-ink: #93C5FD;
+  --ma-fx-blue-soft: rgba(96, 165, 250, 0.16);
+  --ma-fx-blue-glow: rgba(96, 165, 250, 0.32);
+
+  --ma-fx-indigo: #818CF8;
+  --ma-fx-indigo-ink: #A5B4FC;
+  --ma-fx-indigo-soft: rgba(129, 140, 248, 0.17);
+
+  --ma-fx-violet: #A78BFA;
+  --ma-fx-violet-ink: #C4B5FD;
+  --ma-fx-violet-soft: rgba(167, 139, 250, 0.17);
+
+  --ma-fx-amber: #FBBF24;
+  --ma-fx-amber-ink: #FCD34D;
+  --ma-fx-amber-soft: rgba(251, 191, 36, 0.16);
+
+  --ma-fx-crimson: #F87171;
+  --ma-fx-crimson-ink: #FCA5A5;
+  --ma-fx-crimson-soft: rgba(248, 113, 113, 0.18);
+
+  --ma-fx-neutral: #9CA3AF;
+  --ma-fx-neutral-ink: #D1D5DB;
+  --ma-fx-neutral-soft: #1E232B;
+
+  --ma-fx-bg: var(--ma-bg, #0B0D10);
+  --ma-fx-surface: var(--ma-surface, #14171C);
+  --ma-fx-surface-alt: var(--ma-surface-alt, #1A1E25);
+  --ma-fx-hover: var(--ma-hover, #1E232B);
+  --ma-fx-selected: var(--ma-selected, #252B35);
+  --ma-fx-heading: var(--ma-heading, #F3F4F6);
+  --ma-fx-ink: var(--ma-ink, #D1D5DB);
+  --ma-fx-muted: var(--ma-muted, #9CA3AF);
+  --ma-fx-line: var(--ma-line, rgba(243, 244, 246, 0.12));
+  --ma-fx-line-strong: var(--ma-line-strong, rgba(243, 244, 246, 0.22));
+  --ma-fx-focus: var(--ma-focus, #60A5FA);
+  --ma-fx-cta-bg: var(--ma-cta-bg, #F3F4F6);
+  --ma-fx-cta-hover: var(--ma-cta-hover, #FFFFFF);
+  --ma-fx-cta-ink: var(--ma-cta-ink, #0B0D10);
+
+  --ma-fx-grid: rgba(243, 244, 246, 0.13);
+  --ma-fx-grid-strong: rgba(243, 244, 246, 0.25);
+  --ma-fx-tick: rgba(243, 244, 246, 0.26);
+  --ma-fx-tick-major: rgba(243, 244, 246, 0.58);
+  --ma-fx-median: rgba(209, 213, 219, 0.54);
+  --ma-fx-sweep-a: rgba(96, 165, 250, 0.28);
+  --ma-fx-sweep-b: rgba(129, 140, 248, 0.03);
+  --ma-fx-sweep-line: rgba(96, 165, 250, 0.80);
+  --ma-fx-poly-fill: rgba(96, 165, 250, 0.18);
+  --ma-fx-poly-stroke: #60A5FA;
+  --ma-fx-wedge-fill: rgba(96, 165, 250, 0.15);
+  --ma-fx-wedge-stroke: rgba(96, 165, 250, 0.45);
+  --ma-fx-led-off: rgba(243, 244, 246, 0.13);
+  --ma-fx-spoke-empty: rgba(243, 244, 246, 0.16);
+  --ma-fx-pulse-sync: rgba(96, 165, 250, 0.30);
+  --ma-fx-pulse-up: rgba(167, 139, 250, 0.30);
+  --ma-fx-pulse-down: rgba(248, 113, 113, 0.28);
+  --ma-fx-scrubber-track: rgba(243, 244, 246, 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   2. One-Shot Refresh Pulse Layer (@property --ma-sfx-a, <= 750ms)
+   -------------------------------------------------------------------------- */
+.ma-sfx-host {
+  position: relative;
+}
+
+.ma-sfx-layer {
+  --ma-sfx-color: var(--ma-fx-pulse-sync);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+  overflow: hidden;
+  background:
+    conic-gradient(
+      from var(--ma-sfx-a) at 50% 50%,
+      transparent 0deg,
+      var(--ma-sfx-color) 62deg,
+      transparent 138deg,
+      transparent 360deg
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      var(--ma-sfx-color) 0%,
+      transparent 68%
+    );
+  opacity: 0;
+  animation-name: ma-sfx-pulse;
+  animation-duration: 680ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+.ma-sfx-layer[data-tone="sync"] {
+  --ma-sfx-color: var(--ma-fx-pulse-sync);
+}
+
+.ma-sfx-layer[data-tone="up"] {
+  --ma-sfx-color: var(--ma-fx-pulse-up);
+}
+
+.ma-sfx-layer[data-tone="down"] {
+  --ma-sfx-color: var(--ma-fx-pulse-down);
+}
+
+@keyframes ma-sfx-pulse {
+  0% {
+    --ma-sfx-a: 0deg;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    --ma-sfx-a: 320deg;
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Odometer Digit Rollers (Progressive Enhancement, Tabular Numerals)
+   -------------------------------------------------------------------------- */
+.ma-odo {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  line-height: 1.15;
+  color: var(--ma-fx-heading);
+  vertical-align: baseline;
+}
+
+.ma-od-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ma-od-sign,
+.ma-od-static {
+  display: inline-block;
+  height: 1.15em;
+  line-height: 1.15em;
+  vertical-align: bottom;
+}
+
+.ma-od-static {
+  white-space: pre;
+}
+
+.ma-od-d {
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.15em;
+  line-height: 1.15em;
+  width: 0.62em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ma-od-track {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  transform: translate3d(0, calc(var(--p, 0) * -1.15em), 0);
+  transition: transform var(--ma-fx-odo-dur) var(--ma-fx-ease);
+  will-change: transform;
+}
+
+.ma-od-track > span {
+  display: block;
+  height: 1.15em;
+  line-height: 1.15em;
+  text-align: center;
+  flex: 0 0 1.15em;
+}
+
+.ma-od-d[data-changed="1"] > .ma-od-track {
+  animation: ma-odo-roll var(--ma-fx-odo-dur) var(--ma-fx-ease) 1 both;
+}
+
+@keyframes ma-odo-roll {
+  from {
+    transform: translate3d(0, calc(var(--p-from, var(--p, 0)) * -1.15em), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--p, 0) * -1.15em), 0);
+  }
+}
+
+.ma-od-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 0;
+  box-shadow: none;
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  background: var(--ma-fx-neutral-soft);
+  color: var(--ma-fx-neutral-ink);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ma-od-delta[data-tone="up"],
+.ma-odo[data-delta-dir="up"] > .ma-od-delta:not([data-tone]) {
+  background: var(--ma-fx-blue-soft);
+  color: var(--ma-fx-blue-ink);
+}
+
+.ma-od-delta[data-tone="down"],
+.ma-odo[data-delta-dir="down"] > .ma-od-delta:not([data-tone]) {
+  background: var(--ma-fx-crimson-soft);
+  color: var(--ma-fx-crimson-ink);
+}
+
+.ma-od-delta[data-tone="flat"],
+.ma-odo[data-delta-dir="flat"] > .ma-od-delta:not([data-tone]) {
+  background: var(--ma-fx-neutral-soft);
+  color: var(--ma-fx-neutral-ink);
+}
+
+/* --------------------------------------------------------------------------
+   4. Inline Sparkline (Default 84 x 22)
+   -------------------------------------------------------------------------- */
+.ma-spark {
+  --ma-spark-stroke: var(--ma-fx-blue);
+  --ma-spark-fill: var(--ma-fx-blue-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.ma-spark[data-tone="blue"],
+.ma-spark[data-tone="sync"] {
+  --ma-spark-stroke: var(--ma-fx-blue);
+  --ma-spark-fill: var(--ma-fx-blue-soft);
+}
+
+.ma-spark[data-tone="indigo"] {
+  --ma-spark-stroke: var(--ma-fx-indigo);
+  --ma-spark-fill: var(--ma-fx-indigo-soft);
+}
+
+.ma-spark[data-tone="violet"],
+.ma-spark[data-tone="up"] {
+  --ma-spark-stroke: var(--ma-fx-violet);
+  --ma-spark-fill: var(--ma-fx-violet-soft);
+}
+
+.ma-spark[data-tone="amber"] {
+  --ma-spark-stroke: var(--ma-fx-amber);
+  --ma-spark-fill: var(--ma-fx-amber-soft);
+}
+
+.ma-spark[data-tone="crimson"],
+.ma-spark[data-tone="down"] {
+  --ma-spark-stroke: var(--ma-fx-crimson);
+  --ma-spark-fill: var(--ma-fx-crimson-soft);
+}
+
+.ma-spark[data-tone="muted"],
+.ma-spark[data-empty="true"] {
+  --ma-spark-stroke: var(--ma-fx-neutral);
+  --ma-spark-fill: transparent;
+}
+
+.ma-spark-svg {
+  display: block;
+  width: 84px;
+  height: 22px;
+  overflow: visible;
+}
+
+.ma-spark-area {
+  fill: var(--ma-spark-fill);
+  stroke: none;
+}
+
+.ma-spark-mean {
+  stroke: var(--ma-fx-median);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  fill: none;
+}
+
+.ma-spark-line {
+  fill: none;
+  stroke: var(--ma-spark-stroke);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ma-spark-dot,
+.ma-spark-end {
+  fill: var(--ma-spark-stroke);
+  stroke: var(--ma-fx-bg);
+  stroke-width: 1;
+}
+
+/* --------------------------------------------------------------------------
+   5. Discrete 10-Cell Segmented LED Speed-Tier Bars
+   -------------------------------------------------------------------------- */
+.ma-led-wrap {
+  --ma-led-color: var(--ma-fx-neutral);
+  --ma-led-ink: var(--ma-fx-neutral-ink);
+  --ma-led-bg: var(--ma-fx-neutral-soft);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-led-wrap[data-tier="flash"] {
+  --ma-led-color: var(--ma-fx-blue);
+  --ma-led-ink: var(--ma-fx-blue-ink);
+  --ma-led-bg: var(--ma-fx-blue-soft);
+}
+
+.ma-led-wrap[data-tier="steady"] {
+  --ma-led-color: var(--ma-fx-indigo);
+  --ma-led-ink: var(--ma-fx-indigo-ink);
+  --ma-led-bg: var(--ma-fx-indigo-soft);
+}
+
+.ma-led-wrap[data-tier="deep"] {
+  --ma-led-color: var(--ma-fx-amber);
+  --ma-led-ink: var(--ma-fx-amber-ink);
+  --ma-led-bg: var(--ma-fx-amber-soft);
+}
+
+.ma-led-wrap[data-tier="extreme"],
+.ma-led-wrap[data-tier="slow"] {
+  --ma-led-color: var(--ma-fx-crimson);
+  --ma-led-ink: var(--ma-fx-crimson-ink);
+  --ma-led-bg: var(--ma-fx-crimson-soft);
+}
+
+.ma-led-wrap[data-tier="unknown"] {
+  --ma-led-color: var(--ma-fx-neutral);
+  --ma-led-ink: var(--ma-fx-neutral-ink);
+  --ma-led-bg: var(--ma-fx-neutral-soft);
+}
+
+.ma-led {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 10px;
+  flex: 0 0 88px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--ma-fx-led-off) 0, var(--ma-fx-led-off) calc(10% - 2px), transparent calc(10% - 2px), transparent 10%);
+}
+
+.ma-led-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ma-led-pct, 0%);
+  max-width: 100%;
+  background: repeating-linear-gradient(90deg, var(--ma-led-color) 0, var(--ma-led-color) 7px, transparent 7px, transparent 9px);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 7px, transparent 7px, transparent 9px);
+  mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 7px, transparent 7px, transparent 9px);
+  transition: width var(--ma-fx-led-dur) steps(10, jump-end);
+}
+
+/* Keep segmented mask crisp at any container width via background-size match */
+.ma-led > .ma-led-fill {
+  background: var(--ma-led-color);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 calc(88px / 10 - 2px), transparent calc(88px / 10 - 2px), transparent calc(88px / 10));
+  mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 calc(88px / 10 - 2px), transparent calc(88px / 10 - 2px), transparent calc(88px / 10));
+}
+
+.ma-led-wrap[data-compact="true"] .ma-led,
+.ma-led-wrap.is-compact .ma-led {
+  width: 60px;
+  height: 8px;
+  flex-basis: 60px;
+}
+
+.ma-led-wrap[data-compact="true"] .ma-led > .ma-led-fill,
+.ma-led-wrap.is-compact .ma-led > .ma-led-fill {
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 calc(60px / 10 - 2px), transparent calc(60px / 10 - 2px), transparent calc(60px / 10));
+  mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 calc(60px / 10 - 2px), transparent calc(60px / 10 - 2px), transparent calc(60px / 10));
+}
+
+.ma-led-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+  background: var(--ma-led-bg);
+  color: var(--ma-led-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-led-latency {
+  font-size: 12px;
+  color: var(--ma-fx-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ma-led-wrap[data-compact="true"] {
+  gap: 6px;
+}
+
+.ma-led-wrap[data-compact="true"] .ma-led-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+/* --------------------------------------------------------------------------
+   6. 6-Axis Hex Scope (280 x 240 SVG, 7.2s Sweep, :has() Spotlight)
+   -------------------------------------------------------------------------- */
+.ma-hex-scope {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ma-fx-ink);
+}
+
+.ma-hex-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ma-hex-svg {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 280 / 240;
+  justify-self: center;
+  overflow: visible;
+  user-select: none;
+}
+
+.ma-hex-tick {
+  stroke: var(--ma-fx-tick);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.ma-hex-tick-major,
+.ma-hex-tick.is-major {
+  stroke: var(--ma-fx-tick-major);
+  stroke-width: 1.25;
+}
+
+.ma-hex-ring {
+  fill: none;
+  stroke: var(--ma-fx-grid);
+  stroke-width: 1;
+}
+
+.ma-hex-sweep {
+  transform-box: view-box;
+  transform-origin: 140px 120px;
+  animation: ma-hex-sweep-rot var(--ma-fx-sweep-dur) linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes ma-hex-sweep-rot {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ma-hex-axis-wedge {
+  fill: var(--ma-fx-wedge-fill);
+  stroke: var(--ma-fx-wedge-stroke);
+  stroke-width: 0.75;
+  opacity: 0;
+  transition: opacity 180ms var(--ma-fx-ease);
+  pointer-events: none;
+}
+
+.ma-hex-spoke {
+  stroke: var(--ma-fx-grid-strong);
+  stroke-width: 1;
+  transition: opacity 180ms var(--ma-fx-ease), stroke-width 180ms var(--ma-fx-ease), stroke 180ms var(--ma-fx-ease);
+}
+
+.ma-hex-median {
+  fill: none;
+  stroke: var(--ma-fx-median);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  stroke-linejoin: round;
+  transition: opacity 180ms var(--ma-fx-ease);
+}
+
+.ma-hex-poly {
+  fill: var(--ma-fx-poly-fill);
+  stroke: var(--ma-fx-poly-stroke);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  transition: opacity 180ms var(--ma-fx-ease), fill-opacity 180ms var(--ma-fx-ease);
+}
+
+.ma-hex-dot {
+  fill: var(--ma-fx-blue);
+  stroke: var(--ma-fx-bg);
+  stroke-width: 1.5;
+  transition: opacity 180ms var(--ma-fx-ease), stroke 180ms var(--ma-fx-ease), stroke-width 180ms var(--ma-fx-ease);
+}
+
+g.ma-hex-dot {
+  fill: none;
+  stroke: none;
+}
+
+g.ma-hex-dot > circle:not(.ma-hex-ping) {
+  fill: var(--ma-fx-blue);
+  stroke: var(--ma-fx-bg);
+  stroke-width: 1.5;
+  transition: stroke 180ms var(--ma-fx-ease), stroke-width 180ms var(--ma-fx-ease), transform 180ms var(--ma-fx-ease);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ma-hex-ping {
+  fill: none;
+  stroke: var(--ma-fx-indigo);
+  stroke-width: 1.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+  animation: ma-hex-ping var(--ma-fx-sweep-dur) ease-out infinite;
+  animation-delay: calc(var(--ma-idx, 0) * 1.2s);
+}
+
+@keyframes ma-hex-ping {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.72;
+  }
+  24% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+.ma-hex-label {
+  fill: var(--ma-fx-muted);
+  font-size: 11px;
+  font-weight: 500;
+  transition: opacity 180ms var(--ma-fx-ease), fill 180ms var(--ma-fx-ease);
+}
+
+/* Paired interactive 6-dim bar rows */
+.ma-hex-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ma-hex-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  color: var(--ma-fx-ink);
+  text-align: left;
+  transition: background-color 140ms var(--ma-fx-ease), opacity 180ms var(--ma-fx-ease);
+}
+
+.ma-hex-bar:hover {
+  background: var(--ma-fx-hover);
+}
+
+.ma-hex-bar:focus-visible {
+  outline: 2px solid var(--ma-fx-focus);
+  outline-offset: 1px;
+  background: var(--ma-fx-hover);
+}
+
+.ma-hex-bar[aria-pressed="true"],
+.ma-hex-bar.is-active {
+  background: var(--ma-fx-selected);
+}
+
+.ma-hex-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.ma-hex-bar-label {
+  color: var(--ma-fx-heading);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ma-hex-bar-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ma-fx-heading);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ma-hex-bar-delta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ma-fx-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-hex-bar-delta[data-tone="up"],
+.ma-hex-bar-delta[data-dir="up"] {
+  color: var(--ma-fx-blue-ink);
+}
+
+.ma-hex-bar-delta[data-tone="down"],
+.ma-hex-bar-delta[data-dir="down"] {
+  color: var(--ma-fx-crimson-ink);
+}
+
+.ma-hex-bar-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ma-fx-led-off);
+  overflow: visible;
+}
+
+.ma-hex-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ma-fx-blue);
+  transition: width 280ms var(--ma-fx-ease), background-color 140ms var(--ma-fx-ease);
+}
+
+.ma-hex-bar-median {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ma-fx-median);
+  pointer-events: none;
+}
+
+/* JS-driven pin spotlight (fallback / clicked state when not hovering another bar) */
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-spoke:not(.is-active),
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-dot:not(.is-active),
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-label:not(.is-active),
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-bar:not(.is-active) {
+  opacity: 0.28;
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-axis-wedge.is-active {
+  opacity: 1;
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-spoke.is-active {
+  opacity: 1;
+  stroke: var(--ma-fx-blue);
+  stroke-width: 2.25;
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-dot.is-active {
+  opacity: 1;
+  stroke: var(--ma-fx-blue);
+  stroke-width: 2.5;
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) g.ma-hex-dot.is-active {
+  stroke: none;
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) g.ma-hex-dot.is-active > circle:not(.ma-hex-ping) {
+  stroke: var(--ma-fx-blue-glow);
+  stroke-width: 4;
+  transform: scale(1.25);
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-label.is-active {
+  opacity: 1;
+  fill: var(--ma-fx-heading);
+  font-weight: 600;
+}
+
+.ma-hex-scope.has-active:not(:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible)) .ma-hex-bar.is-active {
+  opacity: 1;
+  background: var(--ma-fx-selected);
+}
+
+/* Pure CSS :has() axis spotlighting on hover / focus-visible (works for any dim.id via data-dim-idx) */
+.ma-hex-scope:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible) .ma-hex-spoke,
+.ma-hex-scope:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible) .ma-hex-dot,
+.ma-hex-scope:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible) .ma-hex-label,
+.ma-hex-scope:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible) .ma-hex-bar {
+  opacity: 0.28;
+}
+
+.ma-hex-scope:has(.ma-hex-bar:hover, .ma-hex-bar:focus-visible) .ma-hex-axis-wedge {
+  opacity: 0;
+}
+
+/* Active slot k = 0..5 */
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) .ma-hex-axis-wedge[data-dim-idx="0"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) .ma-hex-axis-wedge[data-dim-idx="1"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) .ma-hex-axis-wedge[data-dim-idx="2"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) .ma-hex-axis-wedge[data-dim-idx="3"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) .ma-hex-axis-wedge[data-dim-idx="4"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) .ma-hex-axis-wedge[data-dim-idx="5"] {
+  opacity: 1;
+}
+
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) .ma-hex-spoke[data-dim-idx="0"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) .ma-hex-spoke[data-dim-idx="1"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) .ma-hex-spoke[data-dim-idx="2"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) .ma-hex-spoke[data-dim-idx="3"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) .ma-hex-spoke[data-dim-idx="4"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) .ma-hex-spoke[data-dim-idx="5"] {
+  opacity: 1;
+  stroke: var(--ma-fx-blue);
+  stroke-width: 2.25;
+}
+
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) .ma-hex-dot[data-dim-idx="0"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) .ma-hex-dot[data-dim-idx="1"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) .ma-hex-dot[data-dim-idx="2"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) .ma-hex-dot[data-dim-idx="3"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) .ma-hex-dot[data-dim-idx="4"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) .ma-hex-dot[data-dim-idx="5"] {
+  opacity: 1;
+  stroke: var(--ma-fx-blue);
+  stroke-width: 2.5;
+}
+
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) g.ma-hex-dot[data-dim-idx="0"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) g.ma-hex-dot[data-dim-idx="1"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) g.ma-hex-dot[data-dim-idx="2"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) g.ma-hex-dot[data-dim-idx="3"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) g.ma-hex-dot[data-dim-idx="4"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) g.ma-hex-dot[data-dim-idx="5"] {
+  stroke: none;
+}
+
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) g.ma-hex-dot[data-dim-idx="0"] > circle:not(.ma-hex-ping),
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) g.ma-hex-dot[data-dim-idx="1"] > circle:not(.ma-hex-ping),
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) g.ma-hex-dot[data-dim-idx="2"] > circle:not(.ma-hex-ping),
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) g.ma-hex-dot[data-dim-idx="3"] > circle:not(.ma-hex-ping),
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) g.ma-hex-dot[data-dim-idx="4"] > circle:not(.ma-hex-ping),
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) g.ma-hex-dot[data-dim-idx="5"] > circle:not(.ma-hex-ping) {
+  stroke: var(--ma-fx-blue-glow);
+  stroke-width: 4;
+  transform: scale(1.25);
+}
+
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) .ma-hex-label[data-dim-idx="0"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) .ma-hex-label[data-dim-idx="1"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) .ma-hex-label[data-dim-idx="2"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) .ma-hex-label[data-dim-idx="3"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) .ma-hex-label[data-dim-idx="4"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) .ma-hex-label[data-dim-idx="5"] {
+  opacity: 1;
+  fill: var(--ma-fx-heading);
+  font-weight: 600;
+}
+
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="0"]:hover, .ma-hex-bar[data-dim-idx="0"]:focus-visible) .ma-hex-bar[data-dim-idx="0"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="1"]:hover, .ma-hex-bar[data-dim-idx="1"]:focus-visible) .ma-hex-bar[data-dim-idx="1"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="2"]:hover, .ma-hex-bar[data-dim-idx="2"]:focus-visible) .ma-hex-bar[data-dim-idx="2"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="3"]:hover, .ma-hex-bar[data-dim-idx="3"]:focus-visible) .ma-hex-bar[data-dim-idx="3"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="4"]:hover, .ma-hex-bar[data-dim-idx="4"]:focus-visible) .ma-hex-bar[data-dim-idx="4"],
+.ma-hex-scope:has(.ma-hex-bar[data-dim-idx="5"]:hover, .ma-hex-bar[data-dim-idx="5"]:focus-visible) .ma-hex-bar[data-dim-idx="5"] {
+  opacity: 1;
+  background: var(--ma-fx-hover);
+}
+
+.ma-hex-scope .ma-hex-empty {
+  padding: 28px 16px;
+  border-radius: 8px;
+  background: var(--ma-fx-surface);
+  color: var(--ma-fx-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   7. 20-Bucket Polar Scope (260 x 260 SVG + Side Curve & Scrubber)
+   -------------------------------------------------------------------------- */
+.ma-polar-wrap {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ma-fx-ink);
+}
+
+.ma-polar-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ma-polar-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ma-polar-svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+  user-select: none;
+}
+
+.ma-polar-ring {
+  fill: none;
+  stroke: var(--ma-fx-grid);
+  stroke-width: 1;
+}
+
+.ma-polar-ring-label {
+  fill: var(--ma-fx-muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.ma-polar-tick {
+  stroke: var(--ma-fx-tick);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.ma-polar-tick-major,
+.ma-polar-tick.is-major {
+  stroke: var(--ma-fx-tick-major);
+  stroke-width: 1.3;
+}
+
+.ma-polar-mean,
+.ma-polar-mean-ring {
+  fill: none;
+  stroke: var(--ma-fx-median);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+
+.ma-polar-spoke-group {
+  cursor: pointer;
+}
+
+.ma-polar-spoke-group[data-outcome="empty"] {
+  cursor: default;
+}
+
+.ma-polar-spoke-group:focus-visible {
+  outline: 2px solid var(--ma-fx-focus);
+  outline-offset: 2px;
+}
+
+.ma-polar-spoke {
+  stroke: var(--ma-fx-neutral);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  transition: stroke-width 140ms var(--ma-fx-ease), opacity 140ms var(--ma-fx-ease), stroke 140ms var(--ma-fx-ease);
+}
+
+.ma-polar-spoke[data-outcome="win"],
+.ma-polar-spoke-group[data-outcome="win"] .ma-polar-spoke {
+  stroke: var(--ma-fx-blue);
+}
+
+.ma-polar-spoke[data-outcome="draw"],
+.ma-polar-spoke-group[data-outcome="draw"] .ma-polar-spoke {
+  stroke: var(--ma-fx-violet);
+}
+
+.ma-polar-spoke[data-outcome="loss"],
+.ma-polar-spoke-group[data-outcome="loss"] .ma-polar-spoke {
+  stroke: var(--ma-fx-crimson);
+}
+
+.ma-polar-spoke[data-outcome="empty"],
+.ma-polar-spoke-group[data-outcome="empty"] .ma-polar-spoke {
+  stroke: var(--ma-fx-spoke-empty);
+  stroke-width: 1.2;
+}
+
+.ma-polar-spoke.is-active,
+.ma-polar-spoke-group.is-active .ma-polar-spoke {
+  stroke-width: 4;
+}
+
+.ma-polar-active-ring {
+  fill: none;
+  stroke: var(--ma-fx-blue);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity 140ms var(--ma-fx-ease), stroke 140ms var(--ma-fx-ease);
+  pointer-events: none;
+}
+
+.ma-polar-spoke-group.is-active .ma-polar-active-ring,
+.ma-polar-spoke-group:focus-visible .ma-polar-active-ring {
+  opacity: 1;
+}
+
+.ma-polar-spoke-group[data-outcome="draw"].is-active .ma-polar-active-ring {
+  stroke: var(--ma-fx-violet);
+}
+
+.ma-polar-spoke-group[data-outcome="loss"].is-active .ma-polar-active-ring {
+  stroke: var(--ma-fx-crimson);
+}
+
+.ma-polar-spoke-group:focus-visible .ma-polar-active-ring {
+  stroke: var(--ma-fx-focus);
+  stroke-width: 2;
+}
+
+.ma-polar-hit {
+  stroke: transparent;
+  stroke-width: 12;
+  stroke-linecap: round;
+  cursor: pointer;
+  fill: none;
+}
+
+.ma-polar-hit:focus-visible {
+  outline: 2px solid var(--ma-fx-focus);
+  outline-offset: 2px;
+}
+
+.ma-polar-dot {
+  fill: var(--ma-fx-neutral);
+  stroke: var(--ma-fx-bg);
+  stroke-width: 1.25;
+  transition: r 140ms var(--ma-fx-ease), stroke-width 140ms var(--ma-fx-ease);
+  pointer-events: none;
+}
+
+.ma-polar-dot[data-outcome="win"],
+.ma-polar-spoke-group[data-outcome="win"] .ma-polar-dot {
+  fill: var(--ma-fx-blue);
+}
+
+.ma-polar-dot[data-outcome="draw"],
+.ma-polar-spoke-group[data-outcome="draw"] .ma-polar-dot {
+  fill: var(--ma-fx-violet);
+}
+
+.ma-polar-dot[data-outcome="loss"],
+.ma-polar-spoke-group[data-outcome="loss"] .ma-polar-dot {
+  fill: var(--ma-fx-crimson);
+}
+
+.ma-polar-dot.is-active,
+.ma-polar-spoke-group.is-active .ma-polar-dot {
+  stroke: var(--ma-fx-heading);
+  stroke-width: 2;
+}
+
+.ma-polar-center-hub {
+  fill: var(--ma-fx-bg);
+  stroke: var(--ma-fx-grid-strong);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.ma-polar-center-val {
+  fill: var(--ma-fx-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.ma-polar-center-sub {
+  fill: var(--ma-fx-muted);
+  font-size: 7.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Right-hand synchronized telemetry column */
+.ma-polar-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ma-polar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ma-polar-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.ma-polar-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ma-fx-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ma-polar-game {
+  font-size: 12px;
+  color: var(--ma-fx-muted);
+  line-height: 1.3;
+}
+
+.ma-polar-winner,
+.ma-polar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: var(--ma-fx-neutral-soft);
+  color: var(--ma-fx-neutral-ink);
+}
+
+.ma-polar-winner[data-outcome="win"],
+.ma-polar-badge[data-outcome="win"] {
+  background: var(--ma-fx-blue-soft);
+  color: var(--ma-fx-blue-ink);
+}
+
+.ma-polar-winner[data-outcome="draw"],
+.ma-polar-badge[data-outcome="draw"] {
+  background: var(--ma-fx-violet-soft);
+  color: var(--ma-fx-violet-ink);
+}
+
+.ma-polar-winner[data-outcome="loss"],
+.ma-polar-badge[data-outcome="loss"] {
+  background: var(--ma-fx-crimson-soft);
+  color: var(--ma-fx-crimson-ink);
+}
+
+.ma-polar-score-row,
+.ma-polar-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ma-polar-score-row .ma-odo,
+.ma-polar-score .ma-odo {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ma-polar-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  background: var(--ma-fx-neutral-soft);
+  color: var(--ma-fx-neutral-ink);
+  white-space: nowrap;
+}
+
+.ma-polar-delta[data-tone="up"],
+.ma-polar-delta[data-dir="up"] {
+  background: var(--ma-fx-blue-soft);
+  color: var(--ma-fx-blue-ink);
+}
+
+.ma-polar-delta[data-tone="down"],
+.ma-polar-delta[data-dir="down"] {
+  background: var(--ma-fx-crimson-soft);
+  color: var(--ma-fx-crimson-ink);
+}
+
+.ma-polar-delta[data-tone="flat"],
+.ma-polar-delta[data-dir="flat"] {
+  background: var(--ma-fx-neutral-soft);
+  color: var(--ma-fx-neutral-ink);
+}
+
+/* Synchronized 20-point mini curve */
+.ma-polar-curve-wrap {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ma-fx-surface);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.ma-polar-curve {
+  display: block;
+  width: 100%;
+  height: 52px;
+  overflow: visible;
+}
+
+.ma-polar-curve-mean {
+  fill: none;
+  stroke: var(--ma-fx-median);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.ma-polar-curve-line {
+  fill: none;
+  stroke: var(--ma-fx-blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ma-polar-curve-guide {
+  stroke: var(--ma-fx-indigo);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.ma-polar-curve-dot {
+  fill: var(--ma-fx-blue);
+  stroke: var(--ma-fx-surface);
+  stroke-width: 1.5;
+}
+
+.ma-polar-curve-dot.is-active {
+  fill: var(--ma-fx-heading);
+  stroke: var(--ma-fx-blue);
+  stroke-width: 2;
+}
+
+.ma-polar-curve-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+/* Flat Codex range scrubber */
+.ma-polar-scrubber-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ma-polar-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ma-polar-scrubber:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ma-polar-scrubber:focus-visible {
+  outline: 2px solid var(--ma-fx-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.ma-polar-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ma-fx-scrubber-track);
+}
+
+.ma-polar-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--ma-fx-bg);
+  background: var(--ma-fx-heading);
+  transition: transform 120ms var(--ma-fx-ease), background-color 120ms var(--ma-fx-ease);
+}
+
+.ma-polar-scrubber:not(:disabled):hover::-webkit-slider-thumb {
+  background: var(--ma-fx-blue);
+  transform: scale(1.12);
+}
+
+.ma-polar-scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ma-fx-scrubber-track);
+}
+
+.ma-polar-scrubber::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--ma-fx-bg);
+  background: var(--ma-fx-heading);
+  transition: transform 120ms var(--ma-fx-ease), background-color 120ms var(--ma-fx-ease);
+}
+
+.ma-polar-scrubber:not(:disabled):hover::-moz-range-thumb {
+  background: var(--ma-fx-blue);
+  transform: scale(1.12);
+}
+
+.ma-polar-meta,
+.ma-polar-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: var(--ma-fx-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.ma-polar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ma-polar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  background: var(--ma-fx-cta-bg);
+  color: var(--ma-fx-cta-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ma-fx-ease), opacity 140ms var(--ma-fx-ease);
+}
+
+.ma-polar-cta:hover {
+  background: var(--ma-fx-cta-hover);
+}
+
+.ma-polar-cta:focus-visible {
+  outline: 2px solid var(--ma-fx-focus);
+  outline-offset: 2px;
+}
+
+.ma-polar-cta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ma-polar-empty {
+  padding: 32px 16px;
+  border-radius: 8px;
+  background: var(--ma-fx-surface);
+  color: var(--ma-fx-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   8. Responsive Breakpoints (Tablet <= 720px, Narrow down to 320px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .ma-polar-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ma-polar-svg {
+    max-width: 240px;
+  }
+
+  .ma-polar-scrubber {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .ma-polar-scrubber::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+  }
+
+  .ma-polar-scrubber::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ma-polar-cta {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .ma-hex-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ma-hex-svg {
+    max-width: 260px;
+  }
+
+  .ma-hex-bar {
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .ma-polar-score-row .ma-odo,
+  .ma-polar-score .ma-odo {
+    font-size: 24px;
+  }
+
+  .ma-polar-svg {
+    max-width: 220px;
+  }
+
+  .ma-hex-svg {
+    max-width: 240px;
+  }
+
+  .ma-led {
+    width: 72px;
+    flex-basis: 72px;
+  }
+
+  .ma-led > .ma-led-fill {
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 calc(72px / 10 - 2px), transparent calc(72px / 10 - 2px), transparent calc(72px / 10));
+    mask-image: repeating-linear-gradient(90deg, #000000 0, #000000 calc(72px / 10 - 2px), transparent calc(72px / 10 - 2px), transparent calc(72px / 10));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. High Contrast / Forced Colors Support
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .ma-led {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .ma-led > .ma-led-fill {
+    background: Highlight;
+  }
+
+  .ma-hex-bar[aria-pressed="true"],
+  .ma-hex-bar.is-active,
+  .ma-polar-cta,
+  .ma-polar-winner,
+  .ma-polar-badge,
+  .ma-led-badge,
+  .ma-od-delta,
+  .ma-polar-delta {
+    border: 1px solid ButtonText;
+  }
+
+  .ma-hex-sweep,
+  .ma-sfx-layer {
+    display: none;
+  }
+
+  .ma-hex-poly,
+  .ma-polar-spoke,
+  .ma-spark-line,
+  .ma-polar-curve-line {
+    stroke: Highlight;
+  }
+
+  .ma-hex-spoke,
+  .ma-hex-ring,
+  .ma-polar-ring {
+    stroke: CanvasText;
+  }
+
+  .ma-polar-scrubber:focus-visible,
+  .ma-hex-bar:focus-visible,
+  .ma-polar-cta:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Full Pause Gates (Inviolable Accessibility & Battery Discipline)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ma-hex-sweep,
+  .ma-hex-ping {
+    animation-play-state: paused !important;
+    opacity: 0.18;
+  }
+
+  .ma-sfx-layer {
+    animation: none !important;
+    animation-play-state: paused !important;
+    opacity: 0 !important;
+  }
+
+  .ma-od-d[data-changed="1"] > .ma-od-track {
+    animation: none !important;
+  }
+
+  .ma-od-track,
+  .ma-led-fill,
+  .ma-hex-axis-wedge,
+  .ma-hex-spoke,
+  .ma-hex-median,
+  .ma-hex-poly,
+  .ma-hex-dot,
+  g.ma-hex-dot > circle:not(.ma-hex-ping),
+  .ma-hex-label,
+  .ma-hex-bar,
+  .ma-hex-bar-fill,
+  .ma-polar-spoke,
+  .ma-polar-dot,
+  .ma-polar-active-ring,
+  .ma-polar-scrubber::-webkit-slider-thumb,
+  .ma-polar-scrubber::-moz-range-thumb,
+  .ma-polar-cta {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-fx-off="true"] .ma-hex-sweep,
+html[data-fx-off="true"] .ma-hex-ping,
+html[data-page-hidden="true"] .ma-hex-sweep,
+html[data-page-hidden="true"] .ma-hex-ping,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-sweep,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-ping {
+  animation-play-state: paused !important;
+  opacity: 0.16;
+}
+
+html[data-fx-off="true"] .ma-sfx-layer,
+html[data-page-hidden="true"] .ma-sfx-layer,
+.ma-hex-scope[data-fx-off="true"] .ma-sfx-layer {
+  animation: none !important;
+  animation-play-state: paused !important;
+  opacity: 0 !important;
+}
+
+html[data-fx-off="true"] .ma-od-d[data-changed="1"] > .ma-od-track,
+html[data-page-hidden="true"] .ma-od-d[data-changed="1"] > .ma-od-track {
+  animation: none !important;
+}
+
+html[data-fx-off="true"] .ma-od-track,
+html[data-fx-off="true"] .ma-led-fill,
+html[data-fx-off="true"] .ma-hex-axis-wedge,
+html[data-fx-off="true"] .ma-hex-spoke,
+html[data-fx-off="true"] .ma-hex-median,
+html[data-fx-off="true"] .ma-hex-poly,
+html[data-fx-off="true"] .ma-hex-dot,
+html[data-fx-off="true"] g.ma-hex-dot > circle:not(.ma-hex-ping),
+html[data-fx-off="true"] .ma-hex-label,
+html[data-fx-off="true"] .ma-hex-bar,
+html[data-fx-off="true"] .ma-hex-bar-fill,
+html[data-fx-off="true"] .ma-polar-spoke,
+html[data-fx-off="true"] .ma-polar-dot,
+html[data-fx-off="true"] .ma-polar-scrubber::-webkit-slider-thumb,
+html[data-fx-off="true"] .ma-polar-scrubber::-moz-range-thumb,
+html[data-fx-off="true"] .ma-polar-cta,
+html[data-page-hidden="true"] .ma-od-track,
+html[data-page-hidden="true"] .ma-led-fill,
+html[data-page-hidden="true"] .ma-hex-axis-wedge,
+html[data-page-hidden="true"] .ma-hex-spoke,
+html[data-page-hidden="true"] .ma-hex-median,
+html[data-page-hidden="true"] .ma-hex-poly,
+html[data-page-hidden="true"] .ma-hex-dot,
+html[data-page-hidden="true"] g.ma-hex-dot > circle:not(.ma-hex-ping),
+html[data-page-hidden="true"] .ma-hex-label,
+html[data-page-hidden="true"] .ma-hex-bar,
+html[data-page-hidden="true"] .ma-hex-bar-fill,
+html[data-page-hidden="true"] .ma-polar-spoke,
+html[data-page-hidden="true"] .ma-polar-dot,
+html[data-page-hidden="true"] .ma-polar-scrubber::-webkit-slider-thumb,
+html[data-page-hidden="true"] .ma-polar-scrubber::-moz-range-thumb,
+html[data-page-hidden="true"] .ma-polar-cta,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-axis-wedge,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-spoke,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-median,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-poly,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-dot,
+.ma-hex-scope[data-fx-off="true"] g.ma-hex-dot > circle:not(.ma-hex-ping),
+.ma-hex-scope[data-fx-off="true"] .ma-hex-label,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-bar,
+.ma-hex-scope[data-fx-off="true"] .ma-hex-bar-fill {
+  transition-duration: 0.01ms !important;
+}

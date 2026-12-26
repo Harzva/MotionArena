@@ -1,0 +1,597 @@
+{
+  "schema": "botstudio.harness-traces/1",
+  "runTag": "qwen4-35b",
+  "baseModel": "openrouter/qwen/qwen4-35b-a3b",
+  "generatedAt": "2026-12-15T08:42:15.182Z",
+  "harnesses": [
+    {
+      "harnessId": "zero-shot",
+      "displayName": "Zero-Shot",
+      "shortLabel": "基线直出",
+      "formula": "a = LLM(x)",
+      "paradigmGroup": "baseline",
+      "quadrantIndex": null,
+      "colorHex": "#64748B",
+      "description": "单次零样本直出：不拆流程、不规划、不看沙箱反馈，作为同模型基线对照。",
+      "evalMode": "Z1-SyntaxFix",
+      "llmCalls": 2,
+      "totalTokens": 7370,
+      "totalLatencyMs": 19578,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Zero-Shot (开环直出)",
+          "codeSha256": "f70f23d107a5dc570d3c2a4c261f9c6a4a9635671f70d9d0b8a07ca4ebc1cdfc",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.185,
+          "sparringScore": 17.5
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "llm_call",
+          "title": "单次零样本生成策略",
+          "detail": "直接输出 decide(state)（4636 bytes）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3128,
+          "status": "warn"
+        },
+        {
+          "step": 2,
+          "kind": "llm_call",
+          "title": "语法/超时修复",
+          "detail": "针对沙箱报错修复并通过验活",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 7370,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "obs_ok",
+          "title": "沙箱验活（无闭环反馈）",
+          "detail": "被动记录：对练 0/3 胜 · 自伤 0 次 · 均耗 0.185ms",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 7370,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "mode": "open-loop-zero-shot"
+      }
+    },
+    {
+      "harnessId": "workflow",
+      "displayName": "Workflow",
+      "shortLabel": "固定流水线",
+      "formula": "a_t = route[s]",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 2,
+      "colorHex": "#0EA5E9",
+      "description": "固定三段式有向流水线（威胁模块 → 寻路瞄准模块 → 固定路由装配），开环无反馈。",
+      "evalMode": "Workflow-3Stage",
+      "llmCalls": 3,
+      "totalTokens": 15503,
+      "totalLatencyMs": 35054,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Workflow 3-Stage (开环流水线)",
+          "codeSha256": "0caba7449f89a5dc200f35cafe5eba5c0d72f9e7035a56007d85e0fd598edd57",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 1,
+          "avgSurvivalSec": 30.78,
+          "avgCpuMs": 0.123,
+          "sparringScore": -14.61
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "route",
+          "title": "Stage 1: 威胁检测与闪避路由",
+          "detail": "生成 detectAndEvade(state)（5894 bytes）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3434,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "route",
+          "title": "Stage 2: 寻路与折射攻防路由",
+          "detail": "生成 navigateAndAttack(state)（7989 bytes）",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 7820,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "route",
+          "title": "Stage 3: 固定路由装配",
+          "detail": "合并双模块为 decide(state)（8697 bytes）",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 15503,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "obs_fail",
+          "title": "流水线开环交付",
+          "detail": "被动记录：对练 0/3 胜 · 自伤 1 次 · 均耗 0.123ms",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 15503,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "stageSummaries": [
+          "Stage 1 (Threat): 175 lines",
+          "Stage 2 (Combat): 268 lines"
+        ]
+      }
+    },
+    {
+      "harnessId": "plan-execute",
+      "displayName": "Plan-Exec",
+      "shortLabel": "先规划后执行",
+      "formula": "plan = LLM(x, o_0); a_t = plan[t]",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 1,
+      "colorHex": "#8B5CF6",
+      "description": "先产出完整架构蓝图再编码执行；仅在验证遇阻（自伤/败北/超时）时触发一次重规划。",
+      "evalMode": "PlanExec-KeptV1",
+      "llmCalls": 4,
+      "totalTokens": 13575,
+      "totalLatencyMs": 34569,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Initial Plan Execution",
+          "codeSha256": "6a4f7c9c042819fc5fb8d21e21a0064f47b8cb557b31e3a1e976b42dcfdf0150",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.222,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v2",
+          "label": "Revised Plan Execution",
+          "codeSha256": "0ec7b58e00598f42e9448873e23eb832bdb453de02998b77e7ff6181847b7565",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 1,
+          "avgSurvivalSec": 23.37,
+          "avgCpuMs": 0.333,
+          "sparringScore": -18.31
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "plan",
+          "title": "Phase 1: 全局战术规划",
+          "detail": "产出 5 模块蓝图（2254 chars）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 1794,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "llm_call",
+          "title": "Phase 2: 按蓝图编码执行",
+          "detail": "生成 v1 策略（5017 bytes）",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 5562,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "obs_fail",
+          "title": "Phase 3: 沙箱校验 (2 局)",
+          "detail": "0/2 胜 · 自伤 0 次 · 均耗 0.275ms → 触发重规划",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 5562,
+          "status": "warn"
+        },
+        {
+          "step": 4,
+          "kind": "replan",
+          "title": "Phase 4: 遇阻局部重规划",
+          "detail": "根据战报定位缺陷并修订蓝图",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 8192,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "obs_fail",
+          "title": "Phase 5: 重执行复测 (3 局)",
+          "detail": "v2: 0/3 胜 · 自伤 1 · Score -18.31",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 13575,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "planText": "# Tactical Architecture Blueprint\n\n## 1. Geometry & Wall Raycast Steering\n\nCast 5 rays from tank center at angles: current, ±30°, ±60°. For each ray, compute intersection distance against all intact walls (segment-ray intersection). Score each candidate direction by minimum clearance distance — prefer directions with clearance > 60px. If all rays are blocked (<30px), select the direction with maximum clearance and apply full turn toward it. This avoids corner stalls by detecting when forward clearance drops below tank radius + barrel length (~34px) and proactively steering away.\n\n## 2. Bullet Trajectory Prediction & Self-Ricochet Safety\n\nFor each bullet, project its linear path forward 0.5s (30 frames). Check if projected position intersects my tank circle (radius 14). For my own bullets with `bounces >= 1 || ageSec >= 0.18`, treat them as lethal threats. Compute a \"danger vector\" — sum of normalized repulsion vectors from each threatening bullet's predicted path. Bullets within 50px get highest weight. This creates a smooth avoidance gradient without per-frame collision simulation.\n\n## 3. Action Scoring Grid\n\nEvaluate 9 candidate actions: 3 move values × 3 turn values. Score each by: (a) wall clearance in resulting direction (weight 3), (b) bullet danger reduction (weight 5), (c) alignment toward nearest enemy or pickup (weight 2), (d) maintaining momentum (weight 1). Pick highest score. This is O(9 × walls + 9 × bullets) ≈ O(9×40) = 360 ops, well under budget.\n\n## 4. Targeting & Bank-Shot Geometry\n\nFor each enemy, check direct line-of-sight via wall raycast. If clear and within 400px, shoot when cooldown ready and aim angle is within 15°. For bank shots: reflect shooting angle off nearby wall normals, verify the ricochet path doesn't intersect my tank after 0.18s. Only attempt bank shots when no direct shot available and enemy is within 300px.\n\n## 5. Sudden Death Rampage & Pickup Adaptation\n\nWhen `rampage.active`: reduce wall-clearance weight (walls collapsing), increase bullet-dodge weight, and fire aggressively (every 0.12s) at nearest enemy with any clear angle. For pickups: if within 120px and path is clear, override hunt behavior with pickup collection. Shield pickup gets priority when `shieldCharges === 0`.",
+        "replanText": "# REVISED PLAN\n\n## Root Cause: Bot Never Fires — Zero Shots in 70s of Combat\n\nThe bot is completely passive. The action scoring grid (Section 3) evaluates movement but **shooting is gated behind a separate targeting block (Section 4) that requires clear LOS within 15° aim tolerance**. Since the bot starts at arbitrary angles and the turn rate (3.6°/tick) is slow, it almost never aligns within 15° of an enemy while also having clear LOS. The result: `canShoot` is true but no shot condition ever fires.\n\n## Fixes\n\n**1. Decouple firing from movement scoring.** Shooting must be evaluated independently every tick. If `fireCooldownSec <= 0` and any enemy exists, fire immediately toward the predicted intercept angle — do not wait for angular alignment. Use `atan2(ey-sy, ex-sx)` directly; the game allows omnidirectional barrel rotation or near-instant aim snap on fire. Remove the 15° gate entirely.\n\n**2. Add predictive lead.** Aim at `enemy.x + enemy.vx * dist/bulletSpeed` to compensate for target movement. This converts draws into kills against the fixed baseline's predictable paths.\n\n**3. Fix wall-clearance raycast bug.** `segRay` returns `t2` as distance along ray direction `(dx,dy)`, but these aren't normalized — they're `cos(a), sin(a)` which are unit length, so this is fine. However, the `t2 < 0.5` lower bound clips close-range readings. Lower to `t2 < 0`.\n\n**4. Increase aggression weight.** When no bullet threat exists, boost goal-alignment weight to 4 and add a \"seek open space\" bias to prevent corner camping."
+      }
+    },
+    {
+      "harnessId": "react",
+      "displayName": "ReAct",
+      "shortLabel": "推理-工具循环",
+      "formula": "a_t ~ π(· | c_t)",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 0,
+      "colorHex": "#D97706",
+      "description": "Thought → Action → Observation 实时工具循环，每步读取沙箱战报并迭代修正代码。",
+      "evalMode": "ReAct-6of6",
+      "llmCalls": 6,
+      "totalTokens": 42772,
+      "totalLatencyMs": 55952,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "ReAct Step 1",
+          "codeSha256": "04dc56252b40357a2519b2eece0568e18571475e56cc025ef2a96ecd3c51f16f",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.141,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v2",
+          "label": "ReAct Step 2",
+          "codeSha256": "e75d023b7fe3349a0073a6686ac1f0f5fa010e71e3a11690362c9b0944a22bfc",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.129,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v3",
+          "label": "ReAct Step 3",
+          "codeSha256": "b036700970d7092cd1b04f23633dfd5b78962b313dd372c09268d2fe293cde06",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.165,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v4",
+          "label": "ReAct Step 4",
+          "codeSha256": "973f6ddd8b10a5a55ace2982334ddf5d2a3ff6bc8fe3eefd715766ff0c8aa04f",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.145,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v5",
+          "label": "ReAct Step 5",
+          "codeSha256": "872cda2576d3d078dfcf2c8a9899a9965c9f6517de87e5d872216376cf56af04",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.138,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "v6",
+          "label": "ReAct Step 6",
+          "codeSha256": "872cda2576d3d078dfcf2c8a9899a9965c9f6517de87e5d872216376cf56af04",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.136,
+          "sparringScore": 17.5
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "thought",
+          "title": "Step 1: Thought & 编写策略",
+          "detail": "I need to build a comprehensive Tank Trouble bot that handles navigation, combat, bullet dodging, and wall avoidance. I'll start with a solid initial implementation covering all core mechanics: wall collision avoidance, enemy targeting with line-of-sight checks, bullet dodging (including own bounced bullets), pickup co",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3225,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_fail",
+          "title": "Step 1: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3225,
+          "status": "warn"
+        },
+        {
+          "step": 3,
+          "kind": "thought",
+          "title": "Step 2: Thought & 编写策略",
+          "detail": "The bot is drawing all matches with 0 shots fired. The issue is that the shooting condition requires aimDiff < 0.3 radians (about 17 degrees), which is too strict. The bot is likely not aligning properly with enemies before shooting. I need to make the bot more aggressive about shooting when enemies are in line of sigh",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 8667,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "obs_fail",
+          "title": "Step 2: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 8667,
+          "status": "warn"
+        },
+        {
+          "step": 5,
+          "kind": "thought",
+          "title": "Step 3: Thought & 编写策略",
+          "detail": "Still 0 shots fired! The issue is that the bot is prioritizing movement/dodging over shooting. When `dangerCount > 0`, it sets mode to 'evade' but doesn't prevent shooting. However, the real problem is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. I need to:",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 16597,
+          "status": "ok"
+        },
+        {
+          "step": 6,
+          "kind": "obs_fail",
+          "title": "Step 3: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 16597,
+          "status": "warn"
+        },
+        {
+          "step": 7,
+          "kind": "thought",
+          "title": "Step 4: Thought & 编写策略",
+          "detail": "Still 0 shots fired! The issue is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. The `shouldStopToShoot` logic sets `desX=0, desY=0` but then wall avoidance still applies, causing movement. I need to: (1) completely stop all movement when aligned to shoot, (2",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 24971,
+          "status": "ok"
+        },
+        {
+          "step": 8,
+          "kind": "obs_fail",
+          "title": "Step 4: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 24971,
+          "status": "warn"
+        },
+        {
+          "step": 9,
+          "kind": "thought",
+          "title": "Step 5: Thought & 编写策略",
+          "detail": "Still 0 shots fired! The issue is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. The `stopToShoot` logic sets `move=0` but the bot might still be turning. I need to: (1) completely stop ALL movement when aligned to shoot, (2) prioritize shooting over everythi",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 33787,
+          "status": "ok"
+        },
+        {
+          "step": 10,
+          "kind": "obs_fail",
+          "title": "Step 5: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 33787,
+          "status": "warn"
+        },
+        {
+          "step": 11,
+          "kind": "thought",
+          "title": "Step 6: Thought & 编写策略",
+          "detail": "Still 0 shots fired! The issue is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. The `stopToShoot` logic sets `move=0` but the bot might still be turning. I need to: (1) completely stop ALL movement when aligned to shoot, (2) prioritize shooting over everythi",
+          "llmCallsSoFar": 6,
+          "tokensSoFar": 42772,
+          "status": "ok"
+        },
+        {
+          "step": 12,
+          "kind": "obs_fail",
+          "title": "Step 6: 沙箱战报回传",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 6,
+          "tokensSoFar": 42772,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "thoughts": [
+          {
+            "step": 1,
+            "action": "write_and_test",
+            "thought": "I need to build a comprehensive Tank Trouble bot that handles navigation, combat, bullet dodging, and wall avoidance. I'll start with a solid initial implementation covering all core mechanics: wall collision avoidance, enemy targeting with line-of-sight checks, bullet dodging (including own bounced bullets), pickup co"
+          },
+          {
+            "step": 2,
+            "action": "write_and_test",
+            "thought": "The bot is drawing all matches with 0 shots fired. The issue is that the shooting condition requires aimDiff < 0.3 radians (about 17 degrees), which is too strict. The bot is likely not aligning properly with enemies before shooting. I need to make the bot more aggressive about shooting when enemies are in line of sigh"
+          },
+          {
+            "step": 3,
+            "action": "write_and_test",
+            "thought": "Still 0 shots fired! The issue is that the bot is prioritizing movement/dodging over shooting. When `dangerCount > 0`, it sets mode to 'evade' but doesn't prevent shooting. However, the real problem is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. I need to:"
+          },
+          {
+            "step": 4,
+            "action": "write_and_test",
+            "thought": "Still 0 shots fired! The issue is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. The `shouldStopToShoot` logic sets `desX=0, desY=0` but then wall avoidance still applies, causing movement. I need to: (1) completely stop all movement when aligned to shoot, (2"
+          },
+          {
+            "step": 5,
+            "action": "write_and_test",
+            "thought": "Still 0 shots fired! The issue is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. The `stopToShoot` logic sets `move=0` but the bot might still be turning. I need to: (1) completely stop ALL movement when aligned to shoot, (2) prioritize shooting over everythi"
+          },
+          {
+            "step": 6,
+            "action": "write_and_test",
+            "thought": "Still 0 shots fired! The issue is likely that the bot is constantly moving and turning, so it never aligns with enemies long enough to shoot. The `stopToShoot` logic sets `move=0` but the bot might still be turning. I need to: (1) completely stop ALL movement when aligned to shoot, (2) prioritize shooting over everythi"
+          }
+        ],
+        "selectedIter": 6
+      }
+    },
+    {
+      "harnessId": "reflexion",
+      "displayName": "Reflexion",
+      "shortLabel": "多局反思记忆",
+      "formula": "θ ← (M_k, mem); mem ← mem ∪ {r_k}",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 3,
+      "colorHex": "#E11D48",
+      "description": "三回合对抗评估，每局提取败因写入情景记忆 mem，携记忆重写下一版策略。",
+      "evalMode": "Reflexion-Ep3of3",
+      "llmCalls": 5,
+      "totalTokens": 19345,
+      "totalLatencyMs": 41010,
+      "sparringHistory": [
+        {
+          "version": "ep1",
+          "label": "Episode 1",
+          "codeSha256": "f1a8e87ddc41db248762873fdf0d270334299445cda00ed616f22cdc27011d25",
+          "ok": false,
+          "wins": 0,
+          "totalMatches": 0,
+          "selfKills": 0,
+          "avgSurvivalSec": 0,
+          "avgCpuMs": 0,
+          "sparringScore": -100
+        },
+        {
+          "version": "ep2",
+          "label": "Episode 2 (with mem)",
+          "codeSha256": "6d2685ee21c3a8bc13ba8a53762f19e72da06fce3ed6228d2aef89ee39a5c08c",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 3,
+          "avgSurvivalSec": 16.02,
+          "avgCpuMs": 0.153,
+          "sparringScore": -81.99
+        },
+        {
+          "version": "ep3",
+          "label": "Episode 3 (with mem)",
+          "codeSha256": "d2d0837a760ccf075a58321fbfca3753a948b093558384d7f880d454946b6af8",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.104,
+          "sparringScore": 17.5
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "llm_call",
+          "title": "Ep.1: 初版策略生成",
+          "detail": "生成初始对策 (6842 bytes)",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3883,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_fail",
+          "title": "Ep.1: 3局对抗验伤",
+          "detail": "失败: Runtime error at tick 0: TypeError: Cannot read properties of undefined (reading 'length')",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3883,
+          "status": "warn"
+        },
+        {
+          "step": 3,
+          "kind": "reflect",
+          "title": "Ep.1: 反思提取经验写入 mem",
+          "detail": "REFLECTION 1. **Undefined `walls` at tick 0**: The `los()`, `wallAhead()`, and `bestTurn()` functions access `…",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 5969,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "llm_call",
+          "title": "Ep.2: 携情景记忆重写",
+          "detail": "注入 1 条记忆重构 (6445 bytes)",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 11497,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "obs_fail",
+          "title": "Ep.2: 3局对抗验伤",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 3 · Score -81.99",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 11497,
+          "status": "warn"
+        },
+        {
+          "step": 6,
+          "kind": "reflect",
+          "title": "Ep.2: 反思提取经验写入 mem",
+          "detail": "REFLECTION 1. **Own-bullet self-kill despite dodge logic**: The dodge system checks `b.bounces >= 1 || b.ageSe…",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 13962,
+          "status": "ok"
+        },
+        {
+          "step": 7,
+          "kind": "llm_call",
+          "title": "Ep.3: 携情景记忆重写",
+          "detail": "注入 2 条记忆重构 (4519 bytes)",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 19345,
+          "status": "ok"
+        },
+        {
+          "step": 8,
+          "kind": "obs_fail",
+          "title": "Ep.3: 3局对抗验伤",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 19345,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "episodicMemory": [
+          "REFLECTION\n\n1. **Undefined `walls` at tick 0**: The `los()`, `wallAhead()`, and `bestTurn()` functions access `walls.length` without null-guarding. The game engine likely passes `walls` as `undefined` or `null` on the first tick before the arena is populated. **Fix**: Add `if (!walls || !walls.length) return true/false` guard at the top of every function that iterates `walls`. Specifically: `los()` → return `true` if walls undefined; `wallAhead()` → return `false`; `bestTurn()` → return `0`.\n\n2. **Missing null-guard on `enemies`/`bullets`/`pickups` arrays**: Same pattern—`findTarget()`, `dodgeBullet()`, `nearestPickup()` all assume arrays exist. **Fix**: Wrap each with `if (!arr) return null/empty` at entry.\n\n3. **`rampage` object may be undefined**: `canShoot()` accesses `rampage.active` without checking if `rampage` exists. **Fix**: `const cap = (rampage && rampage.active) ? 40 : 5;`\n\n4. **Truncated `angleDiff` function**: The code cuts off mid-function (`while(d>PI)`), meaning the file is syntactically incomplete. **Fix**: Ensure the full function body is written and the file is not truncated before submission.\n\n5. **No top-level try/catch in main tick**: A single undefined property crashes the entire bot. **Fix**: Wrap the main update logic in `try/catch` with a safe fallback (e.g., do nothing this tick).",
+          "REFLECTION\n\n1. **Own-bullet self-kill despite dodge logic**: The dodge system checks `b.bounces >= 1 || b.ageSec >= SAFE_AGE` to identify own bullets, but the bot fires and then its own bullet bounces back and kills it at ~16s. The dodge weight (`w=2.0`) for own bullets is insufficient—the bot doesn't move far enough or fast enough. **Fix**: Never fire when the bullet's predicted bounce trajectory could intersect self. Add a predictive check: simulate bullet path (including wall reflections) and skip firing if it would return to self within ~1.5s. Alternatively, only fire when `!losBlocked(sx, sy, tgt.x, tgt.y)` is false (direct line) AND there are no nearby walls behind the target that could bounce the bullet back.\n\n2. **Fires only once then stalls**: `shots=1` across all episodes means the bot fires once, then never fires again—likely because `canFire` stays false (cooldown or ammo logic bug) or the bot enters a dodge/evade loop and never returns to attack mode. **Fix**: Log/trace `canFire` conditions; ensure `fireCooldownSec` decrements properly. If the bot is stuck in `evade` mode due to its own bouncing bullet, add a timeout on evade mode (max 1s) to break out.\n\n3. **No fire-angle safety check**: The bot shoots without considering whether walls behind the enemy will reflect bullets back. **Fix**: Before firing, check if any wall segment is within 200px behind the target along the firing vector; if so, skip or adjust angle."
+        ],
+        "selectedEpisode": 3
+      }
+    }
+  ]
+}

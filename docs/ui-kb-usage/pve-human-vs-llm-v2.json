@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "iteration": "pve-human-vs-llm-v2",
+  "scope": "MotionArena Human-vs-LLM Arena v2.0 upgrade (pve-platform/index.html + js/pve-human-vs-llm.js): seamless cross-origin EdgeDeck 8788->3860 API bridge & Back-to-MotionArena nav, live Magpie Official Engine status pill & Live/Sandbox toggle, 6 playable Human-vs-LLM games (existing 9x9 Gomoku, 5-round Prisoner's Dilemma, 3-round Qipashuo Debate + NEW Christmas Gift Steal, Blizzard Campfire Survival with Canvas2D ResizeObserver sync redraw, and Classic Magic Tower Speedrun with exact predicted damage preview), Public Community AI Fighters Arena right-rail sub-tab + is_public publishing, and Canvas2D 1080x1350 Battle Card PNG modal + .jsonl replay trace export.",
+  "problem_evidence": [
+    "v1.0 only exposed 3 PvE games, assumed same-origin /api calls (breaking EdgeDeck port 8788 direct link), had no visibility into live local Magpie (151 models) vs Sandbox engine status, lacked Community AI Fighter browsing/challenge, and had no shareable Battle Card or .jsonl replay download.",
+    "First-pass visual inspection of v2.0 Playwright screenshots caught 4 concrete polish items: Blizzard canvas side survivor labels overlapping the center human node, Magic Tower open_yellow_door reward badge wrapping and take_shield unlock copy referencing 3F instead of 2F, Christmas Gift AI quote truncating mid-number at 36 chars, and Battle Card 50px headline wrapping a single orphan character for longer opponent names.",
+    "Cold QA (@v2-qa #45) visual inspection surfaced 4 edge-case bugs that were all fixed and re-verified: Blizzard Canvas2D 320px top-HUD collision/side clipping/bottom circle touch, Battle Card mid-word backend enum slice, Xmas Gift unclaimed box showing locked label, and /api/fighters mixing community seeded fighters into My Custom Fighters."
+  ],
+  "components": [
+    {
+      "library": "Project",
+      "component": "Codex Light/Dark Neutral Token System & Extended Semantic Accents (we-media-colors.css reference)",
+      "source": "skills/ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": "2026-12-12",
+      "mode": "adapted",
+      "mechanism": "Preserved Codex neutral canvas (#FFFFFF/#F9F9F9/#F3F3F3/#EEEFEF light; #111315/#181B1F/#20242B dark) with zero dark green or military green; added cobalt-sky live Magpie status token (--live-bg/--live-ink), frost/campfire tokens for Blizzard, crimson/amber tokens for Christmas Gift Steal, and violet accents for Magic Tower Boss & Community Arena Elo.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Keeps all 6 games, live Magpie status, Community Arena, and Battle Card visually unified under zero border-in-border flat surfaces with WCAG AA contrast."
+    },
+    {
+      "library": "Other",
+      "component": "modal-dialog & segmented-control (ui-craft-kb workbench brief)",
+      "source": "skills/ui-kb/references/motion-interaction-playbook.md",
+      "version": "v1.5",
+      "mode": "adapted",
+      "mechanism": "Accessible centered Battle Card preview modal (role=dialog, aria-modal=true, Esc close, Tab focus trap, focus restoration, Dark/Light card theme segmented switch) and flat borderless segmented controls for Live/Sandbox engine toggle, 6-game selector grid, and right-rail Telemetry/Community Arena sub-tabs.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Delivers clean focus order, zero nested top tabs, zero orphan grid rows across 1440/768/390/320 viewports, and effortless export of 1080x1350 PNG battle cards."
+    },
+    {
+      "library": "AffectUI",
+      "component": "Live Magpie Provenance Pill, ResizeObserver Canvas2D Stage & Real-Time Inner OS Feed",
+      "source": "skills/ui-kb/references/ai-collaboration-effects.md",
+      "version": "v1.5",
+      "mode": "adapted",
+      "mechanism": "Probes /api/health to display truthful live Magpie model count (151 models) and Live/Sandbox mode switch; synchronizes Blizzard frost-ring campfire Canvas2D and Battle Card Canvas2D redraws inside ResizeObserver with zero idle RAF loops and zero blank frames.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Ensures honest engine provenance, crisp HiDPI canvas rendering across theme/viewport switches, and real-time multi-agent Inner OS & betrayal alerts."
+    },
+    {
+      "library": "BoardUI",
+      "component": "Compact 3-Column Workbench Shell & Tabular Telemetry / Community Arena Rail",
+      "source": "skills/ui-kb/references/design-workflow.md",
+      "version": "v1.5",
+      "mode": "reference",
+      "mechanism": "Sticky 3-column workbench with right-rail sub-tabs keeping Human Elo + double-entry ledger and Public Community AI Fighters (Elo, win rate, persona preview, 1-click challenge) scannable within the 1440x900 fold, collapsing cleanly to 2-column and 1-column on tablet/mobile.",
+      "implementation": [
+        "pve-platform/index.html",
+        "js/pve-human-vs-llm.js"
+      ],
+      "reason": "Prevents right-rail vertical bloat while surfacing community fighters and dual-track accounting alongside all 6 playable games."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "task_efficiency",
+      "before": 1,
+      "after": 2,
+      "evidence": "Playwright E2E verified 1-click switching across all 6 games, live Magpie Live/Sandbox toggle, 1-click Community AI Fighter challenge, public fighter publishing, 1080x1350 PNG battle card preview/download, and .jsonl NDJSON trace download."
+    },
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "1440x900 light/dark screenshots show crisp single-row 6-game selector, Back-to-MotionArena header link, Official Live Magpie engine panel, game stage, AI Inner OS, and tabbed Telemetry/Community Arena rail all visible above the fold."
+    },
+    {
+      "dimension": "typography_density",
+      "before": 1,
+      "after": 2,
+      "evidence": "Fixed Magic Tower open_yellow_door badge wrapping to compact '🔑 -1 · HP +40', corrected 2F take_shield unlock copy, expanded Christmas Gift AI reaction quote slice so gift values never clip mid-number, and auto-sized Battle Card headlines to prevent 1-character orphan wraps."
+    },
+    {
+      "dimension": "visual_system",
+      "before": 1,
+      "after": 2,
+      "evidence": "Fixed Blizzard campfire canvas labels with radial outward placement (zero overlap with center human node); verified zero dark/military green across all 6 games, dark/light themes, and Battle Card PNG; 0 minimal_ui hits on <main>."
+    },
+    {
+      "dimension": "interaction_feedback",
+      "before": null,
+      "after": 2,
+      "evidence": "Verified hover/focus rings across 8 tab stops, interactive Blizzard canvas click-to-shove + shove target bar, Magic Tower live predicted damage badges, Battle Card modal Escape close, and explicit .jsonl export confirmation receipts."
+    },
+    {
+      "dimension": "accessibility_responsive",
+      "before": null,
+      "after": 2,
+      "evidence": "ui-kb audit --style-advisory passed 0 hard failures and 0 warnings across 1440x900, 768x900, 390x844, and 320x568 with 0 overflow, 0 orphan grid rows, visible labels on all inputs, and >=44px mobile touch targets."
+    },
+    {
+      "dimension": "honesty_professionalism",
+      "before": null,
+      "after": 2,
+      "evidence": "Displays live /api/health Magpie model count (151 models), distinguishes Live Magpie vs Sandbox vs BYOK ¥0 backends in receipts and Battle Cards, keeps BYOK API keys strictly in browser RAM, and exports sanitized motionarena.pve_replay.v1 NDJSON with 0 secrets."
+    }
+  ],
+  "verification": [
+    {
+      "check": "ui-kb audit --url http://127.0.0.1:13882/ and ?game=pve_blizzard --viewports 1440x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0 on both URLs; hard failures: 0, warnings: 0 across all 4 viewports (minimal_ui=0 on <main>, compact_layout 9-10 groups PASS, overflow 0, grid_orphan PASS, focus_visible 8/8 PASS, canvas_sync_redraw onLoad:true & after50msResize:true across all 4 viewports on ?game=pve_blizzard, touch_target_min >=44px PASS on 390 and 320, css_prehide_opacity PASS, placeholder_as_label PASS)."
+    },
+    {
+      "check": "Playwright E2E v2.0 Verification (6 Games, Live Magpie Status, Community Arena, Battle Card Canvas2D, .jsonl Export, 4 Viewports)",
+      "status": "PASS",
+      "evidence": "Verified /api/health live Magpie status pill (151 models), Back-to-MotionArena link, Christmas Gift Steal (open/steal/locks/AI reactions), Blizzard Campfire Survival (Canvas2D non-blank 40000 painted pixels + hug/shove/betrayal alerts), Magic Tower Speedrun (dual-track HUD + predicted damage + race log), Community AI Arena (4 seeded fighters + 1-click challenge + publish 5th public fighter), 1080x1350 Battle Card PNG modal (273KB dataURL + Esc close), and .jsonl export (6 NDJSON lines, 0 secrets) with 0 console/page errors and 0 overflow across 1440/768/390/320."
+    },
+    {
+      "check": "Visual inspection of all captured screenshots via read_file (before and after polish)",
+      "status": "PASS",
+      "evidence": "Inspected Official Magpie, Christmas Gift, Dark Blizzard, Magic Tower, Community Arena, Battle Card modal, 768px tablet, 390px and 320px mobile screenshots via read_file; verified all 4 visual polish fixes landed cleanly with zero overlap and zero dark/military green."
+    }
+  ],
+  "limitations": [
+    "Interactive UI self-verification exercised Guest BYOK and Sandbox execution for deterministic speed while live /api/health Magpie detection (151 models) and backend live Magpie inference were verified by pve-v2-backend and queued for cold verification by v2-qa.",
+    "Cross-origin 8788->3860 bridge resolution logic (resolveApiBase + credentials:include + Back link '/') was verified in code and server loopback CORS tests; full live dual-port browser session is covered during v2-qa integration."
+  ]
+}

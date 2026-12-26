@@ -1,0 +1,1649 @@
+{
+  "schema": "motionarena.game_gate_report.v1",
+  "generated_at": "2026-12-26T07:32:09.937Z",
+  "base_url_mode": "ephemeral_csp_inject",
+  "seed": 20261226,
+  "load_timeout_ms": 8000,
+  "pause_ms": 10000,
+  "fast_shim": false,
+  "total": 11,
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "id": "p431-cjmla",
+      "title": "超级马里奥 H5",
+      "url_tested": "http://127.0.0.1:52771/vault/p431-cjmla/index.html?agent=1&game=p431-cjmla&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "canvas2d",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 182,
+      "load_ms": 1184,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10002,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              1280,
+              720
+            ]
+          ],
+          "max_canvas_area": 921600,
+          "body_text_len": 0,
+          "interactive_els": 5,
+          "title": "超级马里奥",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 6,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1961.6,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <div>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 2690.83,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p431-cutfruit",
+      "title": "切水果 纯净版",
+      "url_tested": "http://127.0.0.1:52771/vault/p431-cutfruit/index.html?agent=1&game=p431-cutfruit&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "construct2",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 2346,
+      "load_ms": 3348,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10007,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              480,
+              720
+            ]
+          ],
+          "max_canvas_area": 345600,
+          "body_text_len": 0,
+          "interactive_els": 6,
+          "title": "切水果",
+          "has_c2_runtime": true,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 52,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 3260.6,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <canvas>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "deterministic_js",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 3997.23,
+            "score_raw": 0,
+            "score_mode": "deterministic_js"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-02-bunengsi",
+      "title": "一个都不能死",
+      "url_tested": "http://127.0.0.1:52771/vault/p80-02-bunengsi/index.html?agent=1&game=p80-02-bunengsi&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "canvas2d",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 767,
+      "load_ms": 1768,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10002,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              1280,
+              720
+            ]
+          ],
+          "max_canvas_area": 921600,
+          "body_text_len": 0,
+          "interactive_els": 0,
+          "title": "一个都不能死HTML5网页小游戏代码",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 2,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1965.6,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <canvas>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 2699.83,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-04-pvz",
+      "title": "植物大战僵尸 18关",
+      "url_tested": "http://127.0.0.1:52771/vault/p80-04-pvz/index.html?agent=1&game=p80-04-pvz&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "dom_css",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 386,
+      "load_ms": 1388,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10001,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 0,
+          "canvas_sizes": [],
+          "max_canvas_area": 0,
+          "body_text_len": 147,
+          "interactive_els": 40,
+          "title": "植物大战僵尸Javascript版",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 45,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1144.9,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <div>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 2109.33,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 1,
+      "console_errors": [
+        "Loading the script 'http://demo.mycodes.net/youxi/jspvz/Process.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:\". Note that 'script-src-elem' was"
+      ],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-52-tank",
+      "title": "经典 FC 坦克大战",
+      "url_tested": "http://127.0.0.1:52771/vault/p80-52-tank/index.html?agent=1&game=p80-52-tank&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "canvas2d_multi",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 1272,
+      "load_ms": 2274,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10002,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 5,
+          "canvas_sizes": [
+            [
+              512,
+              448
+            ],
+            [
+              512,
+              448
+            ],
+            [
+              512,
+              448
+            ],
+            [
+              512,
+              448
+            ],
+            [
+              512,
+              448
+            ]
+          ],
+          "max_canvas_area": 229376,
+          "body_text_len": 65,
+          "interactive_els": 0,
+          "title": "",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 9,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 2028.7,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <div>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 2934.53,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-58-3dboxing",
+      "title": "3D拳王拳击",
+      "url_tested": "http://127.0.0.1:55349/vault/p80-58-3dboxing/index.html?agent=1&game=p80-58-3dboxing&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "canvas2d",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 1019,
+      "load_ms": 2021,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10002,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              320,
+              416
+            ]
+          ],
+          "max_canvas_area": 133120,
+          "body_text_len": 0,
+          "interactive_els": 0,
+          "title": "3D拳王",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 7,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1997.2,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <canvas>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 2681.83,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-59-shenjingmao",
+      "title": "围住神经猫",
+      "url_tested": "http://127.0.0.1:52771/vault/p80-59-shenjingmao/index.html?agent=1&game=p80-59-shenjingmao&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "egret",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 89,
+      "load_ms": 1090,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10002,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              480,
+              800
+            ]
+          ],
+          "max_canvas_area": 384000,
+          "body_text_len": 0,
+          "interactive_els": 0,
+          "title": "围住神经猫",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 15,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1153.5,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <canvas>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 1902.93,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-63-squishybird",
+      "title": "压扁像素小鸟",
+      "url_tested": "http://127.0.0.1:52771/vault/p80-63-squishybird/index.htm?agent=1&game=p80-63-squishybird&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "canvas2d",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 262,
+      "load_ms": 1264,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10001,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 12,
+          "canvas_sizes": [
+            [
+              1280,
+              720
+            ],
+            [
+              1280,
+              88
+            ],
+            [
+              1280,
+              256
+            ],
+            [
+              1280,
+              216
+            ],
+            [
+              1366,
+              620
+            ],
+            [
+              1366,
+              88
+            ]
+          ],
+          "max_canvas_area": 921600,
+          "body_text_len": 179,
+          "interactive_els": 1,
+          "title": "压扁小鸟小游戏",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 0,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1258.3,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <img>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 1925.03,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "p80-65-xiangqi",
+      "title": "中国象棋 AI对战",
+      "url_tested": "http://127.0.0.1:52771/vault/p80-65-xiangqi/index.html?agent=1&game=p80-65-xiangqi&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "canvas2d",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 96,
+      "load_ms": 1111,
+      "load_timeout_ms": 8000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10001,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              325,
+              402
+            ]
+          ],
+          "max_canvas_area": 130650,
+          "body_text_len": 0,
+          "interactive_els": 6,
+          "title": "HTML5中国象棋游戏（小星美化）",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 19,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 1095.7,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <canvas>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 1795.23,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 2,
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "wakr-ra2-gonghui",
+      "title": "红色警戒2 · 共和国之辉",
+      "url_tested": "http://127.0.0.1:52771/vault/wakr-ra2-gonghui/index.html?agent=1&game=wakr-ra2-gonghui&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "chronodivide_ra2",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 272,
+      "load_ms": 2472,
+      "load_timeout_ms": 25000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10001,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 0,
+          "canvas_sizes": [],
+          "max_canvas_area": 0,
+          "body_text_len": 320,
+          "interactive_els": 4,
+          "title": "红色井界-网页版",
+          "has_c2_runtime": false,
+          "has_cocos": false
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 7,
+            "failed_total": 3,
+            "timed_out": false,
+            "elapsed_ms": 2452.56,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <div>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 3130.3,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 8,
+      "console_errors": [
+        "Connecting to 'https://wyhj.k0s.cn/style.css?v=0.65.0' violates the following Content Security Policy directive: \"connect-src 'self' data: blob: ws://127.0.0.1:*\". The action has been blocked.",
+        "Fetch API cannot load https://wyhj.k0s.cn/style.css?v=0.65.0. Refused to connect because it violates the document's Content Security Policy.",
+        "Connecting to 'http://wyhjres2.bun.sh.cn/manifest.json' violates the following Content Security Policy directive: \"connect-src 'self' data: blob: ws://127.0.0.1:*\". The action has been blocked.",
+        "Fetch API cannot load http://wyhjres2.bun.sh.cn/manifest.json. Refused to connect because it violates the document's Content Security Policy.",
+        "Connecting to 'http://monitor-agent.ra2web.cn/api/can-access-site/wyhjres2.bun.sh.cn/monitor-log-metrics?a=1919810' violates the following Content Security Policy directive: \"connect-src 'self' data: blob: ws://127.0.0.1",
+        "Fetch API cannot load http://monitor-agent.ra2web.cn/api/can-access-site/wyhjres2.bun.sh.cn/monitor-log-metrics?a=1919810. Refused to connect because it violates the document's Content Security Policy."
+      ],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    },
+    {
+      "id": "waky-musket-brawl",
+      "title": "火枪大乱斗",
+      "url_tested": "http://127.0.0.1:52771/vault/waky-musket-brawl/index.html?agent=1&game=waky-musket-brawl&seed=20261226&muted=1",
+      "mode": "full_5probe",
+      "status": "PASS",
+      "bridge_ready": true,
+      "bridge_version": "universal.v2.1",
+      "engine_detected": "cocos",
+      "wx_shim_loaded": true,
+      "decision_quantum_ticks": 12,
+      "max_decision_steps": 180,
+      "ready_ms": 42,
+      "load_ms": 2243,
+      "load_timeout_ms": 25000,
+      "load_within_5000ms": true,
+      "pause_ms_requested": 10000,
+      "pause_ms_actual": 10002,
+      "gate_probes": {
+        "load_ok": true,
+        "clock_drift_ms": 0,
+        "bridge_reported_drift_ms": 0,
+        "prng_seeded": true,
+        "input_ok": true,
+        "telemetry_hook": true
+      },
+      "probe_details": {
+        "alive_signal": {
+          "bridge": "universal.v2.1",
+          "bridge_version": "universal.v2.1",
+          "ready": true,
+          "wx_shim_loaded": true,
+          "decision_quantum_ticks": 12,
+          "max_decision_steps": 180,
+          "canvas_count": 1,
+          "canvas_sizes": [
+            [
+              1280,
+              720
+            ]
+          ],
+          "max_canvas_area": 921600,
+          "body_text_len": 0,
+          "interactive_els": 0,
+          "title": "Cocos Creator | hqdld",
+          "has_c2_runtime": false,
+          "has_cocos": true
+        },
+        "assets_barrier": {
+          "supported": true,
+          "result": {
+            "ready": true,
+            "pending_total": 0,
+            "pending": {
+              "image": 0,
+              "audio": 0,
+              "fetch": 0,
+              "xhr": 0,
+              "script": 0,
+              "cocos": 0
+            },
+            "loaded_total": 776,
+            "failed_total": 0,
+            "timed_out": false,
+            "elapsed_ms": 2528.9,
+            "document_ready_state": "complete"
+          }
+        },
+        "prng": {
+          "tested": true,
+          "prng_seeded": true,
+          "deterministic_seq": true,
+          "diff_on_other_seed": true,
+          "non_constant": true,
+          "sample_a": [
+            0.971659,
+            0.264095,
+            0.249979,
+            0.299552,
+            0.70111
+          ],
+          "detail": "verified_mulberry_or_prng_override"
+        },
+        "inputs": {
+          "ok": true,
+          "primitives": [
+            {
+              "name": "click_norm",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 10,
+              "detail": "clicked (0.500,0.550) -> <canvas>"
+            },
+            {
+              "name": "press_key",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 11,
+              "detail": "pressed Space (7 frames)"
+            },
+            {
+              "name": "hold_keys",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 9,
+              "detail": "held [ArrowRight] for 6 frames"
+            },
+            {
+              "name": "run_macro",
+              "ok": true,
+              "threw": false,
+              "frame_delta": 8,
+              "detail": "executed macro (2 steps, 8 frames)"
+            }
+          ],
+          "frame_delta": 38
+        },
+        "telemetry": {
+          "valid": true,
+          "ocr_detected": false,
+          "score_mode": "blind_entertainment",
+          "pulse": {
+            "score_norm": 0,
+            "progress_pct": 2.22,
+            "danger_index": 0,
+            "terminal_state": false,
+            "win_prob": null,
+            "tick": 38,
+            "t_virtual_ms": 3189.23,
+            "score_raw": 0,
+            "score_mode": "blind_entertainment"
+          },
+          "errors": []
+        }
+      },
+      "page_errors_count": 0,
+      "page_errors": [],
+      "console_errors_count": 0,
+      "console_errors": [],
+      "failed_local_requests": [],
+      "external_blocked_count": 0,
+      "external_blocked_sample": [],
+      "fatal_external_blocks": [],
+      "thumbnail": null
+    }
+  ],
+  "updated_after_fix": "2026-12-26T07:34:22.498Z",
+  "fix_note": "p80-58-3dboxing re-verified PASS after waky-ingest-dev neutered goHome() external redirect in games/p80-58-3dboxing/js/a.js:5-9."
+}

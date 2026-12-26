@@ -1,0 +1,124 @@
+{
+  "schema": "motionarena.bridge_v21_report.v1",
+  "generated_at": "2026-12-26T07:28:39.259Z",
+  "bridge_version": "universal.v2.1",
+  "node_version": "v24.16.0",
+  "files": {
+    "bridge": {
+      "path": "bridge/motionarena-h5-bridge.js",
+      "bytes": 75399,
+      "sha256": "6c574a635f4ba8704defbe940691f57206a11f27663c6699493347489e05da2e"
+    },
+    "shim": {
+      "path": "bridge/wx-jssdk-noop-shim.js",
+      "bytes": 23081,
+      "sha256": "756487a76d82f50fc8c0f9c6b78bc658fdbaebd7bd1bb8006d181b6cec665ed1"
+    },
+    "compat": {
+      "path": "bridge/motionarena-wx-compat.js",
+      "bytes": 7220,
+      "sha256": "5fa6dc155a2de329108cbcb96396d14cf006d6a116dbf29eecdffc4e36e656df"
+    },
+    "manifestSchema": {
+      "path": "upgrade-v3/s1-contracts-h5/schemas/game.manifest.v3.schema.json",
+      "bytes": 7342,
+      "sha256": "94a383a9ac32c2708631307f21d47203cd4b2716638a62713473c77ee68f91b4"
+    },
+    "replaySchema": {
+      "path": "upgrade-v3/s1-contracts-h5/schemas/match_replay.v2.schema.json",
+      "bytes": 5957,
+      "sha256": "77317185f7ffef599414bac65d7adbb4ba927f321b6f20d28159359dd96025be"
+    }
+  },
+  "syntax_checks": {
+    "bridge": "pass",
+    "shim": "pass",
+    "compat": "pass"
+  },
+  "static_security_checks": {
+    "bridge": {
+      "has_eval": false,
+      "has_private_path": false,
+      "has_account_leak": false,
+      "pass": true
+    },
+    "shim": {
+      "has_eval": false,
+      "has_private_path": false,
+      "has_account_leak": false,
+      "pass": true
+    },
+    "compat": {
+      "has_eval": false,
+      "has_private_path": false,
+      "has_account_leak": false,
+      "pass": true
+    },
+    "manifestSchema": {
+      "has_eval": false,
+      "has_private_path": false,
+      "has_account_leak": false,
+      "pass": true
+    },
+    "replaySchema": {
+      "has_eval": false,
+      "has_private_path": false,
+      "has_account_leak": false,
+      "pass": true
+    }
+  },
+  "schema_checks": {
+    "manifest_v3_draft": "https://json-schema.org/draft/2020-12/schema",
+    "replay_v2_draft": "https://json-schema.org/draft/2020-12/schema",
+    "positive_vectors_passed": 4,
+    "negative_vectors_rejected": 7,
+    "pass": true
+  },
+  "unit_checks": {
+    "bridge_v21": {
+      "version_and_aliases": true,
+      "prng_math_random_deterministic": true,
+      "prng_crypto_deterministic": true,
+      "prng_setSeed_reset": true,
+      "iso_apm_quantum_default": 12,
+      "max_decision_steps_default": 180,
+      "max_aps_default": 5,
+      "max_apm_default": 300,
+      "quantum_override_and_ocr_rejection": true,
+      "lockstep_wall_pause_ms": 150,
+      "lockstep_virtual_drift_ms": 0,
+      "lockstep_step12_delta_ms": 200,
+      "assets_barrier_all_6_sources_tracked": true,
+      "assets_barrier_timeout_non_deadlock": true,
+      "telemetry_pulse_4tuple_and_emit": true,
+      "backward_compat_tools_ok": true,
+      "closure_c2_mangled_probe_and_adapter": true,
+      "postmessage_rpc_ok": true
+    },
+    "wx_shim_order_shim_first": {
+      "shim_first": true,
+      "shim_calls": 23,
+      "blocked_docwrites": 1,
+      "storage_fallback": {
+        "localStorage": true,
+        "sessionStorage": true,
+        "cookie": true
+      },
+      "cooperating": true,
+      "pass": true
+    },
+    "wx_shim_order_compat_first": {
+      "shim_first": false,
+      "shim_calls": 8,
+      "blocked_docwrites": 1,
+      "storage_fallback": {
+        "localStorage": true,
+        "sessionStorage": true,
+        "cookie": true
+      },
+      "cooperating": true,
+      "pass": true
+    }
+  },
+  "all_passed": true
+}

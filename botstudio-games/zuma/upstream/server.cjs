@@ -1,0 +1,5 @@
+'use strict';
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const root=__dirname,types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost');if(u.pathname==='/'){res.writeHead(302,{'location':'/ui/index.html'}).end();return;}const rel=decodeURIComponent(u.pathname==='/'?'/ui/index.html':u.pathname),file=path.resolve(root,'.'+rel);if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile()||!fs.realpathSync(file).startsWith(root+path.sep)){res.writeHead(404).end();return;}res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(404).end();}});
+server.listen(Number(process.env.PORT||0),'127.0.0.1',()=>console.log('祖玛: http://127.0.0.1:'+server.address().port+'/ui/index.html'));

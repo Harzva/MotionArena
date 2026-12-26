@@ -1,0 +1,108 @@
+{
+  "schema": "motionarena.botstudio_games.v1",
+  "count": 9,
+  "games": [
+    {
+      "id": "caravan",
+      "name": "驿路通商",
+      "nameEn": "Caravan Routes",
+      "summary": "3–5 家商队铺设线路：货票面纳路可通用；季节对某种货物翻倍计价；密契未达成扣半价。",
+      "seats": {
+        "min": 3,
+        "max": 5
+      },
+      "teams": "free-for-all",
+      "path": "botstudio-games/caravan/"
+    },
+    {
+      "id": "rails",
+      "name": "铁道计划",
+      "nameEn": "Rails",
+      "summary": "",
+      "seats": null,
+      "teams": null,
+      "path": "botstudio-games/rails/"
+    },
+    {
+      "id": "tycoon",
+      "name": "大富翁",
+      "nameEn": "Tycoon",
+      "summary": "",
+      "seats": null,
+      "teams": null,
+      "path": "botstudio-games/tycoon/"
+    },
+    {
+      "id": "lantern-watch",
+      "name": "灯塔守夜",
+      "nameEn": "Lantern Watch",
+      "summary": "每轮公开 3 座候选塔；每人 2 盏灯布防；守夜人暗选风暴落点，守住则全员得 1 分。",
+      "seats": {
+        "min": 3,
+        "max": 6
+      },
+      "teams": "free-for-all",
+      "path": "botstudio-games/lantern-watch/"
+    },
+    {
+      "id": "mahjong",
+      "name": "麻将",
+      "nameEn": "Mahjong",
+      "summary": "136 张牌；不含地方番种、加杠或抢杠胡。",
+      "seats": {
+        "min": 4,
+        "max": 4
+      },
+      "teams": "free-for-all",
+      "path": "botstudio-games/mahjong/"
+    },
+    {
+      "id": "sealed-bid",
+      "name": "暗标拍卖会",
+      "nameEn": "Sealed-Bid Auction",
+      "summary": "8 件藏品；底价公开，钱袋与门类偏好私有；同门三件额外 +6。",
+      "seats": {
+        "min": 2,
+        "max": 6
+      },
+      "teams": "free-for-all",
+      "path": "botstudio-games/sealed-bid/"
+    },
+    {
+      "id": "doudizhu",
+      "name": "斗地主",
+      "nameEn": "Doudizhu",
+      "summary": "无人叫分时自动确定庄家；牌型、炸弹/春天翻倍与地主农民结算固定。",
+      "seats": {
+        "min": 3,
+        "max": 3
+      },
+      "teams": "two-sides",
+      "path": "botstudio-games/doudizhu/"
+    },
+    {
+      "id": "zuma",
+      "name": "祖玛·遗迹弹珠",
+      "nameEn": "zuma",
+      "summary": "",
+      "seats": {
+        "min": 1,
+        "max": 1
+      },
+      "teams": null,
+      "path": "botstudio-games/zuma/"
+    },
+    {
+      "id": "tank-code-as-policy",
+      "name": "BotStudio 弹射坦克 (Code-as-Policy / 5-Harness)",
+      "nameEn": "BotStudio Ricochet Tank Arena",
+      "summary": "60fps 确定性弹射物理引擎 + 10 模型源码生成与 5-Harness 控制变量实验底座。",
+      "seats": {
+        "min": 2,
+        "max": 10
+      },
+      "teams": "free-for-all",
+      "path": "botstudio-games/tank-code-as-policy/"
+    }
+  ]
+}

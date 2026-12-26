@@ -1,0 +1,170 @@
+{
+  "schema": "botstudio.game-arena/1",
+  "runId": "b6f87e58-d85b-4206-bc49-bb60d398946c",
+  "game": "tank-arena",
+  "status": "completed",
+  "pauseReason": null,
+  "startedAt": "2026-12-14T01:57:15.884Z",
+  "updatedAt": "2026-12-14T02:04:06.702Z",
+  "outDir": "<volume-path-redacted>",
+  "seed": 20261214,
+  "result": {
+    "winnerBotIds": [
+      "bot_api_aliyun_token_plan_1792289692210"
+    ],
+    "scores": {
+      "bot_api_deepseek_1792289692209": 0,
+      "bot_api_aliyun_token_plan_1792289692210": 2,
+      "rules-baseline": 0
+    },
+    "reason": "last-tank-standing",
+    "draw": false,
+    "standings": [
+      {
+        "botId": "bot_api_aliyun_token_plan_1792289692210",
+        "kills": 2,
+        "hp": 3,
+        "alive": true,
+        "damageDealt": 3,
+        "eliminatedAt": null
+      },
+      {
+        "botId": "bot_api_deepseek_1792289692209",
+        "kills": 0,
+        "hp": 0,
+        "alive": false,
+        "damageDealt": 0,
+        "eliminatedAt": 3.9118067560944754
+      },
+      {
+        "botId": "rules-baseline",
+        "kills": 0,
+        "hp": 0,
+        "alive": false,
+        "damageDealt": 0,
+        "eliminatedAt": 5.902740494247868
+      }
+    ]
+  },
+  "metrics": {
+    "turns": 8,
+    "modelCallsReserved": 5,
+    "confirmedModelDecisions": 5,
+    "formatViolations": 1,
+    "recoveredFormatViolations": 1,
+    "rejectedResponses": 1,
+    "rulesDecisions": 3,
+    "mixedControllers": true,
+    "latencyMs": {
+      "count": 5,
+      "median": 9206,
+      "p95": 20155,
+      "mean": 9139.4
+    },
+    "knownTokens": 26673,
+    "cost": null,
+    "byParticipant": [
+      {
+        "botId": "bot_api_deepseek_1792289692209",
+        "name": "DeepSeek Flash",
+        "controller": "model",
+        "configuredModel": "deepseek-flash",
+        "seat": 0,
+        "decisions": 2,
+        "formatViolations": 1,
+        "recoveredFormatViolations": 1,
+        "rejectedResponses": 1,
+        "responseFormats": {
+          "single-closing-brace-recovery": 1,
+          "strict-json": 1
+        },
+        "reportedModels": [
+          "deepseek-flash"
+        ],
+        "knownTokens": 8451,
+        "score": 0
+      },
+      {
+        "botId": "bot_api_aliyun_token_plan_1792289692210",
+        "name": "Qwen 3.7 Plus",
+        "controller": "model",
+        "configuredModel": "qwen3.7-plus",
+        "seat": 1,
+        "decisions": 3,
+        "formatViolations": 0,
+        "recoveredFormatViolations": 0,
+        "rejectedResponses": 0,
+        "responseFormats": {
+          "strict-json": 3
+        },
+        "reportedModels": [
+          "qwen3.7-plus"
+        ],
+        "knownTokens": 18222,
+        "score": 2
+      },
+      {
+        "botId": "rules-baseline",
+        "name": "规则基线",
+        "controller": "rules",
+        "configuredModel": null,
+        "seat": 2,
+        "decisions": 3,
+        "formatViolations": 0,
+        "recoveredFormatViolations": 0,
+        "rejectedResponses": 0,
+        "responseFormats": {},
+        "reportedModels": [],
+        "knownTokens": 0,
+        "score": 0
+      }
+    ]
+  },
+  "responsePolicy": "strict-json-or-bounded-structural-recovery/3",
+  "auditTrail": [
+    {
+      "type": "response-rejected",
+      "at": "2026-12-14T01:57:18.708Z",
+      "actor": "bot_api_deepseek_1792289692209",
+      "turn": 0,
+      "requestId": "24d233f7-8a31-4d43-9b5d-474b58100f2a",
+      "taskId": "clitask_a658de2c-febe-47c4-8912-742d4fd265c5",
+      "code": "INVALID_JSON",
+      "message": "Response must contain one complete object",
+      "responseTextSha256": "ff037a6db01014093a2b7e5613ac63c02001b2ce09499afc56134be29edd2ce0",
+      "formatViolation": true
+    },
+    {
+      "type": "pause",
+      "code": "INVALID_JSON",
+      "message": "Response must contain one complete object",
+      "at": "2026-12-14T01:57:18.708Z",
+      "turn": 0,
+      "actor": "bot_api_deepseek_1792289692209",
+      "requestId": "24d233f7-8a31-4d43-9b5d-474b58100f2a"
+    },
+    {
+      "type": "resume-original-task",
+      "at": "2026-12-14T02:03:17.163Z",
+      "previousPause": {
+        "code": "INVALID_JSON",
+        "message": "Response must contain one complete object",
+        "at": "2026-12-14T01:57:18.708Z"
+      },
+      "turn": 0,
+      "actor": "bot_api_deepseek_1792289692209",
+      "requestId": "24d233f7-8a31-4d43-9b5d-474b58100f2a"
+    },
+    {
+      "type": "response-policy-upgrade",
+      "at": "2026-12-14T02:03:17.163Z",
+      "previous": "strict-json-or-unique-action-id/2",
+      "current": "strict-json-or-bounded-structural-recovery/3",
+      "reason": "Accept one explicit legal actionId in a complete object, or a response that becomes strict JSON by appending exactly one final } and contains only unique actionId/comment fields. Discard non-strict comments and retain format violations. Never replace or redispatch a model decision.",
+      "effectiveFromTurn": 0,
+      "requestId": "24d233f7-8a31-4d43-9b5d-474b58100f2a"
+    }
+  ],
+  "pending": null,
+  "interpretation": "Contains explicitly labelled rules baseline seats; not an all-model tournament."
+}

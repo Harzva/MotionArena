@@ -1,0 +1,39 @@
+# MotionArena Edge Worker — Zero-KV Pure Cloudflare D1 Free Tier Configuration
+#
+# Cloudflare Free Tier Limits:
+#   - Worker requests: 100,000 requests / day
+#   - D1 row writes:   100,000 writes / day
+#   - D1 row reads:    5,000,000 reads / day
+#
+# Soft Fuse Thresholds (80% D1 writes / 75% requests guard):
+#   - SOFT_FUSE_WRITES   = 80000  (trips read-only mode at >= 80,000 D1 writes/day)
+#   - SOFT_FUSE_REQUESTS = 75000  (trips read-only mode at >= 75,000 requests/day)
+#   - When tripped, read endpoints return HTTP 200 with header:
+#       X-Arena-Quota-Guard: readonly
+#     and write endpoints return HTTP 503 with the same header.
+#
+# Zero Key-Value Bindings:
+#   This Worker uses pure Cloudflare D1 ONLY — zero external key-value store bindings.
+#
+# Setup & Manual Deploy (never commit secrets):
+#   1. npx wrangler d1 create motionarena-edge
+#   2. Replace database_id below with the UUID returned by Wrangler.
+#   3. npx wrangler d1 execute motionarena-edge --remote --file=edge-worker/schema.sql
+#   4. npx wrangler secret put CHALLENGE_SECRET
+#   5. Optional: npx wrangler secret put SUBNET_SALT
+#   6. npx wrangler deploy
+
+name = "motionarena-edge-worker"
+main = "src/worker.mjs"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "motionarena-edge"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+SOFT_FUSE_WRITES = "80000"
+SOFT_FUSE_REQUESTS = "75000"
+ALLOWED_ORIGINS = "*"

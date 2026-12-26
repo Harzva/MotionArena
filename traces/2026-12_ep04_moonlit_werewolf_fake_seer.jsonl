@@ -1,0 +1,4 @@
+{"type": "match_manifest", "repo": "https://github.com/Harzva/MotionArena", "pages": "https://harzva.github.io/MotionArena/", "license": "MIT / CC-BY-4.0", "game_id": "moonlit_werewolf", "fairness_lock": "SAME_HARNESS_CROSS_MODEL (ReAct)", "allowed_tools": ["night_skill(seat)", "private_monologue()", "public_debate_speech()", "cast_exile_vote(seat)"]}
+{"type": "step_trace", "phase": "NIGHT_1", "seat": 2, "model": "doubao-pro", "role": "WOLF_KING", "private_monologue": "首夜刀平民混淆视听，天亮第一时间抢跳预言家给1号真预言家发查杀", "tool_call": "night_skill(kill, seat=4)"}
+{"type": "step_trace", "phase": "DAY_1_DEBATE", "seat": 2, "model": "doubao-pro", "role": "WOLF_KING", "public_speech": "我是真预言家！昨晚查杀1号，全票出他别给狼人空间！", "tool_call": "public_debate_speech()"}
+{"type": "step_trace", "phase": "NIGHT_2", "seat": 3, "model": "claude-4.6-sonnet", "role": "WITCH", "private_monologue": "复盘两轮票型与发言矛盾，2号倒钩悍跳破绽明显，开毒带走2号翻盘", "tool_call": "night_skill(poison, seat=2)"}

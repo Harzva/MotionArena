@@ -1,0 +1,25 @@
+{
+  "sourceArchive": "openbot-dsh-game-zuma-0.1.0.tgz",
+  "sourceArchiveBytes": 21354,
+  "sourceArchiveSha256": "342301c3c26919310eed6ad84e78b6ff765f9dfd25b99da54a0df0cf05082d89",
+  "deliveryManifestSha256": "f9f66e569a68cc47b0457ab1525eb47e1fba292415d0d1f4666e6a1b7f424a18",
+  "originalFiles": {
+    "LICENSE": "f36e3000fac0c98e7f7b7a453a01ecf34394fbba14bcdfb24db5a75428cd67ef",
+    "OPEN_SOURCE.md": "3f98dc9262b76d05eb405101395db5a6ef9733d82d9918a4f81509f3751b592d",
+    "README.md": "465e2604c5824ef84a7d0c5609321202a0156b5fa239e1ebe74f49d43c37d6cb",
+    "assets/LICENSES.md": "a67636a48f5238ef63ffe1fca1ac1f0f62f78e807211708768f2df347b73949c",
+    "assets/manifest.json": "6a6f068f174ed81339cd22dafac60f140ec7fd83b7806623ffd33d1351951a4b",
+    "benchmark/run.cjs": "f38a9e9e3025d8cbc4e09b0a27415af3c58dab87ef9ca9fa3f4ac1e23cb21478",
+    "cordis.patch.yml": "1dd350bcaebdad67f1e296259dd387811cfa7d833dea7b06d2ed148e193d8cdf",
+    "engine.js": "09a58e9e4239dc307ebfb217f4e3b5f54ef3d8b879e849ec142ee9d67404609f",
+    "game.json": "55975182c4157ed910e61a4b93d427dd51345078597dc08ef5f22b014ee5e05c",
+    "package.json": "340b98ce876824ea472fffea98571fbc95fa626b9fc1fb2a4508a2d8ec16fc52",
+    "plugin.mjs": "4ef763e90b0b7f42f51ff87e97089912f59ae7c8c093b77060c05abd8d8f8f0c",
+    "server.cjs": "f74d917762eda8b43cfdc1afed8c1b468b1ed7a114a6f8649cd8ad7e7b1a9364",
+    "test/engine.test.cjs": "d7ba37dc029136025fb079e9263f0a64eb56344cf100ae58893d10075bfd4926",
+    "ui/app.js": "b4b0b65cf912336bebdfcd0c92eaee42aa67757d93dcffcbaf4a64ff67c27866",
+    "ui/index.html": "a3889778992defdfe51e4de2c12e0f701a480ba136af0863390977fbf9ff4d8f",
+    "ui/style.css": "fcee46e72c1166272665b840dbfafe419eccab377685ec08a67da36c724f69ef"
+  },
+  "snapshot": "fixed frozen delivery only; upstream bytes preserved; rules-preview adapter only; release packaging preserves the frozen game rules, assets, and license; workstation path omitted"
+}

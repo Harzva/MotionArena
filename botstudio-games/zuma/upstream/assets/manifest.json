@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "path": "ui/app.js",
+      "sha256": "b4b0b65cf912336bebdfcd0c92eaee42aa67757d93dcffcbaf4a64ff67c27866",
+      "format": "js",
+      "source": "Original Canvas/CSS procedural artwork, OpenBot contributors 2026",
+      "license": "MIT",
+      "method": "Canvas 2D vector drawing, no copied commercial imagery"
+    },
+    {
+      "path": "ui/index.html",
+      "sha256": "a3889778992defdfe51e4de2c12e0f701a480ba136af0863390977fbf9ff4d8f",
+      "format": "html",
+      "source": "Original Canvas/CSS procedural artwork, OpenBot contributors 2026",
+      "license": "MIT",
+      "method": "Canvas 2D vector drawing, no copied commercial imagery"
+    },
+    {
+      "path": "ui/style.css",
+      "sha256": "fcee46e72c1166272665b840dbfafe419eccab377685ec08a67da36c724f69ef",
+      "format": "css",
+      "source": "Original Canvas/CSS procedural artwork, OpenBot contributors 2026",
+      "license": "MIT",
+      "method": "Canvas 2D vector drawing, no copied commercial imagery"
+    }
+  ]
+}

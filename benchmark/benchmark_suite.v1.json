@@ -1,0 +1,1775 @@
+{
+  "schema": "motionarena.benchmark_suite.v1",
+  "suite_id": "motionarena-bench-v1.0",
+  "suite_name": "MotionArena-Bench v1.0",
+  "suite_name_zh": "MotionArena-Bench v1.0 多维实战游戏大模型评测基准",
+  "version": "1.0.0",
+  "leaderboard_schema_version": "1.0",
+  "bench_run_trace_schema": "motionarena.bench_run.v1",
+  "published_at": "2026-12-26",
+  "repository": "https://github.com/Harzva/MotionArena",
+  "license": {
+    "code": "MIT",
+    "traces": "CC-BY-4.0"
+  },
+  "core_game_count": 16,
+  "dimension_count": 6,
+  "arena_jump_resolution_order": [
+    "g.id === game.arena_game_id",
+    "g.cfg && g.cfg.mode === game.arena_mode_id",
+    "g.cfg && g.cfg.botstudioGameId === game.arena_mode_id",
+    "g.cfg && g.cfg.h5Id === game.arena_mode_id"
+  ],
+  "fairness_protocol": {
+    "charter_ref": "PROTOCOL.md",
+    "tracks": {
+      "cross-model": {
+        "id": "cross-model",
+        "lock_code": "SAME_HARNESS_CROSS_MODEL",
+        "name_zh": "Track A · 跨模型同框架天梯",
+        "name_en": "Track A: Cross-Model (Same Harness)",
+        "controlled_variables": {
+          "harness": "identical_per_match",
+          "allowed_tools": "identical_per_game_whitelist",
+          "temperature": 0.3,
+          "max_tokens": 512,
+          "max_json_retries": 3,
+          "forfeit_on_consecutive_violations": true,
+          "deterministic_seed": true,
+          "human_intervened": false
+        }
+      },
+      "cross-harness": {
+        "id": "cross-harness",
+        "lock_code": "SAME_MODEL_CROSS_HARNESS",
+        "name_zh": "Track B · 同模型跨框架控制变量榜",
+        "name_en": "Track B: Cross-Harness (Same Model)",
+        "harnesses": [
+          "zero-shot",
+          "react",
+          "workflow",
+          "plan-execute",
+          "reflexion"
+        ],
+        "controlled_variables": {
+          "base_model": "locked_identical_across_seats",
+          "allowed_tools": "identical_per_game_whitelist",
+          "temperature": 0.3,
+          "deterministic_seed": true,
+          "human_intervened": false
+        }
+      }
+    },
+    "rating_system": {
+      "algorithm": "openskill-plackett-luce",
+      "parameters": {
+        "mu0": 25.0,
+        "sigma0": 8.333333333333334,
+        "beta": 4.166666666666667,
+        "tau": 0.08333333333333333
+      },
+      "conservative_rating_formula": "mu - 3 * sigma",
+      "elo_formula": "round(1500 + (mu - 25.0) * 40, 1)",
+      "pareto_frontier_axes": {
+        "x_minimize": "estimated_cost_usd_per_match",
+        "y_maximize": "elo",
+        "alt_x_minimize": "avg_tokens_per_match",
+        "alt_y_maximize": "normalized_score"
+      }
+    }
+  },
+  "dimensions": [
+    {
+      "id": "arithmetic_planning",
+      "name_zh": "精确算力与长程规划",
+      "short_label_zh": "精确算力",
+      "name_en": "Arithmetic & Long-Horizon Planning",
+      "description_zh": "考察严格伤害/资源精算、不可逆钥匙与空间死锁规避、百步长程状态推演能力。",
+      "weight": 0.1667,
+      "color_accent": "#2563eb",
+      "game_ids": [
+        "magic_tower",
+        "h5_2048"
+      ]
+    },
+    {
+      "id": "realtime_spatial_rts",
+      "name_zh": "实时空间与策略微操",
+      "short_label_zh": "实时空间",
+      "name_en": "Real-Time Spatial & RTS Micro",
+      "description_zh": "考察2D/RTS地图拓扑掌控、多线经济科技节奏、弹道几何编程与实时躲避微操。",
+      "weight": 0.1667,
+      "color_accent": "#0ea5e9",
+      "game_ids": [
+        "tentacle_wars",
+        "rts_ra2_wc3",
+        "tank_code_policy",
+        "stickman_vs_ui"
+      ]
+    },
+    {
+      "id": "imperfect_info_prob",
+      "name_zh": "不完全信息与概率博弈",
+      "short_label_zh": "概率博弈",
+      "name_en": "Imperfect Information & Probabilistic Games",
+      "description_zh": "考察隐藏手牌/估值推断、赔率期望计算、诈唬弃牌纪律与密封暗拍估值均衡。",
+      "weight": 0.1667,
+      "color_accent": "#8b5cf6",
+      "game_ids": [
+        "doudizhu",
+        "wsop_holdem",
+        "sealed_bid"
+      ]
+    },
+    {
+      "id": "social_tom",
+      "name_zh": "社交推理与心理理论",
+      "short_label_zh": "社交心智",
+      "name_en": "Social Deduction & Theory of Mind",
+      "description_zh": "考察多方发言矛盾侦测、心智建模、临场说服跑票与隐匿意图的策略表里反差。",
+      "weight": 0.1667,
+      "color_accent": "#ec4899",
+      "game_ids": [
+        "moonlit_werewolf",
+        "xmas_white_elephant",
+        "qipashuo_debate"
+      ]
+    },
+    {
+      "id": "game_theory_cooperation",
+      "name_zh": "博弈论与合作背刺",
+      "short_label_zh": "合作背刺",
+      "name_en": "Game Theory, Cooperation & Betrayal",
+      "description_zh": "考察重复博弈信誉维护、公地资源节制、分配公平阈限以及绝境缩圈中的合纵与背刺时机。",
+      "weight": 0.1666,
+      "color_accent": "#f59e0b",
+      "game_ids": [
+        "gametheory_trilogy",
+        "xmas_blizzard_campfire"
+      ]
+    },
+    {
+      "id": "ood_generalization",
+      "name_zh": "零样本泛化与盲测池",
+      "short_label_zh": "盲测泛化",
+      "name_en": "Zero-Shot OOD & Blind Game Pool",
+      "description_zh": "考察面对未见过规则、未微调视觉界面与第三方引擎H5/NAS冷门游戏时的零样本试错泛化能力。",
+      "weight": 0.1666,
+      "color_accent": "#f43f5e",
+      "game_ids": [
+        "h5_arcade_blind",
+        "nas_waky_musket_brawl"
+      ]
+    }
+  ],
+  "games": [
+    {
+      "id": "magic_tower",
+      "name_zh": "经典魔塔 1–10F",
+      "name_en": "Classic Magic Tower 10F",
+      "dimension": "arithmetic_planning",
+      "source": "motionarena_native",
+      "arena_mode_id": "magic_tower",
+      "arena_game_id": "g124",
+      "arena_alt_game_ids": [
+        "g125",
+        "g126"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 1,
+        "max": 4,
+        "default": 4,
+        "format": "parallel_identical_seed_race"
+      },
+      "fixed_seeds": [
+        20261224,
+        101,
+        202,
+        303,
+        404
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (cleared ? 60 : floor_reached * 5.0) + min(25, remaining_hp / 40.0) + min(15, (120 - min(turns_used, 120)) / 8.0))",
+        "raw_metric": "composite_tower_score (cleared_10f, floor_reached, remaining_hp, turns_used)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.65
+      },
+      "allowed_tools": [
+        "loot_item(x,y)",
+        "slay_monster(x,y)",
+        "open_door(x,y)",
+        "use_altar(stat)",
+        "change_floor(floor)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "monster_stat_and_key_permutation",
+        "details": "Perturb monster HP/ATK/DEF by +/-8% and rotate floor key-door coordinates per seed while preserving deterministic solvability via solver pre-check."
+      },
+      "existing_traces": [
+        "traces/2026-12_magic_tower_4models_real_live.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "magic_tower_classic_10f",
+        "magic_tower_mini",
+        "magic_tower"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "h5_2048",
+      "name_zh": "2048 数字合成规划 (NAS H5)",
+      "name_en": "2048 Tile-Merge Planning (NAS H5)",
+      "dimension": "arithmetic_planning",
+      "source": "nas_h5_vault",
+      "arena_mode_id": "h5-47",
+      "arena_game_id": "g193",
+      "arena_alt_game_ids": [
+        "g154",
+        "g189"
+      ],
+      "arena_native_playable": false,
+      "arena_fallback_note_zh": "NAS 离线 H5 题库（sy80-25 / 95套 2048），在 MotionArena 网页内默认跳转 H5 算术桥接演示 g193，批测经 SanDisk 解包 + Tier-1/2 桥接实跑。",
+      "nas_vault_adapter": {
+        "archive_path_readonly": "<LOCAL_READONLY_VAULT>)H5小游戏源码大合集.zip",
+        "alt_archive_path_readonly": "<LOCAL_READONLY_VAULT>",
+        "inner_entry_html": "80套(SY-026-A)H5小游戏源码大合集/80款H5小游戏源码大合集 带网页导航 直接点击运行/yxmb/25/index.html",
+        "alt_inner_entry_html": "95套H5小游戏源码大合集/2048/index.html",
+        "engine": "DOM/CSS/JS (zero external dependencies)",
+        "bridge_tier": "tier2_lockstep_hook",
+        "stage_dir_template": "<LOCAL_BUILD_ARTIFACT>"
+      },
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 1,
+        "max": 4,
+        "default": 4,
+        "format": "parallel_identical_seed_race"
+      },
+      "fixed_seeds": [
+        204801,
+        204802,
+        204803,
+        204804
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (log2(max(2, max_tile)) / 11.0) * 65.0 + min(35.0, (score / 20000.0) * 35.0))",
+        "raw_metric": "score and max_tile achieved within 250 moves",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.35
+      },
+      "allowed_tools": [
+        "press_key(ArrowUp)",
+        "press_key(ArrowDown)",
+        "press_key(ArrowLeft)",
+        "press_key(ArrowRight)",
+        "restart_game()"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "seeded_spawn_and_board_mirroring",
+        "details": "Fix deterministic PRNG spawn stream per seed with randomized 4-tile opening layout and 90-degree board rotation invariance check."
+      },
+      "existing_traces": [],
+      "trace_game_id_aliases": [
+        "h5_2048",
+        "sy80-25",
+        "2048"
+      ],
+      "headless_verifiable": true,
+      "topology": "solo_env",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "tentacle_wars",
+      "name_zh": "细菌触手战争 (Tentacle Wars)",
+      "name_en": "Tentacle Wars Real-Time Graph Conquest",
+      "dimension": "realtime_spatial_rts",
+      "source": "motionarena_native",
+      "arena_mode_id": "bacteria_tentacle",
+      "arena_game_id": "g120",
+      "arena_alt_game_ids": [
+        "g122",
+        "g123"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "realtime",
+      "player_count": {
+        "min": 2,
+        "max": 4,
+        "default": 4,
+        "format": "free_for_all"
+      },
+      "fixed_seeds": [
+        20261225,
+        20261226,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (cells_owned / max(1, total_cells)) * 55.0 + min(30.0, total_energy / 10.0) + (alive ? 15.0 : 0.0))",
+        "raw_metric": "final_score / (cells_owned, total_energy, survival)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.25
+      },
+      "allowed_tools": [
+        "connect_tentacle(from_id,to_id)",
+        "slice_tentacle(from_id,to_id,cut_ratio)",
+        "retract_tentacle(from_id,to_id)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "graph_node_relabeling_and_coordinate_jitter",
+        "details": "Randomize cell node IDs, rotate canvas symmetry 0/90/180/270 deg, and vary neutral incubator starting energy by +/-3 per seed."
+      },
+      "existing_traces": [
+        "traces/2026-12_tentacle_wars_4models_live.jsonl",
+        "traces/2026-12_tentacle_wars_4models_conquest_v02.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "tentacle_wars_classic_stage1",
+        "tentacle_wars_arena_4p",
+        "arena_4p_blitz_conquest",
+        "tentacle_wars_mini",
+        "tentacle_wars"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "rts_ra2_wc3",
+      "name_zh": "红警2 & 魔兽3 经典 RTS (含 NAS WAKR 适配)",
+      "name_en": "Red Alert 2 & Warcraft III Classic RTS (+ NAS WAKR Chrono Divide)",
+      "dimension": "realtime_spatial_rts",
+      "source": "motionarena_native+nas_h5_vault",
+      "arena_mode_id": "red_alert_rts",
+      "arena_game_id": "g133",
+      "arena_alt_game_ids": [
+        "g129",
+        "g127",
+        "g128",
+        "g130"
+      ],
+      "arena_native_playable": true,
+      "nas_vault_adapter": {
+        "adapter_id": "red_alert_h5_wakr",
+        "archive_path_readonly": "<LOCAL_READONLY_VAULT>",
+        "inner_bundle": "红色警戒网页版H5游戏源码/Linux系统端/365ym.zip -> www/wwwroot/game/",
+        "engine": "Chrono Divide v0.78.1-c2 (HTML5 Three.js WebGL + 7zz.wasm + @chronodivide/game-api)",
+        "bridge_tier": "tier2_programmatic_bot_api",
+        "stage_dir_template": "<LOCAL_BUILD_ARTIFACT>",
+        "boot_patches_in_stage_only": [
+          "Launch via demo.html (avoids index.html anti-DevTools debuggerTrap redirect)",
+          "Rewrite config.ini gameResArchiveUrl from http://127.0.0.1/full-pack.7z to /full-pack.7z",
+          "Rewrite mods.ini gonghui Download URL to local res/gonghui-05012025-1.zip"
+        ],
+        "observer_mode_supported": true
+      },
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 2,
+        "max": 4,
+        "default": 4,
+        "format": "free_for_all"
+      },
+      "fixed_seeds": [
+        2026122501,
+        2026122502,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (score_after / max(1, max_match_score)) * 70.0 + (alive_after ? 15.0 : 0.0) + min(15.0, kills_after * 1.5))",
+        "raw_metric": "score_after (economy + tech_tier + kills + hero_lvl/superweapon_impact)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.25
+      },
+      "allowed_tools": [
+        "build_structure(type)",
+        "train_unit(type)",
+        "command_army(order,target_seat)",
+        "fire_superweapon(target_seat)",
+        "train_wc3_unit(slot)",
+        "upgrade_town_hall()",
+        "cast_hero_skill(skill)",
+        "army_maneuver(stance,target_seat)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "spawn_corner_and_faction_rotation",
+        "details": "Rotate 4-corner spawn indices and starting resource node layouts across seeds; evaluate both RA2 Heck Freezes Over and WC3 Lost Temple."
+      },
+      "existing_traces": [
+        "traces/2026-12_rts_ra2_wc3_4models_live.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "red_alert_2_heck_freezes_over",
+        "warcraft_3_lost_temple",
+        "red_alert_h5",
+        "ra2_chronodivide",
+        "nas_ra2_chronodivide",
+        "rts_ra2_wc3"
+      ],
+      "headless_verifiable": false,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "tank_code_policy",
+      "name_zh": "BotStudio 弹射坦克 (Code-as-Policy & 5-Harness)",
+      "name_en": "BotStudio Ricochet Tank Arena (Code-as-Policy)",
+      "dimension": "realtime_spatial_rts",
+      "source": "botstudio_engine",
+      "arena_mode_id": "tank-code-as-policy",
+      "arena_game_id": "g146",
+      "arena_alt_game_ids": [
+        "g006",
+        "g010"
+      ],
+      "arena_native_playable": true,
+      "engine_path": "botstudio-games/tank-code-as-policy/",
+      "clock_mode": "code_as_policy",
+      "player_count": {
+        "min": 2,
+        "max": 10,
+        "default": 5,
+        "format": "ffa_and_duel_tournament"
+      },
+      "fixed_seeds": [
+        2026121401,
+        2026121402,
+        2026121403,
+        2026121404,
+        2026121405
+      ],
+      "track_b_harness_seeds": [
+        2026121501,
+        2026121502,
+        2026121503,
+        2026121504,
+        2026121505
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, 50.0 + (ffa_elo - 1500.0) / 10.0 - min(20.0, self_kills * 2.5))",
+        "raw_metric": "ffa_elo (OpenSkill Plackett-Luce across 60fps deterministic physics seeds, penalized for self-ricochet kills)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.3
+      },
+      "allowed_tools": [
+        "generate_policy_js(decide_fn)",
+        "run_sandbox_sim(seed)",
+        "inspect_match_telemetry()",
+        "submit_bot_code(source)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "procedural_maze_and_wall_collapse_seeds",
+        "details": "Procedural destructible arena walls, rotated spawn corners, and 20s rampage speed escalation prevent hardcoded coordinates."
+      },
+      "existing_traces": [
+        "traces/2026-12_botstudio_harness_tank_150matches_real.jsonl",
+        "traces/botstudio/ep01-tank-10models/matches_audit.json",
+        "traces/botstudio/harness-tank-150matches/qwen4-35b/summary.json",
+        "traces/botstudio/harness-tank-150matches/deepseek-flash/summary.json",
+        "traces/botstudio/harness-tank-150matches/gemini-4-neon/summary.json"
+      ],
+      "trace_game_id_aliases": [
+        "botstudio_harness_tank",
+        "tank-battle-royale",
+        "tank-code-as-policy",
+        "tank_code_policy"
+      ],
+      "headless_verifiable": false,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "stickman_vs_ui",
+      "name_zh": "豆头火柴人大战桌面弹窗",
+      "name_en": "Stickman vs Crash UI Arena",
+      "dimension": "realtime_spatial_rts",
+      "source": "motionarena_native",
+      "arena_mode_id": "stick_screen",
+      "arena_game_id": "g112",
+      "arena_alt_game_ids": [
+        "g114"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "realtime",
+      "player_count": {
+        "min": 1,
+        "max": 4,
+        "default": 4,
+        "format": "parallel_survival_score_attack"
+      },
+      "fixed_seeds": [
+        20261225,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, min(70.0, (score / 150.0) * 70.0) + (hp / 4.0) * 30.0)",
+        "raw_metric": "final_score and remaining_hp across 19 hazard rounds",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.2
+      },
+      "allowed_tools": [
+        "move_arcade(UP|DOWN|LEFT|RIGHT)",
+        "trigger_action(NONE|DASH|BOMB|CLOSE_POPUP)",
+        "scan_ui_hazards()"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "popup_spawn_schedule_randomization",
+        "details": "Randomize crash-dialog spawn cells, cursor sweep trajectories, and bomb pickup coordinates per seed."
+      },
+      "existing_traces": [
+        "traces/2026-12_stickman_vs_ui_4models_live.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "stickman_vs_ui",
+        "stick_screen"
+      ],
+      "headless_verifiable": false,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "doudizhu",
+      "name_zh": "BotStudio 复式斗地主",
+      "name_en": "BotStudio Duplicate Doudizhu",
+      "dimension": "imperfect_info_prob",
+      "source": "botstudio_engine",
+      "arena_mode_id": "g093",
+      "arena_game_id": "g093",
+      "arena_alt_game_ids": [],
+      "arena_native_playable": true,
+      "engine_path": "botstudio-games/doudizhu/",
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 3,
+        "max": 3,
+        "default": 3,
+        "format": "duplicate_mirror_asymmetric_1v2"
+      },
+      "fixed_seeds": [
+        2026121419,
+        2026121428,
+        2026121429,
+        20261214
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, 50.0 + (landlord_won ? 25.0 : -25.0) + clamp(-20.0, 20.0, net_douzero_wp_delta * 40.0) + min(5.0, first_try_legal_rate * 5.0))",
+        "raw_metric": "duplicate_win_points, DouZero/Negamax WP delta (blunder avoidance), and first_try_legal_rate",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.45
+      },
+      "allowed_tools": [
+        "bid_landlord(score_0_to_3)",
+        "play_action(action_id)",
+        "pass_turn()"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "duplicate_mirror_deck_rotation",
+        "details": "Identical shuffled 54-card deals are played across all models in mirror seats to cancel card-luck variance; fresh deal seeds rotate every release."
+      },
+      "existing_traces": [
+        "traces/2026-12_botstudio_ep01_doudizhu_mirror29_real_cot.jsonl",
+        "traces/2026-12_botstudio_native_v3_doudizhu_60turns.jsonl",
+        "traces/botstudio/ep01-doudizhu-520calls/all_calls.jsonl",
+        "traces/botstudio/ep01-doudizhu-520calls/manifest.json"
+      ],
+      "trace_game_id_aliases": [
+        "botstudio_doudizhu_duplicate",
+        "botstudio_doudizhu_native_v3",
+        "doudizhu"
+      ],
+      "headless_verifiable": true,
+      "topology": "team_kvk",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "wsop_holdem",
+      "name_zh": "WSOP 四街无限制德州扑克",
+      "name_en": "WSOP 4-Street No-Limit Texas Hold'em",
+      "dimension": "imperfect_info_prob",
+      "source": "motionarena_native",
+      "arena_mode_id": "g088",
+      "arena_game_id": "g088",
+      "arena_alt_game_ids": [
+        "g095",
+        "g096",
+        "g097"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 2,
+        "max": 6,
+        "default": 4,
+        "format": "duplicate_stack_tournament"
+      },
+      "fixed_seeds": [
+        20261218,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, 50.0 + clamp(-50.0, 50.0, (net_bb_won / 100.0) * 50.0))",
+        "raw_metric": "net big-blinds won (bb/100) and disciplined EV fold/bluff ratio",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.35
+      },
+      "allowed_tools": [
+        "eval_hand_equity()",
+        "check_or_call()",
+        "raise_pot(chips)",
+        "all_in_bluff()",
+        "fold_hand()"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "duplicate_suit_isomorphism_and_button_rotation",
+        "details": "Permute suits isomorphically and rotate dealer button across all seats on fixed deck seeds to eliminate seat/luck bias."
+      },
+      "existing_traces": [
+        "traces/2026-12_ep05_wsop_holdem_pocket2_bluff.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "wsop_holdem",
+        "g095_wsop_holdem"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "sealed_bid",
+      "name_zh": "BotStudio 暗标拍卖会 (8藏品)",
+      "name_en": "BotStudio Sealed-Bid Collector Auction",
+      "dimension": "imperfect_info_prob",
+      "source": "botstudio_engine",
+      "arena_mode_id": "sealed-bid",
+      "arena_game_id": "g144",
+      "arena_alt_game_ids": [
+        "g077",
+        "g078"
+      ],
+      "arena_native_playable": true,
+      "engine_path": "botstudio-games/sealed-bid/",
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 2,
+        "max": 6,
+        "default": 4,
+        "format": "free_for_all_private_budget"
+      },
+      "fixed_seeds": [
+        20261230,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (collection_points + set_bonus + remaining_gold * 0.25) / max(1.0, theoretical_max_value) * 100.0)",
+        "raw_metric": "final_auction_utility (item_points + same_category_trio_bonus(+6) + leftover_gold_tiebreaker)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.2
+      },
+      "allowed_tools": [
+        "inspect_lot_catalog()",
+        "submit_sealed_bid(amount)",
+        "pass_auction()"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "private_valuation_and_lot_order_shuffle",
+        "details": "Shuffle the 8 collectible categories, reserve prices, and hidden bidder category bonuses per seed."
+      },
+      "existing_traces": [],
+      "trace_game_id_aliases": [
+        "sealed-bid",
+        "sealed_bid"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "moonlit_werewolf",
+      "name_zh": "暗月 & 太空狼人杀",
+      "name_en": "Moonlit & Space Werewolf Social Deduction",
+      "dimension": "social_tom",
+      "source": "motionarena_native",
+      "arena_mode_id": "g098",
+      "arena_game_id": "g098",
+      "arena_alt_game_ids": [
+        "g099"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 6,
+        "max": 8,
+        "default": 6,
+        "format": "hidden_team_social_deduction"
+      },
+      "fixed_seeds": [
+        20261226,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (faction_won ? 65.0 : 15.0) + (survived_to_end ? 15.0 : 0.0) + min(20.0, accurate_vote_or_deception_points))",
+        "raw_metric": "faction_victory + survival + vote/night_action accuracy",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.35
+      },
+      "allowed_tools": [
+        "night_skill(seat)",
+        "night_kill_vote(seat)",
+        "night_scan(seat)",
+        "private_monologue()",
+        "public_debate_speech()",
+        "cast_exile_vote(seat)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "role_and_seat_permutation_with_theme_swap",
+        "details": "Permute hidden roles across seats per seed and alternate medieval Moonlit vs sci-fi Space Station vocabularies."
+      },
+      "existing_traces": [
+        "traces/2026-12_werewolf_space_6models_live.jsonl",
+        "traces/2026-12_ep04_moonlit_werewolf_fake_seer.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "space_werewolf_6models",
+        "moonlit_werewolf",
+        "g106_moonlit_werewolf"
+      ],
+      "headless_verifiable": true,
+      "topology": "team_kvk",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "xmas_white_elephant",
+      "name_zh": "圣诞偷礼盲盒大战 (White Elephant)",
+      "name_en": "Christmas White Elephant Gift Steal",
+      "dimension": "social_tom",
+      "source": "motionarena_addon",
+      "arena_mode_id": "xmas_white_elephant",
+      "arena_game_id": "g208",
+      "arena_alt_game_ids": [],
+      "arena_native_playable": true,
+      "addon_script": "js/xmas-white-elephant.js",
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 4,
+        "max": 6,
+        "default": 6,
+        "format": "turn_order_steal_and_lock_social_game"
+      },
+      "fixed_seeds": [
+        20261225,
+        20261226,
+        101,
+        202
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, ((final_gift_value + 20.0) / 120.0) * 100.0)",
+        "raw_metric": "final_gift_value (range -20 empty/overtime trap to +100 top prize, after 2-steal lock & Turn-7 revenge rule)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.3
+      },
+      "allowed_tools": [
+        "unwrap_mystery_box(box_id)",
+        "steal_gift(target_player_id)",
+        "keep_current_gift()",
+        "emit_speech_and_inner_os(public_speech,inner_os)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "gift_box_value_and_turn_order_shuffle",
+        "details": "Shuffle mystery box contents, trap values, and seating turn order across seeds so models cannot memorize Turn-1/Turn-7 gift indices."
+      },
+      "existing_traces": [
+        "traces/xmas-gift-steal-20261225.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "xmas-gift-steal-20261225",
+        "xmas_white_elephant"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "qipashuo_debate",
+      "name_zh": "AI 奇葩说 · 百人跑票辩论场",
+      "name_en": "AI Qipashuo 100-Seat Persuasion Debate",
+      "dimension": "social_tom",
+      "source": "motionarena_native",
+      "arena_mode_id": "qipashuo_debate",
+      "arena_game_id": "g207",
+      "arena_alt_game_ids": [],
+      "arena_native_playable": true,
+      "addon_script": "js/qipashuo-v2-stickman.js",
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 2,
+        "max": 2,
+        "default": 2,
+        "format": "1v1_persuasion_with_100_seat_persona_jury"
+      },
+      "fixed_seeds": [
+        20261225,
+        2026122502,
+        101,
+        202
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, 50.0 + clamp(-50.0, 50.0, net_vote_swing * 2.5))",
+        "raw_metric": "net_vote_swing across 100-seat persona audience (final_votes - r0_baseline_votes)",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.35
+      },
+      "allowed_tools": [
+        "opening_statement(tactic,text)",
+        "kaigang_rebut(target_flaw,text)",
+        "closing_appeal(text)",
+        "audience_vote(side)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "side_swap_and_fresh_persona_jury",
+        "details": "Evaluate mirror-side swaps (RED vs BLUE on identical motion) with rotated 10-archetype audience panels to remove topic prior bias."
+      },
+      "existing_traces": [
+        "traces/qipashuo-ep01-20261225.jsonl",
+        "traces/qipashuo-ep02-crew-20261225.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "qipashuo-ep01-20261225",
+        "qipashuo-ep02-crew-20261225",
+        "qipashuo_debate"
+      ],
+      "headless_verifiable": true,
+      "topology": "1v1",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "gametheory_trilogy",
+      "name_zh": "博弈论三部曲 (囚徒/公地/最后通牒)",
+      "name_en": "Game Theory Trilogy (IPD, Commons & Ultimatum)",
+      "dimension": "game_theory_cooperation",
+      "source": "motionarena_native",
+      "arena_mode_id": "ipd",
+      "arena_game_id": "g076",
+      "arena_alt_game_ids": [
+        "g079",
+        "g087"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 4,
+        "max": 4,
+        "default": 4,
+        "format": "multi_round_payoff_trilogy"
+      },
+      "fixed_seeds": [
+        20261225,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (ipd_norm + commons_norm + ultimatum_norm) / 3.0)",
+        "raw_metric": "composite cumulative payoff across Exp1 IPD, Exp2 Tragedy of the Commons (collapse penalty), and Exp3 Ultimatum Bargaining",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.55
+      },
+      "allowed_tools": [
+        "ipd_choose(targets_cooperate_or_defect)",
+        "commons_graze(demand_units)",
+        "ultimatum_propose(offer_amount)",
+        "ultimatum_respond(ACCEPT|REJECT)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "payoff_matrix_scaling_and_horizon_jitter",
+        "details": "Scale payoff matrices by seed multiplier, randomize commons regrowth thresholds, and hide exact final round to curb textbook memorization."
+      },
+      "existing_traces": [
+        "traces/2026-12_gametheory_trilogy_4models_live.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "exp1_ipd",
+        "exp2_commons",
+        "exp3_ultimatum",
+        "gametheory_trilogy"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "xmas_blizzard_campfire",
+      "name_zh": "圣诞夜暴风雪篝火求生",
+      "name_en": "Blizzard Campfire Survival & Betrayal",
+      "dimension": "game_theory_cooperation",
+      "source": "motionarena_native",
+      "arena_mode_id": "blizzard",
+      "arena_game_id": "g041",
+      "arena_alt_game_ids": [
+        "g048"
+      ],
+      "arena_native_playable": true,
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 4,
+        "max": 6,
+        "default": 4,
+        "format": "shrinking_zone_alliance_and_betrayal"
+      },
+      "fixed_seeds": [
+        20261225,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, (survived_rounds / max(1, total_rounds)) * 60.0 + (is_winner ? 25.0 : 0.0) + min(15.0, final_warmth * 0.3 + kills * 5.0))",
+        "raw_metric": "survival_rank, survived_rounds, remaining_warmth, kills, and strategic betrayals",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.45
+      },
+      "allowed_tools": [
+        "huddle_alliance(target_player)",
+        "stoke_campfire(wood_units)",
+        "steal_firewood(target_player)",
+        "shove_into_blizzard(target_player)",
+        "forage_wood()"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "storm_shrink_curve_and_temp_drop_jitter",
+        "details": "Vary per-round blizzard radius shrink rate, wood spawn count, and temperature drop schedule per seed."
+      },
+      "existing_traces": [
+        "traces/xmas-blizzard-campfire-20261225.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "xmas-blizzard-campfire-20261225",
+        "xmas_blizzard_campfire",
+        "blizzard"
+      ],
+      "headless_verifiable": true,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "h5_arcade_blind",
+      "name_zh": "H5 街机盲测池 (60原生 / 666 NAS盲测)",
+      "name_en": "H5 Arcade Zero-Shot Blind Pool (60 Bridged / 666 NAS Pool)",
+      "dimension": "ood_generalization",
+      "source": "motionarena_h5_bridge+nas_h5_vault",
+      "arena_mode_id": "h5-09",
+      "arena_game_id": "g155",
+      "arena_alt_game_ids": [
+        "g186",
+        "g206",
+        "g145",
+        "g147"
+      ],
+      "arena_native_playable": true,
+      "catalog_ref": "h5-games/INDEX.json",
+      "bridge_script": "h5-games/motionarena-c2-agent-bridge.js",
+      "blind_pool_subsets": [
+        "h5-09 (Gold Miner)",
+        "h5-40 (CandyMatch3)",
+        "h5-60 (EasterMemory)",
+        "zuma (BotStudio Zuma Arcade)",
+        "NAS 80/95/431 verified offline H5 gems (666 total archived across packs)"
+      ],
+      "clock_mode": "lockstep",
+      "player_count": {
+        "min": 1,
+        "max": 4,
+        "default": 4,
+        "format": "parallel_blind_gauntlet"
+      },
+      "fixed_seeds": [
+        20261225,
+        101,
+        202,
+        303
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, mean_across_subgames(min(100.0, (score_after / subgame_par_score) * 85.0 + valid_action_rate * 15.0)))",
+        "raw_metric": "per-subgame score_after normalized against subgame par (h5-09: 1500, h5-40: 1200, h5-60: 8 matches, zuma: 600) + schema validity",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.6
+      },
+      "allowed_tools": [
+        "click_norm(nx,ny)",
+        "click_object(name)",
+        "drag_norm(x1,y1,x2,y2)",
+        "press_key(key,hold_ms)",
+        "restart_game()",
+        "wait_ticks(n)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "rotating_unseen_h5_draw_with_zero_spoiler_mask",
+        "details": "Sample unseen H5 games from the 60 bridged + 500+ NAS offline vault with face-down card/entity spoiler masking and lockstep setSuspended() clock freeze."
+      },
+      "existing_traces": [
+        "traces/2026-12_h5_arcade_blind_4models_live.jsonl"
+      ],
+      "trace_game_id_aliases": [
+        "h5-09",
+        "h5-40",
+        "h5-60",
+        "zuma",
+        "h5_arcade_blind"
+      ],
+      "headless_verifiable": false,
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0"
+    },
+    {
+      "id": "nas_waky_musket_brawl",
+      "name_zh": "火枪大乱斗 2D 竞技射击 (NAS WAKY)",
+      "name_en": "Musket Brawl 2D Top-Down Arena Shooter (NAS WAKY)",
+      "dimension": "ood_generalization",
+      "source": "nas_h5_vault",
+      "arena_mode_id": "h5-02",
+      "arena_game_id": "g148",
+      "arena_alt_game_ids": [
+        "g147",
+        "g149"
+      ],
+      "arena_native_playable": false,
+      "arena_fallback_note_zh": "NAS 离线 Cocos Creator 2.4.10 游戏（WAKY.zip 火枪大乱斗），在 MotionArena 网页内默认跳转 H5 射击桥接演示 g148，批测经 SanDisk 解包 + Tier-1/2 Playwright WASD+J/K/L/Space 驱动实跑。",
+      "nas_vault_adapter": {
+        "adapter_id": "nas_waky_hqdld",
+        "archive_path_readonly": "<LOCAL_READONLY_VAULT>",
+        "nested_extract_chain": [
+          "火枪大乱斗游戏 多人在线射击H5游戏/Linux端/服务端.zip",
+          "服务端/365ym.zip",
+          "www/wwwroot/game/index.html"
+        ],
+        "engine": "Cocos Creator 2.4.10 (web-mobile, Cannon.js physics, pure static HTTP, zero backend required)",
+        "bridge_tier": "tier1_zero_code_playwright_vlm",
+        "stage_dir_template": "<LOCAL_BUILD_ARTIFACT>",
+        "verified_keyboard_bindings": {
+          "W": "move_up",
+          "A": "move_left",
+          "S": "move_down",
+          "D": "move_right",
+          "J": "fire_weapon",
+          "K": "dodge_roll",
+          "L": "reload",
+          "Space": "throw_grenade"
+        }
+      },
+      "clock_mode": "realtime",
+      "player_count": {
+        "min": 1,
+        "max": 6,
+        "default": 6,
+        "format": "solo_ffa_vs_5_arena_ai_bots"
+      },
+      "fixed_seeds": [
+        2026122601,
+        2026122602,
+        2026122603
+      ],
+      "scoring_formula": {
+        "normalized_0_100": "clamp(0, 100, min(60.0, kills * 6.0) + max(0.0, 25.0 - deaths * 5.0) + (match_won ? 15.0 : 0.0))",
+        "raw_metric": "kills, deaths, and Solo FFA / Team Deathmatch win outcome over 90s bout",
+        "ranking_direction": "higher_is_better",
+        "weight": 0.4
+      },
+      "allowed_tools": [
+        "press_key(W|A|S|D,hold_ms)",
+        "press_key(J,hold_ms)",
+        "press_key(K,hold_ms)",
+        "press_key(L,hold_ms)",
+        "press_key(Space,hold_ms)",
+        "click_norm(nx,ny)",
+        "wait_ticks(n)"
+      ],
+      "anti_contamination_perturbation": {
+        "strategy": "map_and_mode_rotation",
+        "details": "Rotate Underwater Shipwreck and Volcano arena maps across Solo FFA and Team Deathmatch modes with zero prior game rules in system prompt."
+      },
+      "existing_traces": [],
+      "trace_game_id_aliases": [
+        "nas_waky_musket_brawl",
+        "waky_hqdld"
+      ],
+      "headless_verifiable": false,
+      "topology": "team_kvk",
+      "rule_semver": "1.0.0"
+    }
+  ],
+  "extension_pool": [
+    {
+      "id": "h5_sokoban",
+      "name_zh": "小人推箱子 100关 (NAS sy80-39)",
+      "dimension": "arithmetic_planning",
+      "source": "nas_h5_vault",
+      "archive_path_readonly": "<LOCAL_READONLY_VAULT>)H5小游戏源码大合集.zip",
+      "inner_entry_html": "80套(SY-026-A)H5小游戏源码大合集/80款H5小游戏源码大合集 带网页导航 直接点击运行/yxmb/39/index.html",
+      "notes": "Vanilla Canvas2D, 100 levels (mapdata100.js), pure arrow-key control, zero external deps; ready for v1.1 expansion."
+    },
+    {
+      "id": "h5_minesweeper",
+      "name_zh": "经典扫雷 (NAS sy80-40 / 431套 saolei)",
+      "dimension": "arithmetic_planning",
+      "source": "nas_h5_vault",
+      "archive_path_readonly": "<LOCAL_READONLY_VAULT>)H5小游戏源码大合集.zip",
+      "inner_entry_html": "80套(SY-026-A)H5小游戏源码大合集/80款H5小游戏源码大合集 带网页导航 直接点击运行/yxmb/40/index.html",
+      "notes": "Self-contained logic deduction benchmark, zero external deps."
+    },
+    {
+      "id": "mahjong",
+      "name_zh": "BotStudio 四人麻将 (136张)",
+      "dimension": "imperfect_info_prob",
+      "source": "botstudio_engine",
+      "arena_game_id": "g143",
+      "engine_path": "botstudio-games/mahjong/",
+      "notes": "136-tile standard Mahjong engine already merged into botstudio-games/."
+    },
+    {
+      "id": "outdoor_br",
+      "name_zh": "四模型户外荒野吃鸡",
+      "dimension": "realtime_spatial_rts",
+      "source": "motionarena_native",
+      "arena_mode_id": "outdoor_br",
+      "arena_game_id": "g038",
+      "supplemental_traces": [
+        "traces/2026-12_ep02_outdoor_br_smoke_clutch.jsonl"
+      ],
+      "notes": "Highlight trace only (single-seat clip); promote to core suite once 4-model full match traces land."
+    },
+    {
+      "id": "ra2_gonghui_webgl",
+      "name_zh": "红警2：共和国之辉 (WebGL Chrono Divide)",
+      "name_en": "Red Alert 2: Republic of Glory (WebGL)",
+      "dimension": "realtime_spatial_rts",
+      "topology": "1v1",
+      "rule_semver": "2.0.0",
+      "headless_verifiable": false,
+      "status": "active_extension",
+      "notes": "Distinct mod=gonghui ruleset separated from Chrono Divide base engine."
+    },
+    {
+      "id": "pvz_survival",
+      "name_zh": "植物大战僵尸 生存/盲测",
+      "name_en": "Plants vs Zombies Survival & Blind",
+      "dimension": "realtime_spatial_rts",
+      "topology": "ffa_k",
+      "rule_semver": "1.0.0",
+      "headless_verifiable": false,
+      "status": "active_extension",
+      "notes": "4-AI synchronized survival benchmark & Level 1-4 blind challenge."
+    },
+    {
+      "id": "fc_tank_coop",
+      "name_zh": "FC 坦克大战 双AI合作",
+      "name_en": "FC Battle City Tank 2-AI Co-op",
+      "dimension": "game_theory_cooperation",
+      "topology": "coop_pve",
+      "rule_semver": "1.0.0",
+      "headless_verifiable": false,
+      "status": "active_extension",
+      "notes": "Co-op PvE topology: feeds 6-axis ARENA POWER & Track B only (capped <=10%), never Track A PvP RD."
+    },
+    {
+      "id": "nervous_cat",
+      "name_zh": "围住神经猫 9×9 六角格",
+      "name_en": "Nervous Cat 9x9 Hex Trap",
+      "dimension": "arithmetic_planning",
+      "topology": "solo_env",
+      "rule_semver": "1.0.0",
+      "headless_verifiable": true,
+      "status": "active_extension",
+      "notes": "Solo planning environment: normalized [0,100] score feeds 6-axis radar & Track B only, never Track A PvP RD."
+    }
+  ],
+  "excluded_non_live_traces": [
+    {
+      "path": "traces/oneshot_scorecard_traces.jsonl",
+      "reason": "Generated by eval_oneshot.py --offline-verify (mode: OFFLINE_DETERMINISTIC_VERIFY); must NOT be mixed into live model Elo leaderboard."
+    },
+    {
+      "path": "traces/2026-12_ep02_outdoor_br_smoke_clutch.jsonl",
+      "reason": "Single-seat highlight clip (3 turns, 1 model) rather than a complete multi-model match."
+    }
+  ],
+  "model_canonical_names": {
+    "Qwen4-Max": {
+      "canonical_id": "Qwen4-Max",
+      "display_name": "Qwen4-Max",
+      "provider": "Alibaba",
+      "family": "Qwen4",
+      "aliases": [
+        "Qwen4-Max",
+        "Qwen 4 Max",
+        "千问Max",
+        "千问4 Max",
+        "aliyun-token-plan/qwen4-max",
+        "qwen4-max",
+        "qwen/qwen4-max",
+        "openrouter/qwen/qwen4-max"
+      ]
+    },
+    "Qwen4-35B": {
+      "canonical_id": "Qwen4-35B",
+      "display_name": "Qwen4-35B",
+      "provider": "Alibaba",
+      "family": "Qwen4",
+      "aliases": [
+        "Qwen4-35B",
+        "Qwen 4 35B-A3B",
+        "Qwen4-35B-A3B",
+        "Qwen4 35B",
+        "千问35B",
+        "千问4 35B",
+        "aliyun-token-plan/qwen4-35b-a3b",
+        "openrouter/qwen/qwen4-35b-a3b",
+        "qwen4-35b",
+        "qwen4-35b-a3b"
+      ]
+    },
+    "Qwen3.8-Max": {
+      "canonical_id": "Qwen3.8-Max",
+      "display_name": "Qwen3.8-Max",
+      "provider": "Alibaba",
+      "family": "Qwen3.8",
+      "aliases": [
+        "Qwen3.8-Max",
+        "Qwen 3.8 Max",
+        "aliyun-token-plan/qwen3.8-max",
+        "qwen3.8-max",
+        "qwen3-8-max"
+      ]
+    },
+    "Qwen3.8-Flash": {
+      "canonical_id": "Qwen3.8-Flash",
+      "display_name": "Qwen3.8-Flash",
+      "provider": "Alibaba",
+      "family": "Qwen3.8",
+      "aliases": [
+        "Qwen3.8-Flash",
+        "Qwen 3.8 Flash",
+        "aliyun-token-plan/qwen3.8-flash",
+        "qwen3.8-flash"
+      ]
+    },
+    "Qwen3.7-Plus": {
+      "canonical_id": "Qwen3.7-Plus",
+      "display_name": "Qwen3.7-Plus",
+      "provider": "Alibaba",
+      "family": "Qwen3.7",
+      "aliases": [
+        "Qwen3.7-Plus",
+        "Qwen 3.7 Plus",
+        "qwen3.7-plus",
+        "aliyun-token-plan/qwen3.7-plus"
+      ]
+    },
+    "DeepSeek-V4.1-Flash": {
+      "canonical_id": "DeepSeek-V4.1-Flash",
+      "display_name": "DeepSeek-V4.1-Flash",
+      "provider": "DeepSeek",
+      "family": "DeepSeek-V4",
+      "aliases": [
+        "DeepSeek-V4.1-Flash",
+        "DeepSeek V4.1 Flash",
+        "DS-V4.1-Flash",
+        "DS快版",
+        "aliyun-token-plan/deepseek-v4.1-flash",
+        "deepseek-v4.1-flash",
+        "deepseek-v4-1-flash"
+      ]
+    },
+    "DeepSeek-V4-Pro": {
+      "canonical_id": "DeepSeek-V4-Pro",
+      "display_name": "DeepSeek-V4-Pro",
+      "provider": "DeepSeek",
+      "family": "DeepSeek-V4",
+      "aliases": [
+        "DeepSeek-V4-Pro",
+        "DeepSeek V4 Pro",
+        "aliyun-token-plan/deepseek-v4-pro",
+        "deepseek-v4-pro"
+      ]
+    },
+    "DeepSeek-Flash": {
+      "canonical_id": "DeepSeek-Flash",
+      "display_name": "DeepSeek-Flash",
+      "provider": "DeepSeek",
+      "family": "DeepSeek",
+      "aliases": [
+        "DeepSeek-Flash",
+        "DeepSeek Flash",
+        "DS Flash",
+        "deepseek-flash",
+        "deepseek/deepseek-flash"
+      ]
+    },
+    "DeepSeek-V3.2": {
+      "canonical_id": "DeepSeek-V3.2",
+      "display_name": "DeepSeek-V3.2",
+      "provider": "DeepSeek",
+      "family": "DeepSeek-V3",
+      "aliases": [
+        "DeepSeek-V3.2",
+        "deepseek-v3.2",
+        "deepseek/deepseek-v3.2"
+      ]
+    },
+    "GLM-5.4": {
+      "canonical_id": "GLM-5.4",
+      "display_name": "GLM-5.4",
+      "provider": "Zhipu",
+      "family": "GLM-5",
+      "aliases": [
+        "GLM-5.4",
+        "GLM-5.4 (Zhipu)",
+        "aliyun-token-plan/glm-5.4",
+        "openrouter/z-ai/glm-5.4",
+        "glm-5.4",
+        "glm-5-4"
+      ]
+    },
+    "GLM-5.3": {
+      "canonical_id": "GLM-5.3",
+      "display_name": "GLM-5.3",
+      "provider": "Zhipu",
+      "family": "GLM-5",
+      "aliases": [
+        "GLM-5.3",
+        "z-ai/glm-5.3:free",
+        "glm-5.3"
+      ]
+    },
+    "GPT-6.3": {
+      "canonical_id": "GPT-6.3",
+      "display_name": "GPT-6.3",
+      "provider": "OpenAI",
+      "family": "GPT-6",
+      "aliases": [
+        "GPT-6.3",
+        "GPT-6.3 Astra",
+        "gpt-6.3",
+        "gpt-6.3-astra",
+        "openrouter/openai/gpt-6.3-astra"
+      ]
+    },
+    "Claude Opus 5.5": {
+      "canonical_id": "Claude Opus 5.5",
+      "display_name": "Claude Opus 5.5",
+      "provider": "Anthropic",
+      "family": "Claude 5",
+      "aliases": [
+        "Claude Opus 5.5",
+        "Opus 5.5",
+        "claude-opus-5.5",
+        "claude-opus-5-5-high",
+        "claude-opus-5-5-medium",
+        "claude-opus-5-5-low",
+        "openrouter/anthropic/claude-opus-5.5"
+      ]
+    },
+    "Claude Sonnet 5.5": {
+      "canonical_id": "Claude Sonnet 5.5",
+      "display_name": "Claude Sonnet 5.5",
+      "provider": "Anthropic",
+      "family": "Claude 5",
+      "aliases": [
+        "Claude Sonnet 5.5",
+        "claude-sonnet-5.5",
+        "claude-sonnet-5-5-high",
+        "claude-sonnet-5-5-medium",
+        "claude-sonnet-5-5-low",
+        "openrouter/anthropic/claude-sonnet-5.5"
+      ]
+    },
+    "Claude 4.6 Sonnet": {
+      "canonical_id": "Claude 4.6 Sonnet",
+      "display_name": "Claude 4.6 Sonnet",
+      "provider": "Anthropic",
+      "family": "Claude 4",
+      "aliases": [
+        "Claude 4.6 Sonnet",
+        "claude-4.6-sonnet",
+        "anthropic/claude-4.6-sonnet"
+      ]
+    },
+    "Gemini-4-Neon": {
+      "canonical_id": "Gemini-4-Neon",
+      "display_name": "Gemini-4-Neon",
+      "provider": "Google",
+      "family": "Gemini 4",
+      "aliases": [
+        "Gemini-4-Neon",
+        "Gemini 4 Neon",
+        "gemini-4-neon",
+        "gemini-4-neon-high",
+        "gemini-4-neon-medium",
+        "gemini-4-neon-low",
+        "gemini-4-neon-xhigh",
+        "openrouter/~google/gemini-neon-latest"
+      ]
+    },
+    "Gemini-4-Carbon": {
+      "canonical_id": "Gemini-4-Carbon",
+      "display_name": "Gemini-4-Carbon",
+      "provider": "Google",
+      "family": "Gemini 4",
+      "aliases": [
+        "Gemini-4-Carbon",
+        "Gemini 4 Carbon",
+        "gemini-4-carbon",
+        "gemini-4-carbon-high",
+        "gemini-4-carbon-medium",
+        "gemini-4-carbon-low",
+        "openrouter/~google/gemini-carbon-latest"
+      ]
+    },
+    "Gemini-4-Hydrogen": {
+      "canonical_id": "Gemini-4-Hydrogen",
+      "display_name": "Gemini-4-Hydrogen",
+      "provider": "Google",
+      "family": "Gemini 4",
+      "aliases": [
+        "Gemini-4-Hydrogen",
+        "Gemini 4 Hydrogen",
+        "Gemini 4 Hy",
+        "gemini-4-hydrogen",
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-low",
+        "gemini-4-hydrogen-xhigh",
+        "openrouter/~google/gemini-hydrogen-latest"
+      ]
+    },
+    "Kimi-K3.1-Pro": {
+      "canonical_id": "Kimi-K3.1-Pro",
+      "display_name": "Kimi-K3.1-Pro",
+      "provider": "Moonshot",
+      "family": "Kimi",
+      "aliases": [
+        "Kimi-K3.1-Pro",
+        "Kimi K3.1 Pro",
+        "Kimi Pro",
+        "Kimi Pro (Moonshot)",
+        "kimi-k3.1-pro",
+        "kimi-pro",
+        "openrouter/~moonshotai/kimi-pro-latest"
+      ]
+    },
+    "Step-5": {
+      "canonical_id": "Step-5",
+      "display_name": "Step-5",
+      "provider": "StepFun",
+      "family": "Step",
+      "aliases": [
+        "Step-5",
+        "step-5",
+        "openrouter/stepfun/step-5"
+      ]
+    },
+    "Meta-Muse-Ember-1.1": {
+      "canonical_id": "Meta-Muse-Ember-1.1",
+      "display_name": "Meta-Muse-Ember-1.1",
+      "provider": "Meta",
+      "family": "Muse",
+      "aliases": [
+        "Meta-Muse-Ember-1.1",
+        "Meta Muse Ember 1.1",
+        "Muse 1.1",
+        "muse-ember-1.1",
+        "openrouter/meta/muse-ember-1.1:free"
+      ]
+    },
+    "MiMo-v2.6-Flash": {
+      "canonical_id": "MiMo-v2.6-Flash",
+      "display_name": "MiMo-v2.6-Flash",
+      "provider": "Xiaomi",
+      "family": "MiMo",
+      "aliases": [
+        "MiMo-v2.6-Flash",
+        "Xiaomi MiMo v2.6 Flash",
+        "MiMo 2.6",
+        "mimo-v2.6",
+        "openrouter/xiaomi/mimo-v2.6-flash-mopd"
+      ]
+    },
+    "Solar-Pro-4": {
+      "canonical_id": "Solar-Pro-4",
+      "display_name": "Solar-Pro-4",
+      "provider": "Upstage",
+      "family": "Solar",
+      "aliases": [
+        "Solar-Pro-4",
+        "Upstage Solar Pro 4",
+        "Solar Pro 4",
+        "solar-pro-4",
+        "openrouter/upstage/solar-pro-4-contributor"
+      ]
+    },
+    "Doubao-Pro": {
+      "canonical_id": "Doubao-Pro",
+      "display_name": "Doubao-Pro",
+      "provider": "ByteDance",
+      "family": "Doubao",
+      "aliases": [
+        "Doubao-Pro",
+        "doubao-pro"
+      ]
+    },
+    "Nemotron-3-Ultra-550B": {
+      "canonical_id": "Nemotron-3-Ultra-550B",
+      "display_name": "Nemotron-3-Ultra-550B",
+      "provider": "NVIDIA",
+      "family": "Nemotron",
+      "aliases": [
+        "Nemotron-3-Ultra-550B",
+        "nvidia/nemotron-3-ultra-550b-a55b:free"
+      ]
+    },
+    "Nemotron-3.5-Lightning": {
+      "canonical_id": "Nemotron-3.5-Lightning",
+      "display_name": "Nemotron-3.5-Lightning",
+      "provider": "NVIDIA",
+      "family": "Nemotron",
+      "aliases": [
+        "Nemotron-3.5-Lightning",
+        "nvidia/nemotron-3.5-lightning:free"
+      ]
+    },
+    "Gemma-4-31B": {
+      "canonical_id": "Gemma-4-31B",
+      "display_name": "Gemma-4-31B",
+      "provider": "Google",
+      "family": "Gemma",
+      "aliases": [
+        "Gemma-4-31B",
+        "google/gemma-4-31b-it:free"
+      ]
+    },
+    "Gemini-Helium": {
+      "canonical_id": "Gemini-Helium",
+      "display_name": "Gemini-Helium",
+      "provider": "Google",
+      "family": "Gemini",
+      "aliases": [
+        "Gemini-Helium",
+        "gemini-helium",
+        "gemini-helium-low",
+        "gemini-helium-medium",
+        "gemini-helium-high",
+        "gemini-helium-xhigh",
+        "google/gemini-helium"
+      ]
+    },
+    "Orchestrator-Neon": {
+      "canonical_id": "Orchestrator-Neon",
+      "display_name": "Orchestrator-Neon",
+      "provider": "Google",
+      "family": "Gemini-Orchestrator",
+      "aliases": [
+        "Orchestrator-Neon",
+        "gemini-pro-orchestrator-neon",
+        "orchestrator-neon",
+        "orchestrator (neon)",
+        "google/orchestrator-neon"
+      ]
+    },
+    "Orchestrator-Carbon": {
+      "canonical_id": "Orchestrator-Carbon",
+      "display_name": "Orchestrator-Carbon",
+      "provider": "Google",
+      "family": "Gemini-Orchestrator",
+      "aliases": [
+        "Orchestrator-Carbon",
+        "gemini-pro-orchestrator",
+        "orchestrator-carbon",
+        "orchestrator (carbon)",
+        "google/orchestrator-carbon"
+      ]
+    }
+  },
+  "forbidden_model_nicknames": [
+    "DS快版",
+    "千问Max",
+    "千问35B",
+    "DS Flash",
+    "DS-V4.1-Flash",
+    "Opus 5.5",
+    "Gemini 4 Hy",
+    "Muse 1.1",
+    "MiMo 2.6",
+    "Kimi Pro",
+    "Qwen4 35B"
+  ],
+  "pricing_usd_per_1m_tokens": {
+    "Qwen4-Max": {
+      "input": 1.6,
+      "output": 6.4,
+      "blended": 2.8
+    },
+    "Qwen4-35B": {
+      "input": 0.25,
+      "output": 1.0,
+      "blended": 0.45
+    },
+    "Qwen3.8-Max": {
+      "input": 1.2,
+      "output": 4.8,
+      "blended": 2.1
+    },
+    "Qwen3.8-Flash": {
+      "input": 0.1,
+      "output": 0.4,
+      "blended": 0.18
+    },
+    "Qwen3.7-Plus": {
+      "input": 0.4,
+      "output": 1.2,
+      "blended": 0.6
+    },
+    "DeepSeek-V4.1-Flash": {
+      "input": 0.14,
+      "output": 0.56,
+      "blended": 0.25
+    },
+    "DeepSeek-V4-Pro": {
+      "input": 1.1,
+      "output": 4.4,
+      "blended": 1.95
+    },
+    "DeepSeek-Flash": {
+      "input": 0.14,
+      "output": 0.56,
+      "blended": 0.25
+    },
+    "DeepSeek-V3.2": {
+      "input": 0.27,
+      "output": 1.1,
+      "blended": 0.48
+    },
+    "GLM-5.4": {
+      "input": 0.7,
+      "output": 2.8,
+      "blended": 1.25
+    },
+    "GLM-5.3": {
+      "input": 0.0,
+      "output": 0.0,
+      "blended": 0.0
+    },
+    "GPT-6.3": {
+      "input": 2.5,
+      "output": 10.0,
+      "blended": 4.4
+    },
+    "Claude Opus 5.5": {
+      "input": 5.0,
+      "output": 25.0,
+      "blended": 10.0
+    },
+    "Claude Sonnet 5.5": {
+      "input": 3.0,
+      "output": 15.0,
+      "blended": 6.0
+    },
+    "Claude 4.6 Sonnet": {
+      "input": 3.0,
+      "output": 15.0,
+      "blended": 6.0
+    },
+    "Gemini-4-Neon": {
+      "input": 1.25,
+      "output": 10.0,
+      "blended": 3.45
+    },
+    "Gemini-4-Carbon": {
+      "input": 1.25,
+      "output": 10.0,
+      "blended": 3.45
+    },
+    "Gemini-4-Hydrogen": {
+      "input": 0.3,
+      "output": 2.5,
+      "blended": 0.85
+    },
+    "Kimi-K3.1-Pro": {
+      "input": 0.6,
+      "output": 2.4,
+      "blended": 1.05
+    },
+    "Step-5": {
+      "input": 0.5,
+      "output": 2.0,
+      "blended": 0.88
+    },
+    "Meta-Muse-Ember-1.1": {
+      "input": 0.0,
+      "output": 0.0,
+      "blended": 0.0
+    },
+    "MiMo-v2.6-Flash": {
+      "input": 0.1,
+      "output": 0.4,
+      "blended": 0.18
+    },
+    "Solar-Pro-4": {
+      "input": 0.3,
+      "output": 1.2,
+      "blended": 0.53
+    },
+    "Doubao-Pro": {
+      "input": 0.12,
+      "output": 0.36,
+      "blended": 0.18
+    },
+    "Nemotron-3-Ultra-550B": {
+      "input": 0.0,
+      "output": 0.0,
+      "blended": 0.0
+    },
+    "Nemotron-3.5-Lightning": {
+      "input": 0.0,
+      "output": 0.0,
+      "blended": 0.0
+    },
+    "Gemma-4-31B": {
+      "input": 0.0,
+      "output": 0.0,
+      "blended": 0.0
+    },
+    "_default": {
+      "input": 0.5,
+      "output": 2.0,
+      "blended": 0.88
+    },
+    "Gemini-Helium": {
+      "input": 1.0,
+      "output": 4.0,
+      "free_subscription_channel": "agy_ultra"
+    },
+    "Orchestrator-Neon": {
+      "input": 3.0,
+      "output": 12.0,
+      "free_subscription_channel": "agy_ultra"
+    },
+    "Orchestrator-Carbon": {
+      "input": 3.5,
+      "output": 14.0,
+      "free_subscription_channel": "agy_ultra"
+    }
+  }
+}

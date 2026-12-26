@@ -1,0 +1,471 @@
+{
+  "schema": "botstudio.harness-traces/1",
+  "runTag": "gemini-4-neon",
+  "baseModel": "openrouter/~google/gemini-neon-latest",
+  "generatedAt": "2026-12-16T08:06:42.476Z",
+  "harnesses": [
+    {
+      "harnessId": "zero-shot",
+      "displayName": "Zero-Shot",
+      "shortLabel": "基线直出",
+      "formula": "a = LLM(x)",
+      "paradigmGroup": "baseline",
+      "quadrantIndex": null,
+      "colorHex": "#64748B",
+      "description": "单次零样本直出：不拆流程、不规划、不看沙箱反馈，作为同模型基线对照。",
+      "evalMode": "Z1-SyntaxFix",
+      "llmCalls": 2,
+      "totalTokens": 15855,
+      "totalLatencyMs": 107644,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Zero-Shot (开环直出)",
+          "codeSha256": "b5f067fc90148f1548abfd71af5b2bcc91798be3532d53f4e0af21ae0b07174d",
+          "ok": true,
+          "wins": 3,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 7.09,
+          "avgCpuMs": 0.291,
+          "sparringScore": 147.54
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "llm_call",
+          "title": "单次零样本生成策略",
+          "detail": "直接输出 decide(state)（9370 bytes）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 7127,
+          "status": "warn"
+        },
+        {
+          "step": 2,
+          "kind": "llm_call",
+          "title": "语法/超时修复",
+          "detail": "针对沙箱报错修复并通过验活",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 15855,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "obs_ok",
+          "title": "沙箱验活（无闭环反馈）",
+          "detail": "被动记录：对练 3/3 胜 · 自伤 0 次 · 均耗 0.291ms",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 15855,
+          "status": "ok"
+        }
+      ],
+      "artifacts": {
+        "mode": "open-loop-zero-shot"
+      }
+    },
+    {
+      "harnessId": "workflow",
+      "displayName": "Workflow",
+      "shortLabel": "固定流水线",
+      "formula": "a_t = route[s]",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 2,
+      "colorHex": "#0EA5E9",
+      "description": "固定三段式有向流水线（威胁模块 → 寻路瞄准模块 → 固定路由装配），开环无反馈。",
+      "evalMode": "Workflow-3Stage",
+      "llmCalls": 3,
+      "totalTokens": 19921,
+      "totalLatencyMs": 105299,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Workflow 3-Stage (开环流水线)",
+          "codeSha256": "307d1a4f7ec774b1bcc6361a51129177598e9e1b0c4b97768ff41a6c53715af5",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 1,
+          "avgSurvivalSec": 34.96,
+          "avgCpuMs": 0.161,
+          "sparringScore": -12.52
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "route",
+          "title": "Stage 1: 威胁检测与闪避路由",
+          "detail": "生成 detectAndEvade(state)（4349 bytes）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 5010,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "route",
+          "title": "Stage 2: 寻路与折射攻防路由",
+          "detail": "生成 navigateAndAttack(state)（6350 bytes）",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 10891,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "route",
+          "title": "Stage 3: 固定路由装配",
+          "detail": "合并双模块为 decide(state)（8891 bytes）",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 19921,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "obs_fail",
+          "title": "流水线开环交付",
+          "detail": "被动记录：对练 0/3 胜 · 自伤 1 次 · 均耗 0.161ms",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 19921,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "stageSummaries": [
+          "Stage 1 (Threat): 148 lines",
+          "Stage 2 (Combat): 168 lines"
+        ]
+      }
+    },
+    {
+      "harnessId": "plan-execute",
+      "displayName": "Plan-Exec",
+      "shortLabel": "先规划后执行",
+      "formula": "plan = LLM(x, o_0); a_t = plan[t]",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 1,
+      "colorHex": "#8B5CF6",
+      "description": "先产出完整架构蓝图再编码执行；仅在验证遇阻（自伤/败北/超时）时触发一次重规划。",
+      "evalMode": "PlanExec-Replanned",
+      "llmCalls": 4,
+      "totalTokens": 22917,
+      "totalLatencyMs": 152047,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "Initial Plan Execution",
+          "codeSha256": "ee2605e6e4d406cd86a65ceff78ce57a9a91511cddfc8878eb2092d0a55130c4",
+          "ok": false,
+          "wins": 0,
+          "totalMatches": 0,
+          "selfKills": 0,
+          "avgSurvivalSec": 0,
+          "avgCpuMs": 0,
+          "sparringScore": -100
+        },
+        {
+          "version": "v2",
+          "label": "Revised Plan Execution",
+          "codeSha256": "abf4e8995d3489a8aea4bb78bb1ac28319130d720bd2d33b833a38dc753aee49",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.209,
+          "sparringScore": 17.5
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "plan",
+          "title": "Phase 1: 全局战术规划",
+          "detail": "产出 5 模块蓝图（3075 chars）",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 3002,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "llm_call",
+          "title": "Phase 2: 按蓝图编码执行",
+          "detail": "生成 v1 策略（9392 bytes）",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 10942,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "obs_fail",
+          "title": "Phase 3: 沙箱校验 (2 局)",
+          "detail": "沙箱失败 (Unexpected token ')') → 触发重规划",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 10942,
+          "status": "warn"
+        },
+        {
+          "step": 4,
+          "kind": "replan",
+          "title": "Phase 4: 遇阻局部重规划",
+          "detail": "根据战报定位缺陷并修订蓝图",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 14006,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "obs_ok",
+          "title": "Phase 5: 重执行复测 (3 局)",
+          "detail": "v2: 0/3 胜 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 22917,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "planText": "### 1. Geometry & Wall Raycast Steering (< 0.1 ms)\n* **Pre-filter**: Each tick, collect only `wall.intact === true` segments into a flat list (eliminating collapsed walls automatically).\n* **Whisker Clearance**: Cast 5 short analytical ray-segment checks (forward, ±35°, ±70°, and rear) from the tank center. Use minimum hit distances to compute a wall-clearance penalty so the tank naturally hugs cell centers and curves smoothly around corners.\n* **Anti-Stall**: Track position history in a lightweight ring buffer; if net displacement over ~20 ticks is minimal while attempting to move, trigger a brief reverse-and-turn maneuver to break dead-end or corner stalls.\n\n### 2. Bullet Trajectory Prediction & Self-Ricochet Safety\n* **Threat Filtering**: Flag all enemy bullets plus any own bullet with `bounces >= 1 || ageSec >= 0.18`. Ignore bullets moving strictly away with no nearby wall to reflect them back.\n* **Analytical Ray-Bounce**: Project each threatening bullet forward for 0.75 s (up to 2 wall reflections using exact ray-segment intersection and normal reflection). Store the resulting trajectory as time-stamped line segments `(x1, y1, x2, y2, tStart, tEnd)`.\n\n### 3. Action Scoring Grid\n* **9-Action Rollout**: Evaluate all 9 `(move, turn)` combinations (`{-1, 0, 1} × {-1, 0, 1}`). Simulate tank kinematics forward at 3 discrete lookahead times (0.12 s, 0.25 s, 0.40 s).\n* **Composite Utility**:\n  * **Dodge (Highest Weight)**: Compute minimum spatio-temporal distance from the projected tank to every threat segment; apply a massive exponential penalty if distance falls below `tankRadius + bulletRadius + 10 px`.\n  * **Wall Safety**: Heavy penalty if any lookahead step clips an intact wall (`dist < 18 px`).\n  * **Goal Alignment**: Reward facing the optimal firing angle, advancing toward the tactical waypoint (enemy or pickup), and keeping non-zero velocity to remain a hard target.\n\n### 4. Targeting & Bank-Shot Geometry\n* **Barrel Raycast**: Trace a simulated shot from the barrel tip `(x + 20 cos θ, y + 20 sin θ)` up to 2 wall bounces.\n* **Fire Gate**: Shoot if the traced ray intersects an enemy's hitbox (with minor angular tolerance) **and** passes the self-safety check: no point-blank perpendicular wall hit (`dist < 32 px`), and post-bounce segments maintain safe clearance from our own projected position.\n* **Aiming**: Prioritize direct line-of-sight to the nearest alive enemy. If blocked, test mirror-image target reflections across nearby intact walls to find a valid 1-bounce bank shot angle and steer `turn` toward it.\n\n### 5. Sudden Death Rampage & Pickup Adaptation\n* **Pickups**: When not actively evading (`threat < threshold`), override the roaming waypoint with nearby `shield` (top priority if `shieldCharges === 0`) or `rapid_fire` pickups within ~300 px.\n* **Rampage Mode**: When `state.rampage.active` is true, increase lateral kiting weight to weave through dense bullet streams, widen firing-angle tolerance slightly to capitalize on the 0.12 s cooldown and 40-ammo cap, and exploit newly opened sightlines as walls collapse.",
+        "replanText": "### REVISED PLAN\n\n**Root Cause:**\nThe v1 bot failed the sandbox smoke test due to a JavaScript syntax error (`Unexpected token ')'`), caused by an unmatched closing parenthesis in the truncated scoring/targeting section of `decide(state)`. No runtime telemetry was reached because the module failed to parse.\n\n**Fixes & Architectural Hardening:**\n1. **Modular Decomposition (Syntax Safety):** Break `decide(state)` into small, single-responsibility helper functions (`buildThreatSegments`, `scoreAction`, `findTargetAngle`, `canSafelyFire`) instead of deeply nested inline expressions. This eliminates parenthesis-mismatch errors and simplifies verification.\n2. **Wall Pre-Filter & Whisker Clearance:** Retain intact-wall filtering and 6-ray whisker checks (`0, ±35°, ±70°, 180°`) plus the 20-tick anti-stall ring buffer (reverse-and-turn recovery when net displacement < 10 px).\n3. **Bullet Threat Prediction:** Project all enemy bullets and own hazardous bullets (`bounces >= 1 || ageSec >= 0.18`) for 0.75 s (up to 2 analytical wall reflections) into time-stamped segments `(x1, y1, x2, y2, tStart, tEnd)`.\n4. **9-Action Kinematic Rollout:** Evaluate all 9 `(move, turn)` pairs at lookahead times `0.12 s, 0.25 s, 0.40 s`. Score each action by:\n   * **Dodge (Dominant):** Exponential penalty if spatio-temporal distance to any threat segment is `< 27.5 px`.\n   * **Wall Clearance:** Heavy penalty if projected tank center is `< 18 px` from any intact wall.\n   * **Tactical Goal:** Reward facing the optimal firing angle, advancing toward the active waypoint (nearest enemy or high-value `shield`/`rapid_fire` pickup within 300 px), and maintaining motion.\n5. **Safe Firing & Bank Shots:** Trace the barrel ray up to 2 bounces. Fire only if an enemy is intersected, the first wall hit is `>= 32 px` away (preventing point-blank self-ricochet), and post-bounce segments clear our own projected position. If direct LOS is blocked, test 1-bounce mirror reflections across nearby intact walls. In Rampage mode, widen firing tolerance slightly and increase lateral kiting weight."
+      }
+    },
+    {
+      "harnessId": "react",
+      "displayName": "ReAct",
+      "shortLabel": "推理-工具循环",
+      "formula": "a_t ~ π(· | c_t)",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 0,
+      "colorHex": "#D97706",
+      "description": "Thought → Action → Observation 实时工具循环，每步读取沙箱战报并迭代修正代码。",
+      "evalMode": "ReAct-2of2",
+      "llmCalls": 3,
+      "totalTokens": 28186,
+      "totalLatencyMs": 104713,
+      "sparringHistory": [
+        {
+          "version": "v1",
+          "label": "ReAct Step 1",
+          "codeSha256": "7449543d8a88fed3e784cf68e495ff63446d573c0b9f7adbff34a4cbd9bbf508",
+          "ok": true,
+          "wins": 2,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 8.01,
+          "avgCpuMs": 0.478,
+          "sparringScore": 124.01
+        },
+        {
+          "version": "v2",
+          "label": "ReAct Step 2",
+          "codeSha256": "cf8d44c6422c66a1b4064a3187284e51f3c671df399b0c3c38604045cd443573",
+          "ok": true,
+          "wins": 3,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 7.95,
+          "avgCpuMs": 0.393,
+          "sparringScore": 175.98
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "thought",
+          "title": "Step 1: Thought & 编写策略",
+          "detail": "I will build a fast, self-contained Tank Trouble AI featuring a 12x8 grid BFS pathfinder for maze navigation, a multi-bounce raycaster for direct and ricochet shots with strict self-hit safety checks, and a short-horizon action scorer to dodge incoming bullets (including own bounced bullets) and avoid walls.",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 6530,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_ok",
+          "title": "Step 1: 沙箱战报回传",
+          "detail": "2/3 胜 · 击杀 2 · 自伤 0 · Score 124.01",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 6530,
+          "status": "ok"
+        },
+        {
+          "step": 3,
+          "kind": "thought",
+          "title": "Step 2: Thought & 编写策略",
+          "detail": "The bot won 2/3 with 0 self-kills, but lost Seed 9003 to a direct enemy bullet and had a 3.4ms p99 CPU spike from checking all walls inside the 9-action loop. I will pre-filter nearby walls and cache the grid by intact wall count to cut CPU, extend bullet threat detection to 360px/0.85s, and keep moving while aiming so",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 17457,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "obs_ok",
+          "title": "Step 2: 沙箱战报回传",
+          "detail": "3/3 胜 · 击杀 3 · 自伤 0 · Score 175.98",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 17457,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "thought",
+          "title": "Step 3: 确认收敛并交付",
+          "detail": "All 3 sparring duels were won decisively (3/3 wins, 0 self-kills, 0.393ms avg CPU, 0 strikes, 0 runtime errors) with strong ricochet and direct lethality and clean bullet evasion. The bot is ready.",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 28186,
+          "status": "ok"
+        }
+      ],
+      "artifacts": {
+        "thoughts": [
+          {
+            "step": 1,
+            "action": "write_and_test",
+            "thought": "I will build a fast, self-contained Tank Trouble AI featuring a 12x8 grid BFS pathfinder for maze navigation, a multi-bounce raycaster for direct and ricochet shots with strict self-hit safety checks, and a short-horizon action scorer to dodge incoming bullets (including own bounced bullets) and avoid walls."
+          },
+          {
+            "step": 2,
+            "action": "write_and_test",
+            "thought": "The bot won 2/3 with 0 self-kills, but lost Seed 9003 to a direct enemy bullet and had a 3.4ms p99 CPU spike from checking all walls inside the 9-action loop. I will pre-filter nearby walls and cache the grid by intact wall count to cut CPU, extend bullet threat detection to 360px/0.85s, and keep moving while aiming so"
+          },
+          {
+            "step": 3,
+            "action": "finish",
+            "thought": "All 3 sparring duels were won decisively (3/3 wins, 0 self-kills, 0.393ms avg CPU, 0 strikes, 0 runtime errors) with strong ricochet and direct lethality and clean bullet evasion. The bot is ready."
+          }
+        ],
+        "selectedIter": 2
+      }
+    },
+    {
+      "harnessId": "reflexion",
+      "displayName": "Reflexion",
+      "shortLabel": "多局反思记忆",
+      "formula": "θ ← (M_k, mem); mem ← mem ∪ {r_k}",
+      "paradigmGroup": "quadrant",
+      "quadrantIndex": 3,
+      "colorHex": "#E11D48",
+      "description": "三回合对抗评估，每局提取败因写入情景记忆 mem，携记忆重写下一版策略。",
+      "evalMode": "Reflexion-Ep2of3",
+      "llmCalls": 5,
+      "totalTokens": 30742,
+      "totalLatencyMs": 167266,
+      "sparringHistory": [
+        {
+          "version": "ep1",
+          "label": "Episode 1",
+          "codeSha256": "1f0b255f6b02d9217ed42a5ea08dfe82b80288fafc64e954198c2a28b116f35c",
+          "ok": false,
+          "wins": 0,
+          "totalMatches": 0,
+          "selfKills": 0,
+          "avgSurvivalSec": 0,
+          "avgCpuMs": 0,
+          "sparringScore": -100
+        },
+        {
+          "version": "ep2",
+          "label": "Episode 2 (with mem)",
+          "codeSha256": "9ff696099d8d58da859e1e67d75bcf330ada768daf3af7822c369a7e97039d3d",
+          "ok": true,
+          "wins": 0,
+          "totalMatches": 3,
+          "selfKills": 0,
+          "avgSurvivalSec": 35,
+          "avgCpuMs": 0.249,
+          "sparringScore": 17.5
+        },
+        {
+          "version": "ep3",
+          "label": "Episode 3 (with mem)",
+          "codeSha256": "5a49abbdb1898231b5c219e22f9859251c011f5f8bdb390f2785584917875463",
+          "ok": false,
+          "wins": 0,
+          "totalMatches": 0,
+          "selfKills": 0,
+          "avgSurvivalSec": 0,
+          "avgCpuMs": 0,
+          "sparringScore": -100
+        }
+      ],
+      "traceSteps": [
+        {
+          "step": 1,
+          "kind": "llm_call",
+          "title": "Ep.1: 初版策略生成",
+          "detail": "生成初始对策 (9887 bytes)",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 7128,
+          "status": "ok"
+        },
+        {
+          "step": 2,
+          "kind": "obs_fail",
+          "title": "Ep.1: 3局对抗验伤",
+          "detail": "失败: Unexpected token ')'",
+          "llmCallsSoFar": 1,
+          "tokensSoFar": 7128,
+          "status": "warn"
+        },
+        {
+          "step": 3,
+          "kind": "reflect",
+          "title": "Ep.1: 反思提取经验写入 mem",
+          "detail": "REFLECTION 1. **Fatal Parse Error (`Unexpected token ')'`)**: The Episode 1 script crashed during sandbox comp…",
+          "llmCallsSoFar": 2,
+          "tokensSoFar": 9506,
+          "status": "ok"
+        },
+        {
+          "step": 4,
+          "kind": "llm_call",
+          "title": "Ep.2: 携情景记忆重写",
+          "detail": "注入 1 条记忆重构 (9847 bytes)",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 17331,
+          "status": "ok"
+        },
+        {
+          "step": 5,
+          "kind": "obs_fail",
+          "title": "Ep.2: 3局对抗验伤",
+          "detail": "0/3 胜 · 击杀 0 · 自伤 0 · Score 17.5",
+          "llmCallsSoFar": 3,
+          "tokensSoFar": 17331,
+          "status": "warn"
+        },
+        {
+          "step": 6,
+          "kind": "reflect",
+          "title": "Ep.2: 反思提取经验写入 mem",
+          "detail": "REFLECTION 1. **Zero Shots Fired (`Shots=0`, 3/3 Draws)**: Survival and CPU (0.249ms/tick) are solid, but the …",
+          "llmCallsSoFar": 4,
+          "tokensSoFar": 21192,
+          "status": "ok"
+        },
+        {
+          "step": 7,
+          "kind": "llm_call",
+          "title": "Ep.3: 携情景记忆重写",
+          "detail": "注入 2 条记忆重构 (10357 bytes)",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 30742,
+          "status": "ok"
+        },
+        {
+          "step": 8,
+          "kind": "obs_fail",
+          "title": "Ep.3: 3局对抗验伤",
+          "detail": "失败: Unexpected token 'if'",
+          "llmCallsSoFar": 5,
+          "tokensSoFar": 30742,
+          "status": "warn"
+        }
+      ],
+      "artifacts": {
+        "episodicMemory": [
+          "REFLECTION\n\n1. **Fatal Parse Error (`Unexpected token ')'`)**: The Episode 1 script crashed during sandbox compilation before a single tick executed due to an unmatched closing parenthesis `)` (likely in a nested `Math.min`/`Math.max`, ternary, or arrow function in the lower half of the file). In Episode 2, strictly audit every `(...)`, `[...]`, and `{...}` pair—especially around multi-argument math expressions and `for`/`if` conditions—and avoid deeply nested inline expressions.\n2. **Keep Logic Compact & Modular**: Overly long or densely nested functions increase syntax-error risk and make parenthesis mismatches hard to spot. Break `bfsNextCell`, dodging, and aiming into short, flat helper functions with explicit intermediate variables.\n3. **Cache Static Wall Grid**: In `bfsNextCell`, rebuilding the `Uint8Array(COLS * ROWS)` wall bitmask from `walls` every tick wastes CPU. Compute and cache the wall bitmask once when `walls` is first seen (or if `walls.length` changes) to keep per-tick execution well under budget.\n4. **Verify Entrypoint & Return Contract**: Ensure the exported/top-level bot function signature and return object (`{ thrust, turn, fire }` or exact sandbox contract) are cleanly closed with no trailing/extra `)` at the end of the file.",
+          "REFLECTION\n\n1. **Zero Shots Fired (`Shots=0`, 3/3 Draws)**: Survival and CPU (0.249ms/tick) are solid, but the bot never pulled the trigger in 105 seconds of combat. The firing gate and/or LOS pursuit is too restrictive or stalled.\n2. **Relax `traceShot` Geometry & Range**: `rem = 600` misses long-range corridors on the 960×640 arena—increase `rem` to `1100`. In `initHit`, `BARREL + 12` with `pad = 5` (37px clearance) blocks shots whenever near a wall; reduce to `BARREL + 3` with `pad = 3` so the bot can fire from cover without self-killing.\n3. **Decouple Aiming from Exact-Ray Triggering**: Do not require `traceShot(self, self.angle, ...)` to hit a narrow `enemyR2` on the exact tick to fire. Instead, compute a `fireAngle` (lead-predicted direct LOS angle if clear, else best 1-bounce angle from a small angular sweep), turn toward `fireAngle`, and set `fire = true` whenever `Math.abs(normAngle(fireAngle - self.angle)) < 0.09` and `traceShot` confirms `!selfRisk`.\n4. **Aggressive LOS Pursuit & Anti-Stall**: Ensure the bot actively closes distance along the BFS path until it has a clear direct or 1-bounce shot, and add a short stuck-detector (if displacement < 5px over ~15 ticks, briefly reverse and turn away from the nearest wall) so it never stalls behind corners."
+        ],
+        "selectedEpisode": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "botstudio.game-arena/1",
+  "runId": "8774306b-ce84-44a0-b62b-8fd9f80ae309",
+  "game": "doudizhu",
+  "status": "completed",
+  "pauseReason": null,
+  "startedAt": "2026-12-14T04:07:46.266Z",
+  "updatedAt": "2026-12-14T04:10:14.205Z",
+  "outDir": "<volume-path-redacted>",
+  "seed": 20261214,
+  "result": {
+    "winnerBotIds": [
+      "bot_api_aliyun_token_plan_1792289692210",
+      "rules-baseline"
+    ],
+    "scores": {
+      "bot_api_deepseek_1792289692209": -12,
+      "bot_api_aliyun_token_plan_1792289692210": 6,
+      "rules-baseline": 6
+    },
+    "reason": "hand-empty"
+  },
+  "complete": true,
+  "metrics": {
+    "turns": 60,
+    "modelCallsReserved": 41,
+    "confirmedModelDecisions": 41,
+    "rulesDecisions": 19,
+    "mixedControllers": true,
+    "providerCallsRecorded": 41,
+    "rejectedRequests": 0,
+    "pendingRequests": 0,
+    "knownTokens": 81434,
+    "acceptedActionKnownTokens": 81434,
+    "allRequestsKnownTokens": 81434,
+    "acceptedActionUsage": {
+      "prompt_tokens": 80278,
+      "completion_tokens": 1156,
+      "total_tokens": 81434,
+      "prompt_cache_hit_tokens": 4608,
+      "prompt_cache_miss_tokens": 36057
+    },
+    "allRequestsUsage": {
+      "prompt_tokens": 80278,
+      "completion_tokens": 1156,
+      "total_tokens": 81434,
+      "prompt_cache_hit_tokens": 4608,
+      "prompt_cache_miss_tokens": 36057
+    },
+    "unknownUsageRequests": 0,
+    "completedButUnacceptedRequests": 0,
+    "latencyMs": {
+      "count": 41,
+      "median": 1467,
+      "p95": 3211,
+      "mean": 1493.560975609756
+    },
+    "cost": null,
+    "byParticipant": [
+      {
+        "botId": "bot_api_deepseek_1792289692209",
+        "name": "DeepSeek Flash",
+        "controller": "model",
+        "configuredModel": "deepseek-flash",
+        "seat": 0,
+        "decisions": 21,
+        "modelRequestsReserved": 21,
+        "reportedModels": [
+          "deepseek-flash"
+        ],
+        "knownTokens": 41400,
+        "allRequestsKnownTokens": 41400,
+        "rejectedRequests": 0,
+        "score": -12
+      },
+      {
+        "botId": "bot_api_aliyun_token_plan_1792289692210",
+        "name": "Qwen 3.7 Plus",
+        "controller": "model",
+        "configuredModel": "qwen3.7-plus",
+        "seat": 1,
+        "decisions": 20,
+        "modelRequestsReserved": 20,
+        "reportedModels": [
+          "qwen3.7-plus"
+        ],
+        "knownTokens": 40034,
+        "allRequestsKnownTokens": 40034,
+        "rejectedRequests": 0,
+        "score": 6
+      },
+      {
+        "botId": "rules-baseline",
+        "name": "规则基线",
+        "controller": "rules",
+        "configuredModel": null,
+        "seat": 2,
+        "decisions": 19,
+        "modelRequestsReserved": 0,
+        "reportedModels": [],
+        "knownTokens": 0,
+        "allRequestsKnownTokens": 0,
+        "rejectedRequests": 0,
+        "score": 6
+      }
+    ],
+    "usageNote": "Accepted-action usage and all-original-request usage are distinct. Missing usage and monetary cost are unknown, never zero."
+  },
+  "responsePolicy": "native-game-tool/1",
+  "protocol": "botstudio.native-game-decision/3",
+  "sourceManifestSha256": "f112b90b992d99013b6176a8aa126dbf099422b2ff9f8e911db183339a33d63a",
+  "userBudget": null,
+  "engineeringLimits": {
+    "maxModelCalls": 100,
+    "maxTurns": 180
+  },
+  "evidenceClass": "native-provider",
+  "auditTrail": [],
+  "pending": null,
+  "interpretation": "Native game-tool integration pilot; rules seats are explicitly labelled. A verified prefix is not a completed match or a formal model ranking."
+}
