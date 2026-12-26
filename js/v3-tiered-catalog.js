@@ -1736,12 +1736,14 @@
               '<span>10s 盲测馆 / Blind Arcade · Tier-B <span class="ma-nav-count ma-tabular">(' + f.tierBFiltered.length + ' 款，默认收起)</span></span>' +
               '<span class="ma-section-note">' + (tierBShouldOpen ? '点击收起' : '点击展开 10s 零样本街机池') + '</span>' +
             '</summary>' +
-            '<div class="ma-tier-b-body">' +
-              bTabsHtml +
-              (f.tierBFiltered.length > 0
-                ? '<div class="ma-tier-b-grid">' + f.tierBFiltered.map(renderTierBCard).join('') + '</div>'
-                : '<div class="ma-empty">当前筛选下无 Tier-B 条目。</div>') +
-            '</div>' +
+            (tierBShouldOpen
+              ? '<div class="ma-tier-b-body">' +
+                  bTabsHtml +
+                  (f.tierBFiltered.length > 0
+                    ? '<div class="ma-tier-b-grid">' + f.tierBFiltered.map(renderTierBCard).join('') + '</div>'
+                    : '<div class="ma-empty">当前筛选下无 Tier-B 条目。</div>') +
+                '</div>'
+              : '') +
           '</details>' +
         '</section>'
       : '';
@@ -1851,7 +1853,11 @@
     var detailsEl = state.container.querySelector('#maTierBDetails');
     if (detailsEl) {
       detailsEl.addEventListener('toggle', function () {
-        state.tierBOpen = !!detailsEl.open;
+        var nextOpen = !!detailsEl.open;
+        if (nextOpen !== state.tierBOpen) {
+          state.tierBOpen = nextOpen;
+          renderFull();
+        }
       });
     }
     var enginesDetailsEl = state.container.querySelector('#maEnginesDetails');
