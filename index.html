@@ -1980,50 +1980,20 @@ Required Output (Single-line JSON):
     </div>
   </div>
 
-  <!-- Schema Modal -->
+  <!-- Schema Modal (Mounts Modular v3-architecture-diagram.js) -->
   <div id="schemaModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="tactical-bevel rounded-xl max-w-2xl w-full p-5 space-y-4 text-xs max-h-[88vh] overflow-y-auto" style="background:var(--ma-bg,#FFFFFF);color:var(--ma-body,#4E5052);border:1px solid var(--ma-line,#E5E7EB);">
+    <div class="tactical-bevel rounded-xl max-w-4xl w-full p-5 space-y-4 text-xs max-h-[90vh] overflow-y-auto" style="background:var(--ma-bg,#FFFFFF);color:var(--ma-body,#4E5052);border:1px solid var(--ma-line,#E5E7EB);">
       <div class="flex items-center justify-between gap-3">
-        <h3 class="text-sm font-bold" style="color:var(--ma-heading,#202123);">公平协议与统一控制原理（游戏=题库 · 工具=统一手柄 · Harness=考场底座）</h3>
+        <h3 class="text-sm font-bold" style="color:var(--ma-heading,#202123);">公平协议与系统架构</h3>
         <button id="btnCloseSchema" class="text-lg px-2 py-0.5 rounded" style="color:var(--ma-muted,#646669);border:0;" aria-label="关闭">&times;</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11.5px]">
-        <div class="p-3 rounded-lg" style="background:var(--ma-surface,#F9F9F9);">
-          <div class="font-bold mb-1" style="color:var(--ma-heading,#202123);">1. 游戏 = 题库 (357 款)</div>
-          <div class="leading-relaxed" style="color:var(--ma-body,#4E5052);">新游戏零改造入库，不定义 357 套专属工具，杜绝上下文爆炸与静态刷题过拟合。</div>
-        </div>
-        <div class="p-3 rounded-lg" style="background:var(--ma-surface,#F9F9F9);">
-          <div class="font-bold mb-1" style="color:var(--ma-heading,#202123);">2. 工具 = 统一手柄 (1~6 原语)</div>
-          <div class="leading-relaxed" style="color:var(--ma-body,#4E5052);">336 款 H5 共用 6 个键鼠原语；15 款 Node/PvE 仅返回 1 个合法 action_id。</div>
-        </div>
-        <div class="p-3 rounded-lg" style="background:var(--ma-surface,#F9F9F9);">
-          <div class="font-bold mb-1" style="color:var(--ma-heading,#202123);">3. Harness = 双轴公平锁</div>
-          <div class="leading-relaxed" style="color:var(--ma-body,#4E5052);">测模型锁死同脚手架；测脚手架锁死同模型；4 套复用考场底座零 OCR 客观裁分。</div>
-        </div>
-      </div>
-      <pre id="schemaArchCode" class="rounded-lg p-3 font-mono-code overflow-x-auto text-[11px] leading-relaxed" style="background:#14171C;color:#E5E7EB;">{
-  "architecture": "357 Games (Exam Bank) != 6 Universal Primitives (Controller) != 4 Eval Harnesses",
-  "h5_zero_ocr_step": {
-    "observation": {"game_id": "sy80-25", "detected_score": 0, "dom_buttons": [{"name": "start", "nx": 0.5, "ny": 0.6}]},
-    "allowed_primitives": ["click_object", "click_norm", "drag_norm", "press_key", "hold_keys", "wait_ticks"],
-    "model_action": {"action": "press_key", "args": {"key": "ArrowLeft", "hold_ms": 180}, "reason": "Slide & merge 2-tiles"}
-  },
-  "node_turn_step": {
-    "game_id": "botstudio-mahjong",
-    "legal_actions": [{"action_id": "a0", "label": "吃 5筒6筒7筒"}, {"action_id": "a1", "label": "过"}],
-    "model_action": {"action_id": "a0"}
-  },
-  "fairness_locks": {
-    "model_eval": "SAME_HARNESS_CROSS_MODEL (locked prompt + allowed_tools + seed)",
-    "harness_eval": "SAME_MODEL_CROSS_HARNESS (locked model + seed)"
-  }
-}</pre>
+      <div id="schemaArchModalHost"></div>
       <details class="rounded-lg p-2.5" style="background:var(--ma-surface,#F9F9F9);">
         <summary class="cursor-pointer font-semibold text-[11.5px]" style="color:var(--ma-heading,#202123);">当前选定游戏实时工具白名单快照（点击展开）</summary>
-        <pre id="schemaObsCode" class="mt-2 rounded-lg p-3 font-mono-code overflow-x-auto text-[11px]" style="background:#14171C;color:#E5E7EB;">{}</pre>
+        <pre id="schemaObsCode" class="mt-2 rounded-lg p-3 font-mono-code overflow-x-auto text-[11px]" style="background:#14171C;color:#E5E7EB;white-space:pre-wrap;word-break:break-word;">{}</pre>
       </details>
       <div class="flex justify-end gap-2">
-        <button id="btnCopySchema" class="px-3.5 py-1.5 rounded-lg font-semibold" style="background:#191C1D;color:#FFFFFF;border:0;">复制协议 JSON</button>
+        <button id="btnCopySchema" class="px-3.5 py-1.5 rounded-lg font-semibold" style="background:#191C1D;color:#FFFFFF;border:0;">复制当前快照</button>
         <button id="btnCloseSchema2" class="px-3.5 py-1.5 rounded-lg font-medium" style="background:var(--ma-surface-2,#EEEFEF);color:var(--ma-heading,#202123);border:0;">关闭</button>
       </div>
     </div>
@@ -28175,7 +28145,14 @@ ${rows}
       document.getElementById('btnCopyColabScript').addEventListener('click', () => copyText(document.getElementById('colabScriptCode').textContent, '已复制 Colab 部署脚本'));
       document.getElementById('btnCopyBlenderCmd').addEventListener('click', () => copyText(document.getElementById('blenderCmdCode').textContent, '已复制 Blender 转 GLB 命令'));
 
-      const openS = () => document.getElementById('schemaModal').classList.remove('hidden');
+      const openS = () => {
+        const host = document.getElementById('schemaArchModalHost');
+        if (host && window.MotionArenaV3 && window.MotionArenaV3.archDiagram && typeof window.MotionArenaV3.archDiagram.mount === 'function') {
+          const t = document.documentElement.getAttribute('data-theme') || 'light';
+          window.MotionArenaV3.archDiagram.mount(host, { initialModule: 'protocol', hideHeader: true, theme: t });
+        }
+        document.getElementById('schemaModal').classList.remove('hidden');
+      };
       const closeS = () => document.getElementById('schemaModal').classList.add('hidden');
       document.getElementById('btnSchemaModal').addEventListener('click', openS);
       const openGH = () => {
@@ -28846,7 +28823,8 @@ ${rows}
   <script defer src="js/codex-radar-motion.js"></script>
   <script src="js/leaderboard-unified.js" defer></script>
   <script src="js/iq-radar-panel.js" defer></script>
-  <script src="js/connect-hub-view.js?v=20261227arch2" defer></script>
+  <script src="js/v3-architecture-diagram.js?v=20261227v2" defer></script>
+  <script src="js/connect-hub-view.js?v=20261227v2" defer></script>
   <script src="js/studio-hub-view.js" defer></script>
   <script src="benchmark/v3_leaderboard_data.js?v=20261226s7" defer></script>
   <script src="benchmark/bench369_coverage_data.js?v=20261227w23" defer></script>
@@ -28858,7 +28836,7 @@ ${rows}
   <script src="js/v3-core6-harness-ui.js" defer></script>
   <script src="js/v3-replay2video-studio.js" defer></script>
   <script src="benchmark/tier_s_live_records_data.js?v=20261226s7" defer></script>
-  <script src="js/v3-tiered-catalog.js?v=20261227arch" defer></script>
+  <script src="js/v3-tiered-catalog.js?v=20261227v2" defer></script>
   <script src="js/v3-arena-editorial.js?v=20261226deai" defer></script>
   <script id="top8HostBootstrap">
     (function () {
