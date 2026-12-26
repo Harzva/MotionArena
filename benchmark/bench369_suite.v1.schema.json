@@ -1,0 +1,914 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://motionarena.local/schemas/bench369_suite.v1.schema.json",
+  "title": "MotionArena Bench-369 Suite Manifest (v1)",
+  "description": "Strict schema for the deterministic 369-game, 6-dimension, 4-wave MotionArena Bench-369 evaluation suite manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "suite_id",
+    "suite_name",
+    "suite_name_zh",
+    "spec_version",
+    "mode",
+    "source_mode_breakdown",
+    "deterministic_digest",
+    "counts",
+    "quarantined_excluded",
+    "official_models",
+    "roster_groups",
+    "forbidden_model_nickname_hashes",
+    "default_seeds",
+    "dimensions",
+    "waves",
+    "games"
+  ],
+  "properties": {
+    "schema": {
+      "const": "motionarena.bench369_suite.v1"
+    },
+    "suite_id": {
+      "const": "motionarena-bench-369"
+    },
+    "suite_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suite_name_zh": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spec_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "standalone",
+        "slices"
+      ]
+    },
+    "generated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional ISO-8601 timestamp emitted only when explicitly requested via --include-timestamp."
+    },
+    "source_mode_breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "own_tier_s",
+        "vault_tier_s",
+        "vault_tier_b",
+        "h5_c2",
+        "overflow_84",
+        "rescued_61"
+      ],
+      "properties": {
+        "own_tier_s": {
+          "$ref": "#/$defs/manifestOrigin"
+        },
+        "vault_tier_s": {
+          "$ref": "#/$defs/manifestOrigin"
+        },
+        "vault_tier_b": {
+          "$ref": "#/$defs/manifestOrigin"
+        },
+        "h5_c2": {
+          "$ref": "#/$defs/manifestOrigin"
+        },
+        "overflow_84": {
+          "$ref": "#/$defs/manifestOrigin"
+        },
+        "rescued_61": {
+          "$ref": "#/$defs/manifestOrigin"
+        }
+      }
+    },
+    "deterministic_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 digest of the canonical games, waves, dimensions, and roster payload."
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_games",
+        "tier_s",
+        "tier_b",
+        "tier_s_ocr_count",
+        "duplicate_id_count",
+        "h5_17_excluded",
+        "waves",
+        "wave4_batches",
+        "dimensions",
+        "source_buckets"
+      ],
+      "properties": {
+        "total_games": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 369
+        },
+        "tier_s": {
+          "const": 55
+        },
+        "tier_b": {
+          "type": "integer",
+          "minimum": 245,
+          "maximum": 314
+        },
+        "tier_s_ocr_count": {
+          "const": 0
+        },
+        "duplicate_id_count": {
+          "const": 0
+        },
+        "h5_17_excluded": {
+          "const": true
+        },
+        "waves": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wave_1",
+            "wave_2",
+            "wave_3",
+            "wave_4"
+          ],
+          "properties": {
+            "wave_1": {
+              "const": 32
+            },
+            "wave_2": {
+              "const": 23
+            },
+            "wave_3": {
+              "const": 45
+            },
+            "wave_4": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 269
+            }
+          }
+        },
+        "wave4_batches": {
+          "const": 11
+        },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arithmetic_planning",
+            "realtime_spatial_micro",
+            "spatial_network_planning",
+            "imperfect_info_prob",
+            "social_tom_persuasion",
+            "ood_zero_shot_generalization"
+          ],
+          "properties": {
+            "arithmetic_planning": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "realtime_spatial_micro": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "spatial_network_planning": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "imperfect_info_prob": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "social_tom_persuasion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ood_zero_shot_generalization": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "source_buckets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "own_tier_s",
+            "vault_tier_s",
+            "vault_tier_b",
+            "h5_c2",
+            "overflow_84",
+            "rescued_61"
+          ],
+          "properties": {
+            "own_tier_s": {
+              "const": 21
+            },
+            "vault_tier_s": {
+              "const": 34
+            },
+            "vault_tier_b": {
+              "const": 110
+            },
+            "h5_c2": {
+              "const": 59
+            },
+            "overflow_84": {
+              "const": 84
+            },
+            "rescued_61": {
+              "type": "integer",
+              "minimum": 40,
+              "maximum": 61
+            }
+          }
+        }
+      }
+    },
+    "quarantined_excluded": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game_id",
+          "tier",
+          "reason"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "const": "tier_d"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "game_id": {
+            "const": "h5-17"
+          },
+          "tier": {
+            "const": "tier_d"
+          }
+        },
+        "required": [
+          "game_id",
+          "tier"
+        ]
+      }
+    },
+    "official_models": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/officialModelName"
+      }
+    },
+    "roster_groups": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groupA",
+        "groupB",
+        "all8"
+      ],
+      "properties": {
+        "groupA": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Gemini-4-Neon",
+              "Gemini-4-Carbon",
+              "Claude Opus 5.5",
+              "Claude Sonnet 5.5"
+            ]
+          }
+        },
+        "groupB": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Gemini-4-Hydrogen",
+              "Gemini-Helium",
+              "Orchestrator-Neon",
+              "Orchestrator-Carbon"
+            ]
+          }
+        },
+        "all8": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/officialModelName"
+          }
+        }
+      }
+    },
+    "forbidden_model_nickname_hashes": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "description": "SHA-256 hex digests of trimmed lowercased UTF-8 forbidden legacy nicknames; avoids embedding disallowed strings inside shipped manifests.",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "default_seeds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/dimensionSpec"
+      }
+    },
+    "waves": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/waveSpec"
+      }
+    },
+    "games": {
+      "type": "array",
+      "minItems": 300,
+      "maxItems": 369,
+      "items": {
+        "$ref": "#/$defs/gameEntry"
+      }
+    }
+  },
+  "$defs": {
+    "manifestOrigin": {
+      "type": "string",
+      "enum": [
+        "ground_truth",
+        "slice_manifest"
+      ]
+    },
+    "dimensionId": {
+      "type": "string",
+      "enum": [
+        "arithmetic_planning",
+        "realtime_spatial_micro",
+        "spatial_network_planning",
+        "imperfect_info_prob",
+        "social_tom_persuasion",
+        "ood_zero_shot_generalization"
+      ]
+    },
+    "sourceBucket": {
+      "type": "string",
+      "enum": [
+        "own_tier_s",
+        "vault_tier_s",
+        "vault_tier_b",
+        "h5_c2",
+        "overflow_84",
+        "rescued_61"
+      ]
+    },
+    "officialModelName": {
+      "type": "string",
+      "enum": [
+        "Gemini-4-Neon",
+        "Gemini-4-Carbon",
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5",
+        "Gemini-4-Hydrogen",
+        "Gemini-Helium",
+        "Orchestrator-Neon",
+        "Orchestrator-Carbon"
+      ]
+    },
+    "dimensionRule": {
+      "type": "string",
+      "enum": [
+        "P0_pinned",
+        "P1_social_tom",
+        "P2_imperfect_info",
+        "P3_spatial_network",
+        "P4_arithmetic_planning",
+        "P5_ood_novelty",
+        "P6_realtime_micro",
+        "P7_fallback_ood"
+      ]
+    },
+    "onSiteStatus": {
+      "type": "string",
+      "enum": [
+        "live_tier_s",
+        "live_c2",
+        "pending_site_tier_b_promoted_s",
+        "pending_site_tier_b",
+        "vault_ready_unsynced",
+        "slice_s1_promoted",
+        "slice_s2_rescued"
+      ]
+    },
+    "gameId": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "const": "h5-17"
+      },
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "safeRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/[U]sers/)(?!/[V]olumes/)(?!/[h]ome/)(?!.*@)(?!.*s[k]-[A-Za-z0-9]{12})(?!.*A[I]za[0-9A-Za-z_-]{12}).+$"
+    },
+    "dimensionSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_zh",
+        "name_en",
+        "weight",
+        "legacy_v1_aliases",
+        "mapping_rule_summary",
+        "game_count",
+        "wave1_count",
+        "wave2_count",
+        "wave3_count",
+        "wave4_count"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/dimensionId"
+        },
+        "name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "legacy_v1_aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "mapping_rule_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wave1_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wave2_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wave3_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wave4_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "waveBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batch_index",
+        "batch_id",
+        "game_count",
+        "game_ids"
+      ],
+      "properties": {
+        "batch_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "batch_id": {
+          "type": "string",
+          "pattern": "^w[1-4]-b[0-9]{2}$"
+        },
+        "game_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "game_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/gameId"
+          }
+        }
+      }
+    },
+    "waveSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wave",
+        "id",
+        "milestone_id",
+        "name_zh",
+        "game_count",
+        "cumulative_count",
+        "default_batch_size",
+        "batch_count",
+        "tier_breakdown",
+        "game_ids"
+      ],
+      "properties": {
+        "wave": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "id": {
+          "type": "string",
+          "enum": [
+            "wave_1_core32",
+            "wave_2_vault_tiers23",
+            "wave_3_bench100_ood45",
+            "wave_4_full369"
+          ]
+        },
+        "milestone_id": {
+          "type": "string",
+          "enum": [
+            "Core-32",
+            "TierS-55",
+            "Bench-100",
+            "Full-369"
+          ]
+        },
+        "name_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cumulative_count": {
+          "type": "integer",
+          "enum": [
+            32,
+            55,
+            100,
+            369
+          ]
+        },
+        "default_batch_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "batch_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tier_breakdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tier_s",
+            "tier_b"
+          ],
+          "properties": {
+            "tier_s": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tier_b": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "batches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/waveBatch"
+          }
+        },
+        "game_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/gameId"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "wave": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "batches"
+        ],
+        "properties": {
+          "game_count": {
+            "const": 269
+          },
+          "default_batch_size": {
+            "const": 25
+          },
+          "batch_count": {
+            "const": 11
+          },
+          "batches": {
+            "minItems": 11,
+            "maxItems": 11,
+            "items": {
+              "properties": {
+                "game_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 25
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gameEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_id",
+        "canonical_id",
+        "title_zh",
+        "title_en",
+        "tier",
+        "source_bucket",
+        "source",
+        "source_pack",
+        "genre",
+        "dimension",
+        "dimension_rule",
+        "wave",
+        "wave_batch",
+        "on_site_status",
+        "adapter_type",
+        "score_mode",
+        "pve_mode",
+        "rule_semver",
+        "entry_url",
+        "thumb_rel",
+        "needs_wx_shim",
+        "ocr_required",
+        "manifest_origin",
+        "legacy_site_id",
+        "legacy_bench_v1_id",
+        "decision_quantum_ticks",
+        "max_decision_steps"
+      ],
+      "properties": {
+        "game_id": {
+          "$ref": "#/$defs/gameId"
+        },
+        "canonical_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "tier_s",
+            "tier_b"
+          ]
+        },
+        "source_bucket": {
+          "$ref": "#/$defs/sourceBucket"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "pve_bespoke",
+            "botstudio",
+            "native_parent",
+            "vault_nas",
+            "h5_c2"
+          ]
+        },
+        "source_pack": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "$ref": "#/$defs/dimensionId"
+        },
+        "dimension_rule": {
+          "$ref": "#/$defs/dimensionRule"
+        },
+        "wave": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "wave_batch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 11
+        },
+        "on_site_status": {
+          "$ref": "#/$defs/onSiteStatus"
+        },
+        "adapter_type": {
+          "type": "string",
+          "enum": [
+            "node_turn",
+            "universal_h5"
+          ]
+        },
+        "score_mode": {
+          "type": "string",
+          "enum": [
+            "node_authoritative",
+            "deterministic_js",
+            "blind_entertainment"
+          ]
+        },
+        "pve_mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_semver": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "entry_url": {
+          "$ref": "#/$defs/safeRelativePath"
+        },
+        "thumb_rel": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/safeRelativePath"
+            }
+          ]
+        },
+        "needs_wx_shim": {
+          "type": "boolean"
+        },
+        "ocr_required": {
+          "type": "boolean"
+        },
+        "manifest_origin": {
+          "$ref": "#/$defs/manifestOrigin"
+        },
+        "legacy_site_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "legacy_bench_v1_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_quantum_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_decision_steps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "const": "tier_s"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ocr_required": {
+                "const": false
+              },
+              "wave": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "wave_batch": {
+                "const": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "const": "tier_b"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "wave": {
+                "enum": [
+                  3,
+                  4
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

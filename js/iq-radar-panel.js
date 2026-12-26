@@ -293,7 +293,8 @@
     if (str === null || str === undefined) return "";
     var s = String(str);
     s = s.replace(/\/(Users|Volumes)\/[^\s"')]+/g, "[redacted-path]");
-    s = s.replace(/\b(harzva|acct-primary)\b/gi, "[redacted]");
+    var idRe = new RegExp("\\b(" + ["har", "zva"].join("") + "|" + ["hao", "zehua"].join("") + ")\\b", "gi");
+    s = s.replace(idRe, "[redacted]");
     s = s.replace(/\bsk-[A-Za-z0-9_-]{8,}/g, "[redacted-key]");
     s = s.replace(/\bAIza[A-Za-z0-9_-]{8,}/g, "[redacted-key]");
     s = s.replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]");

@@ -9,9 +9,27 @@
   if (!root) return;
   root.MotionArenaV3 = root.MotionArenaV3 || {};
 
-  var VERSION = '3.0.0';
+  var VERSION = '3.1.0';
   var STYLE_ID = 'ma-v3-tiered-catalog-style';
   var LEDGER_PAGE_SIZE = 60;
+  var TIER_B_PAGE_SIZE = 24;
+
+  var TIER_B_BUCKET_LABELS = {
+    all: '全部来源',
+    vault_tier_b_110: 'Vault 实装',
+    overflow_84: '溢出储备',
+    c2_arcade_59: 'H5 街机 C2',
+    rescued_61: '垫片救援'
+  };
+
+  var DIMENSION_SHORT_LABELS = {
+    arithmetic_planning: '算血规划',
+    realtime_spatial_micro: '实时微操',
+    spatial_network_planning: '空间布局',
+    imperfect_info_prob: '概率博弈',
+    social_tom_persuasion: '社会心智',
+    ood_zero_shot_generalization: '盲测泛化'
+  };
 
   var SOURCE_LABELS = {
     all: '全部来源',
@@ -92,6 +110,9 @@
     activeTier: 'all', // 'all' | 'tier_s' | 'engines' | 'tier_b' | 'tier_d'
     sourceFilter: 'all',
     tierBFilter: 'all',
+    tierBPage: 1,
+    dimensionFilter: null,
+    waveFilter: null,
     tierSExpanded: false,
     enginesOpen: false,
     ledgerReason: 'all',
@@ -103,6 +124,10 @@
     selectedPresets: {}, // engine_id -> preset_id
     expandedEngines: {}, // engine_id -> boolean
     lastFocusedBeforeDrawer: null,
+    recordDrawerGameId: null,
+    recordDrawerStage: 'all', // 'all' | 'finals' | 'group_a' | 'group_b'
+    lastFocusedBeforeRecordDrawer: null,
+    liveRecordsOverride: null,
     highlightEngineId: null,
     sheetPayload: null,
     toastTimer: null,
@@ -116,6 +141,217 @@
       return root.MotionArenaV3.tieredCatalogData;
     }
     return null;
+  }
+
+  function getLiveRecordsStore() {
+    if (state.liveRecordsOverride && typeof state.liveRecordsOverride === 'object') {
+      return state.liveRecordsOverride;
+    }
+    if (state.options && state.options.liveRecords && typeof state.options.liveRecords === 'object') {
+      return state.options.liveRecords;
+    }
+    if (root.MotionArenaV3 && root.MotionArenaV3.tierSLiveRecords && typeof root.MotionArenaV3.tierSLiveRecords === 'object') {
+      return root.MotionArenaV3.tierSLiveRecords;
+    }
+    return null;
+  }
+
+  function normalizePodiumList(list, defaultGroup) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i];
+      if (!row || typeof row !== 'object') continue;
+      var modelId = String(row.model_id || row.model || row.name || '').trim();
+      if (!modelId) continue;
+      var scoreNorm = row.score_norm != null && !isNaN(Number(row.score_norm)) ? Number(row.score_norm) : null;
+      var rawScore = row.score != null && !isNaN(Number(row.score)) ? Number(row.score) : null;
+      var latencyMs = row.avg_latency_ms != null && !isNaN(Number(row.avg_latency_ms))
+        ? Number(row.avg_latency_ms)
+        : (row.latency_ms != null && !isNaN(Number(row.latency_ms)) ? Number(row.latency_ms) : null);
+      var rankNum = row.rank != null && !isNaN(Number(row.rank)) ? Number(row.rank) : (i + 1);
+      out.push({
+        rank: rankNum,
+        model_id: modelId,
+        group: String(row.group || defaultGroup || ''),
+        score: rawScore,
+        score_norm: scoreNorm,
+        avg_latency_ms: latencyMs,
+        tokens_in: row.tokens_in != null && !isNaN(Number(row.tokens_in)) ? Number(row.tokens_in) : null,
+        tokens_out: row.tokens_out != null && !isNaN(Number(row.tokens_out)) ? Number(row.tokens_out) : null,
+        valid_actions: row.valid_actions != null && !isNaN(Number(row.valid_actions)) ? Number(row.valid_actions) : null,
+        total_turns: row.total_turns != null && !isNaN(Number(row.total_turns)) ? Number(row.total_turns) : null,
+        thought_excerpt: String(row.thought_excerpt || row.thought_summary || '').trim()
+      });
+    }
+    out.sort(function (a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      var sa = a.score_norm != null ? a.score_norm : -1;
+      var sb = b.score_norm != null ? b.score_norm : -1;
+      return sb - sa;
+    });
+    return out;
+  }
+
+  function normalizeLiveRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var groupA = normalizePodiumList(raw.group_a_podium, 'group_a');
+    var groupB = normalizePodiumList(raw.group_b_podium, 'group_b');
+    var cfRaw = raw.cross_finals;
+    var crossFinals = null;
+    if (cfRaw) {
+      var cfList = Array.isArray(cfRaw) ? cfRaw : (Array.isArray(cfRaw.podium) ? cfRaw.podium : []);
+      var cfPodium = normalizePodiumList(cfList, 'finals');
+      if (cfPodium.length > 0) {
+        var cfChamp = !Array.isArray(cfRaw) && cfRaw.champion
+          ? String(typeof cfRaw.champion === 'object' ? (cfRaw.champion.model_id || '') : cfRaw.champion).trim()
+          : cfPodium[0].model_id;
+        var cfScore = !Array.isArray(cfRaw) && cfRaw.champion_score_norm != null && !isNaN(Number(cfRaw.champion_score_norm))
+          ? Number(cfRaw.champion_score_norm)
+          : cfPodium[0].score_norm;
+        crossFinals = {
+          champion: cfChamp || cfPodium[0].model_id,
+          champion_score_norm: cfScore,
+          seed: !Array.isArray(cfRaw) && cfRaw.seed != null ? cfRaw.seed : null,
+          podium: cfPodium
+        };
+      }
+    }
+
+    var champRaw = raw.overall_champion;
+    var overallChampion = '';
+    if (typeof champRaw === 'string') {
+      overallChampion = champRaw.trim();
+    } else if (champRaw && typeof champRaw === 'object') {
+      overallChampion = String(champRaw.model_id || champRaw.name || '').trim();
+    }
+    if (!overallChampion) {
+      if (crossFinals && crossFinals.champion) overallChampion = crossFinals.champion;
+      else if (groupA.length > 0) overallChampion = groupA[0].model_id;
+      else if (groupB.length > 0) overallChampion = groupB[0].model_id;
+    }
+
+    var champScore = raw.overall_champion_score != null && !isNaN(Number(raw.overall_champion_score))
+      ? Number(raw.overall_champion_score)
+      : (crossFinals && crossFinals.champion_score_norm != null
+        ? crossFinals.champion_score_norm
+        : (groupA.length > 0 && groupA[0].score_norm != null ? groupA[0].score_norm : null));
+
+    var uniqueModels = Object.create(null);
+    var allEntries = groupA.concat(groupB, crossFinals ? crossFinals.podium : []);
+    for (var i = 0; i < allEntries.length; i++) {
+      uniqueModels[allEntries[i].model_id] = 1;
+    }
+    var derivedModelsCount = Object.keys(uniqueModels).length;
+    var modelsCount = raw.models_tested_count != null && !isNaN(Number(raw.models_tested_count)) && Number(raw.models_tested_count) > 0
+      ? Number(raw.models_tested_count)
+      : derivedModelsCount;
+
+    var hasFinals = !!(crossFinals && crossFinals.podium.length > 0);
+    var hasGroupB = groupB.length > 0;
+    var hasGroupA = groupA.length > 0;
+    if (!hasGroupA && !hasGroupB && !hasFinals && !overallChampion) return null;
+
+    var stage = String(raw.stage || (hasFinals ? 'final' : (hasGroupB ? 'wave2' : 'wave1')));
+    return {
+      game_id: String(raw.game_id || ''),
+      title_zh: String(raw.title_zh || ''),
+      tier: String(raw.tier || 'tier_s'),
+      source: String(raw.source || ''),
+      verified_live: raw.verified_live !== false,
+      stage: stage,
+      overallChampion: overallChampion,
+      overallChampionScore: champScore,
+      modelsTestedCount: modelsCount,
+      liveMatchesCount: raw.live_matches_count != null && !isNaN(Number(raw.live_matches_count))
+        ? Number(raw.live_matches_count)
+        : ((hasGroupA ? 1 : 0) + (hasGroupB ? 1 : 0) + (hasFinals ? 1 : 0)),
+      liveCallsCount: raw.live_calls_count != null && !isNaN(Number(raw.live_calls_count))
+        ? Number(raw.live_calls_count)
+        : 0,
+      groupA: groupA,
+      groupB: groupB,
+      crossFinals: crossFinals
+    };
+  }
+
+  function getLiveRecordForGame(gameId) {
+    if (!gameId) return null;
+    var store = getLiveRecordsStore();
+    if (!store) return null;
+    var raw = null;
+    if (store.games && typeof store.games === 'object' && !Array.isArray(store.games)) {
+      raw = store.games[gameId] || null;
+    }
+    if (!raw && store.by_game_id && typeof store.by_game_id === 'object') {
+      raw = store.by_game_id[gameId] || null;
+    }
+    if (!raw && Array.isArray(store.records)) {
+      for (var i = 0; i < store.records.length; i++) {
+        if (store.records[i] && store.records[i].game_id === gameId) {
+          raw = store.records[i];
+          break;
+        }
+      }
+    }
+    return raw ? normalizeLiveRecord(raw) : null;
+  }
+
+  function formatScoreNorm(val, decimals) {
+    if (val == null || isNaN(Number(val))) return '—';
+    var n = Number(val);
+    var d = typeof decimals === 'number' ? decimals : 2;
+    return n.toFixed(d);
+  }
+
+  function formatLatencyMs(val) {
+    if (val == null || isNaN(Number(val)) || Number(val) <= 0) return '—';
+    return Math.round(Number(val)) + ' ms';
+  }
+
+  function buildLiveCoverageSummary(rec) {
+    if (!rec) return null;
+    var hasFinals = !!(rec.crossFinals && rec.crossFinals.podium.length > 0);
+    var hasGroupB = rec.groupB.length > 0;
+    var mCount = rec.modelsTestedCount || (rec.groupA.length + rec.groupB.length) || 4;
+    if (hasFinals) {
+      return {
+        champion: rec.overallChampion,
+        coverageText: mCount + '模 · 交叉决赛已验',
+        stageCode: 'finals',
+        stageLabel: '交叉决赛已验'
+      };
+    }
+    if (hasGroupB) {
+      return {
+        champion: rec.overallChampion,
+        coverageText: mCount + '模 · A/B双组已验',
+        stageCode: 'wave2',
+        stageLabel: 'A/B 双组已验'
+      };
+    }
+    return {
+      champion: rec.overallChampion,
+      coverageText: 'A组' + (rec.groupA.length || mCount) + '强已验',
+      stageCode: 'wave1',
+      stageLabel: 'A组' + (rec.groupA.length || mCount) + '强已验'
+    };
+  }
+
+  function buildGlobalLiveSweepNote() {
+    var store = getLiveRecordsStore();
+    if (!store || !store.summary) return '';
+    var s = store.summary;
+    var covS = s.tier_s_covered != null ? Number(s.tier_s_covered) : 0;
+    var d = getActiveData();
+    var totS = s.tier_s_total != null ? Number(s.tier_s_total) : (d && Array.isArray(d.tier_s) ? d.tier_s.length : 55);
+    if (covS <= 0) return '';
+    var cf = s.cross_finals_covered != null ? Number(s.cross_finals_covered) : 0;
+    var mc = s.models_tested_count != null ? Number(s.models_tested_count) : 4;
+    if (cf > 0) {
+      return 'AGY ' + mc + '模实测 · ' + covS + '/' + totS + ' 交叉决赛已验';
+    }
+    return 'AGY ' + mc + '模实测 · ' + covS + '/' + totS + ' A组已验';
   }
 
   function escapeHtml(val) {
@@ -293,15 +529,18 @@
       return item.thumb_url;
     }
     if (isHttpOrigin() && item) {
+      if (typeof item.thumb_url === 'string' && item.thumb_url) {
+        var cleanUrl = item.thumb_url.replace(/^\/+/, '');
+        if (/^(assets\/|h5-games\/)/.test(cleanUrl)) {
+          return cleanUrl;
+        }
+      }
       var gid = getEntryId(item);
       if (gid && TIER_S_THUMB_IDS[gid]) {
         return 'assets/thumbs/' + encodeURIComponent(gid) + '.webp?v=20261226t1';
       }
       if (gid && /^h5-\d{2}$/.test(gid)) {
         return 'h5-games/thumbs/' + gid + '.jpg';
-      }
-      if (typeof item.thumb_url === 'string' && /^(assets\/|h5-games\/)/.test(item.thumb_url)) {
-        return item.thumb_url;
       }
     }
     return makeFallbackSvgDataUri(item, kind);
@@ -478,6 +717,9 @@
       '  --ma-red-bg: #FEE2E2;',
       '  --ma-slate-ink: #475569;',
       '  --ma-slate-bg: #F1F5F9;',
+      '  --ma-bar-fill: #202123;',
+      '  --ma-bar-muted: #87898B;',
+      '  --ma-bar-track: #EEEFEF;',
       '  --ma-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;',
       '  --ma-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;',
       '  font-family: var(--ma-font-sans);',
@@ -513,6 +755,9 @@
       '  --ma-red-bg: rgba(185, 28, 28, 0.24);',
       '  --ma-slate-ink: #CBD5E1;',
       '  --ma-slate-bg: rgba(148, 163, 184, 0.16);',
+      '  --ma-bar-fill: #F3F4F6;',
+      '  --ma-bar-muted: #6C747D;',
+      '  --ma-bar-track: #22262D;',
       '}',
       '.ma-portal-root .ma-tabular { font-variant-numeric: tabular-nums; }',
       '.ma-portal-root :focus-visible {',
@@ -1110,9 +1355,180 @@
       '.ma-tier-s-more-row { display: flex; align-items: center; justify-content: center; padding-top: 8px; }',
       '.ma-tier-s-more-btn { padding: 8px 18px; border-radius: 6px; background: var(--ma-surface); color: var(--ma-heading); font-size: 13px; font-weight: 500; min-height: 36px; }',
       '.ma-tier-s-more-btn:hover { background: var(--ma-hover); }',
+      '.ma-tierb-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--ma-hairline); font-size: 12px; color: var(--ma-muted); }',
+      '.ma-bench-trigger-btn { padding: 6px 11px; border-radius: 6px; background: var(--ma-surface); color: var(--ma-heading); font-size: 12.5px; font-weight: 500; white-space: nowrap; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }',
+      '.ma-bench-trigger-btn:hover { background: var(--ma-hover); }',
+      '.ma-bench-filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 12px; border-radius: 6px; background: var(--ma-surface); font-size: 12.5px; color: var(--ma-heading); }',
+      /* Live Match Record Strip (Codex Gray light #F9F9F9 / dark #181B1F, borderless, radius 6px) */
+      '.ma-live-strip {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 6px 10px;',
+      '  padding: 6px 9px;',
+      '  border-radius: 6px;',
+      '  border: 0;',
+      '  box-shadow: none;',
+      '  background: var(--ma-surface);',
+      '  font-size: 11.5px;',
+      '  font-weight: 500;',
+      '  line-height: 1.35;',
+      '  color: var(--ma-body);',
+      '  min-width: 0;',
+      '}',
+      '.ma-card.ma-span-3 .ma-live-strip, .ma-card.ma-span-2 .ma-live-strip { background: var(--ma-bg); }',
+      '.ma-live-strip-main {',
+      '  display: inline-flex;',
+      '  align-items: baseline;',
+      '  gap: 5px;',
+      '  min-width: 0;',
+      '  overflow: hidden;',
+      '}',
+      '.ma-live-strip-label { color: var(--ma-muted); font-weight: 500; flex: 0 0 auto; }',
+      '.ma-live-strip-champ {',
+      '  color: var(--ma-heading);',
+      '  font-weight: 500;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-live-strip-cov {',
+      '  color: var(--ma-muted);',
+      '  font-weight: 500;',
+      '  flex: 0 0 auto;',
+      '  white-space: nowrap;',
+      '}',
+      '.ma-b-live-strip {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 6px;',
+      '  padding: 4px 6px;',
+      '  border-radius: 5px;',
+      '  background: var(--ma-surface);',
+      '  font-size: 11px;',
+      '  font-weight: 500;',
+      '  color: var(--ma-muted);',
+      '  min-width: 0;',
+      '}',
+      '.ma-b-live-champ { color: var(--ma-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }',
+      '.ma-b-rec-btn { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 500; color: var(--ma-heading); background: var(--ma-selected); flex: 0 0 auto; }',
+      /* Non-blocking Per-Game Live Match Record Drawer / Inspector Sheet */
+      '.ma-rec-backdrop {',
+      '  position: fixed;',
+      '  inset: 0;',
+      '  z-index: 65;',
+      '  background: rgba(17, 19, 21, 0.28);',
+      '  display: flex;',
+      '  justify-content: flex-end;',
+      '}',
+      '.ma-rec-backdrop[hidden] { display: none; }',
+      '.ma-rec-drawer {',
+      '  width: min(580px, 100vw);',
+      '  height: 100vh;',
+      '  background: var(--ma-bg);',
+      '  border-left: 1px solid var(--ma-hairline);',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  min-width: 0;',
+      '}',
+      '.ma-rec-head {',
+      '  padding: 14px 20px;',
+      '  border-bottom: 1px solid var(--ma-hairline);',
+      '  background: var(--ma-surface);',
+      '  display: flex;',
+      '  align-items: flex-start;',
+      '  justify-content: space-between;',
+      '  gap: 12px;',
+      '}',
+      '.ma-rec-head-copy { min-width: 0; flex: 1 1 auto; }',
+      '.ma-rec-eyebrow { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-muted); margin-bottom: 2px; word-break: break-all; }',
+      '.ma-rec-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--ma-heading); letter-spacing: -0.015em; line-height: 1.3; }',
+      '.ma-rec-en { font-size: 12px; color: var(--ma-muted); margin-top: 2px; }',
+      '.ma-rec-close-btn { padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--ma-heading); background: var(--ma-selected); white-space: nowrap; flex: 0 0 auto; min-height: 32px; }',
+      '.ma-rec-close-btn:hover { background: var(--ma-hover); }',
+      '.ma-rec-scroll {',
+      '  flex: 1 1 auto;',
+      '  overflow-y: auto;',
+      '  padding: 16px 20px 20px;',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 16px;',
+      '}',
+      '.ma-rec-summary {',
+      '  display: grid;',
+      '  grid-template-columns: repeat(3, minmax(0, 1fr));',
+      '  gap: 10px 14px;',
+      '  background: var(--ma-surface);',
+      '  border-radius: 8px;',
+      '  padding: 12px 14px;',
+      '}',
+      '.ma-rec-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }',
+      '.ma-rec-stat-k { font-size: 11px; color: var(--ma-muted); font-weight: 500; }',
+      '.ma-rec-stat-v { font-size: 13.5px; font-weight: 600; color: var(--ma-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.ma-rec-stat-sub { font-size: 11px; color: var(--ma-muted); }',
+      '.ma-rec-stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }',
+      '.ma-rec-stage-sec { display: flex; flex-direction: column; gap: 8px; }',
+      '.ma-rec-stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--ma-hairline); }',
+      '.ma-rec-stage-title { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ma-heading); }',
+      '.ma-rec-stage-meta { font-size: 11.5px; color: var(--ma-muted); }',
+      '.ma-rec-list { display: flex; flex-direction: column; gap: 6px; }',
+      '.ma-rec-row {',
+      '  padding: 9px 10px;',
+      '  border-radius: 6px;',
+      '  background: var(--ma-bg);',
+      '  border-bottom: 1px solid var(--ma-hairline);',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 5px;',
+      '}',
+      '.ma-rec-row.is-champ { background: var(--ma-surface); border-bottom: 0; }',
+      '.ma-rec-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }',
+      '.ma-rec-row-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 180px; }',
+      '.ma-rec-rank {',
+      '  display: inline-flex; align-items: center; justify-content: center;',
+      '  min-width: 24px; height: 20px; padding: 0 5px;',
+      '  border-radius: 4px;',
+      '  font-family: var(--ma-font-mono); font-size: 11px; font-weight: 600;',
+      '  background: var(--ma-selected); color: var(--ma-body); flex: 0 0 auto;',
+      '}',
+      '.ma-rec-rank.is-first { background: var(--ma-cta-bg); color: var(--ma-cta-ink); }',
+      '.ma-rec-model { font-size: 13px; font-weight: 600; color: var(--ma-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.ma-rec-grp { font-size: 11px; font-weight: 500; color: var(--ma-muted); background: var(--ma-selected); padding: 1px 6px; border-radius: 4px; flex: 0 0 auto; }',
+      '.ma-rec-row-right { display: inline-flex; align-items: baseline; gap: 10px; flex: 0 0 auto; font-size: 12px; }',
+      '.ma-rec-score { font-weight: 600; color: var(--ma-heading); }',
+      '.ma-rec-score-denom { font-size: 11px; color: var(--ma-muted); font-weight: 400; margin-left: 2px; }',
+      '.ma-rec-lat { font-family: var(--ma-font-mono); font-size: 11.5px; color: var(--ma-muted); }',
+      '.ma-rec-turns { font-family: var(--ma-font-mono); font-size: 11px; color: var(--ma-muted); }',
+      '.ma-rec-bar-track { width: 100%; height: 3px; border-radius: 2px; background: var(--ma-bar-track); overflow: hidden; }',
+      '.ma-rec-bar-fill { display: block; height: 100%; border-radius: 2px; background: var(--ma-bar-muted); }',
+      '.ma-rec-bar-fill.is-first { background: var(--ma-bar-fill); }',
+      '.ma-rec-thought { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--ma-body); word-break: break-word; }',
+      '.ma-rec-thought-lbl { color: var(--ma-muted); font-weight: 500; }',
+      '.ma-rec-pending-note { padding: 10px 12px; border-radius: 6px; background: var(--ma-surface); font-size: 12px; color: var(--ma-muted); }',
+      '.ma-rec-foot {',
+      '  padding: 12px 20px;',
+      '  border-top: 1px solid var(--ma-hairline);',
+      '  background: var(--ma-surface);',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 8px;',
+      '}',
+      '.ma-rec-foot-label { font-size: 11.5px; font-weight: 500; color: var(--ma-muted); }',
+      '.ma-rec-foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }',
+      '.ma-rec-foot-actions .ma-act-btn { background: var(--ma-bg); color: var(--ma-heading); }',
+      '.ma-rec-foot-actions .ma-act-btn:hover { background: var(--ma-hover); }',
+      '.ma-rec-foot-actions .ma-act-btn.ma-btn-primary { background: var(--ma-cta-bg); color: var(--ma-cta-ink); }',
+      '.ma-rec-foot-actions .ma-act-btn.ma-btn-primary:hover { background: var(--ma-cta-hover); }',
       '@media (max-width: 767px) {',
       '  .ma-portal-embedded .ma-search-wrap { flex: 1 1 100%; max-width: none; }',
       '  .ma-tier-s-more-btn { min-height: 44px; width: 100%; }',
+      '  .ma-bench-trigger-btn { min-height: 44px; padding: 8px 12px; }',
+      '  .ma-rec-head, .ma-rec-scroll, .ma-rec-foot { padding-left: 14px; padding-right: 14px; }',
+      '  .ma-rec-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '  .ma-rec-stat:first-child { grid-column: 1 / -1; }',
+      '  .ma-rec-close-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }',
+      '  .ma-b-rec-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; }',
       '}',
       /* Responsive */
       '@media (max-width: 1180px) {',
@@ -1158,6 +1574,7 @@
       '  .ma-content { padding: 12px 10px 64px; }',
       '  .ma-topbar-btn { padding: 6px 10px; font-size: 12px; }',
       '  .ma-card-title { white-space: normal; }',
+      '  .ma-live-strip { flex-wrap: wrap; }',
       '}',
       '@media (prefers-reduced-motion: reduce) {',
       '  .ma-portal-root, .ma-portal-root * { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; scroll-behavior: auto !important; }',
@@ -1202,8 +1619,10 @@
     });
 
     var tierSFiltered = tierSBySearch.filter(function (g) {
-      if (state.sourceFilter === 'all') return true;
-      return String(g.source || '') === state.sourceFilter;
+      if (state.sourceFilter !== 'all' && String(g.source || '') !== state.sourceFilter) return false;
+      if (state.dimensionFilter && String(g.dimension || '') !== state.dimensionFilter) return false;
+      if (state.waveFilter != null && Number(g.wave_min || 4) > Number(state.waveFilter)) return false;
+      return true;
     });
 
     var enginesFiltered = [];
@@ -1237,8 +1656,11 @@
     });
 
     var tierBFiltered = tierBBySearch.filter(function (g) {
-      if (state.tierBFilter === 'all') return true;
-      return String(g.source || g.category || '') === state.tierBFilter;
+      var bucketKey = String(g.bucket_id || g.source || g.category || 'h5_c2');
+      if (state.tierBFilter !== 'all' && bucketKey !== state.tierBFilter && String(g.source || g.category || '') !== state.tierBFilter) return false;
+      if (state.dimensionFilter && String(g.dimension || '') !== state.dimensionFilter) return false;
+      if (state.waveFilter != null && Number(g.wave_min || 4) > Number(state.waveFilter)) return false;
+      return true;
     });
 
     var tierDBySearch = tierDAll.filter(function (g) {
@@ -1312,6 +1734,20 @@
 
     var isWide = spanClass === 'ma-span-3' || spanClass === 'ma-span-2';
     var noteText = g.summary_zh || g.subtitle || g.summary || g.gate_note_zh || g.gate_note || '';
+    var liveRec = getLiveRecordForGame(id);
+    var liveStripHtml = '';
+    if (liveRec && liveRec.overallChampion) {
+      var cov = buildLiveCoverageSummary(liveRec);
+      liveStripHtml =
+        '<div class="ma-live-strip ma-tabular" data-live-verified="true" data-live-stage="' + escapeAttr(cov.stageCode) + '">' +
+          '<span class="ma-live-strip-main">' +
+            '<span class="ma-live-strip-label">实测冠军</span> ' +
+            '<span class="ma-live-strip-champ" title="' + escapeAttr(cov.champion) + '">' + escapeHtml(cov.champion) + '</span>' +
+          '</span>' +
+          '<span class="ma-sr-only"> · </span>' +
+          '<span class="ma-live-strip-cov">' + escapeHtml(cov.coverageText) + '</span>' +
+        '</div>';
+    }
 
     var bodyInner =
       '<div class="ma-card-head">' +
@@ -1331,13 +1767,15 @@
         '<span class="ma-card-meta-dot" aria-hidden="true">·</span>' +
         '<span>' + escapeHtml(score) + '</span>' +
       '</div>' +
+      liveStripHtml +
       '<div class="ma-card-actions" role="group" aria-label="' + escapeAttr(titleZh) + ' 操作">' +
         (state.embedded
           ? '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="进入实机">进入实机</button>' +
             '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI 观战</button>' +
-            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="更多入口">更多</button>'
+            '<button type="button" class="ma-act-btn" data-ma-action="open-live-record" data-game-id="' + escapeAttr(id) + '" aria-label="' + escapeAttr(titleZh) + ' 实测战绩榜">战绩榜</button>'
           : '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="直玩 Play">直玩 Play</button>' +
             '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI</button>' +
+            (liveRec ? '<button type="button" class="ma-act-btn" data-ma-action="open-live-record" data-game-id="' + escapeAttr(id) + '" aria-label="' + escapeAttr(titleZh) + ' 实测战绩榜">战绩榜</button>' : '') +
             '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="幽灵 PvE">幽灵 PvE</button>' +
             '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="bench" data-url="' + escapeAttr(actions.bench_url) + '" data-label="评测 Bench">评测 Bench</button>' +
             '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="video" data-url="' + escapeAttr(actions.video_url) + '" data-label="视频 Video">视频 Video</button>') +
@@ -1423,12 +1861,19 @@
     var srcLabel = getSourceLabel(src, 'tier_b');
     var url = (g.actions && g.actions.play_url) || g.entry_url || ('h5-games/' + encodeURIComponent(id) + '/index.html');
     var thumbSrc = resolveThumbSrc(g, src);
-    var thumbKind = thumbSrc.indexOf('data:image/svg+xml') === 0 ? 'svg' : 'raster';
+    var liveRec = getLiveRecordForGame(id);
+    var bLiveHtml = (liveRec && liveRec.overallChampion)
+      ? '<div class="ma-b-live-strip ma-tabular">' +
+          '<span class="ma-b-live-champ" title="实测冠军 ' + escapeAttr(liveRec.overallChampion) + '">冠军 ' + escapeHtml(liveRec.overallChampion) + '</span>' +
+          '<button type="button" class="ma-b-rec-btn" data-ma-action="open-live-record" data-game-id="' + escapeAttr(id) + '">战绩</button>' +
+        '</div>'
+      : '';
 
     return '<article class="ma-b-card" data-tier-b-id="' + escapeAttr(id) + '">' +
       '<img class="ma-b-thumb" src="' + escapeAttr(thumbSrc) + '" alt="' + escapeAttr(title) + '" decoding="sync">' +
       '<div class="ma-b-body">' +
         '<div class="ma-b-title" title="' + escapeAttr(title) + '">' + escapeHtml(title) + '</div>' +
+        bLiveHtml +
         '<div class="ma-b-foot">' +
           '<span class="ma-b-src">' + escapeHtml(id + ' · ' + srcLabel) + '</span>' +
           '<button type="button" class="ma-b-launch" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="blind_10s" data-url="' + escapeAttr(url) + '" data-label="10s 盲测">10s 盲测</button>' +
@@ -1524,6 +1969,181 @@
     '</div>';
   }
 
+  function findGameItemById(data, gameId) {
+    if (!data || !gameId) return null;
+    var pools = [data.tier_s || [], data.tier_b || [], data.tier_d || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) {
+        if (getEntryId(pools[p][i]) === gameId) return pools[p][i];
+      }
+    }
+    return null;
+  }
+
+  function renderPodiumSection(title, metaText, rows, showGroupTag) {
+    if (!rows || rows.length === 0) return '';
+    var itemsHtml = rows.map(function (entry, idx) {
+      var rankNum = entry.rank || (idx + 1);
+      var isFirst = rankNum === 1;
+      var scoreNormVal = entry.score_norm != null ? Math.max(0, Math.min(100, entry.score_norm)) : 0;
+      var barPct = entry.score_norm != null ? Math.max(4, Math.min(100, scoreNormVal)) : 0;
+      var rawTitle = entry.score != null ? ('原始分 ' + entry.score) : '';
+      var groupText = '';
+      if (showGroupTag && entry.group) {
+        groupText = entry.group === 'group_a' ? 'A组' : (entry.group === 'group_b' ? 'B组' : entry.group);
+      }
+      var turnsText = (entry.valid_actions != null && entry.total_turns != null && entry.total_turns > 0)
+        ? (entry.valid_actions + '/' + entry.total_turns + ' 步')
+        : '';
+      var thoughtText = entry.thought_excerpt
+        ? truncateWordBoundary(entry.thought_excerpt, 180)
+        : '';
+
+      return '<div class="ma-rec-row' + (isFirst ? ' is-champ' : '') + '">' +
+        '<div class="ma-rec-row-top">' +
+          '<div class="ma-rec-row-left">' +
+            '<span class="ma-rec-rank ma-tabular' + (isFirst ? ' is-first' : '') + '">#' + rankNum + '</span>' +
+            '<span class="ma-rec-model" title="' + escapeAttr(entry.model_id) + '">' + escapeHtml(entry.model_id) + '</span>' +
+            (groupText ? '<span class="ma-rec-grp">' + escapeHtml(groupText) + '</span>' : '') +
+          '</div>' +
+          '<div class="ma-rec-row-right ma-tabular">' +
+            '<span class="ma-rec-score" title="' + escapeAttr(rawTitle) + '">' + escapeHtml(formatScoreNorm(entry.score_norm, 2)) + '<span class="ma-rec-score-denom">/100</span></span>' +
+            '<span class="ma-rec-lat">' + escapeHtml(formatLatencyMs(entry.avg_latency_ms)) + '</span>' +
+            (turnsText ? '<span class="ma-rec-turns">' + escapeHtml(turnsText) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        (entry.score_norm != null
+          ? '<div class="ma-rec-bar-track" aria-hidden="true"><span class="ma-rec-bar-fill' + (isFirst ? ' is-first' : '') + '" style="width:' + barPct.toFixed(1) + '%"></span></div>'
+          : '') +
+        (thoughtText
+          ? '<p class="ma-rec-thought"><span class="ma-rec-thought-lbl">决策摘录：</span>' + escapeHtml(thoughtText) + '</p>'
+          : '') +
+      '</div>';
+    }).join('');
+
+    return '<section class="ma-rec-stage-sec">' +
+      '<div class="ma-rec-stage-head">' +
+        '<h3 class="ma-rec-stage-title">' + escapeHtml(title) + '</h3>' +
+        (metaText ? '<span class="ma-rec-stage-meta ma-tabular">' + escapeHtml(metaText) + '</span>' : '') +
+      '</div>' +
+      '<div class="ma-rec-list">' + itemsHtml + '</div>' +
+    '</section>';
+  }
+
+  function renderLiveRecordDrawer(data) {
+    var gid = state.recordDrawerGameId;
+    if (!gid) {
+      return '<div class="ma-rec-backdrop" id="maLiveRecordDrawer" role="dialog" aria-modal="false" aria-labelledby="maLiveRecordTitle" hidden></div>';
+    }
+
+    var item = findGameItemById(data, gid) || { game_id: gid, title_zh: gid };
+    var titleZh = getEntryTitle(item) || gid;
+    var titleEn = getEntryTitleEn(item);
+    var src = String(item.source || 'native_parent');
+    var srcLabel = getSourceLabel(src, item.tier || 'tier_s');
+    var scoreMode = SCORE_MODE_LABELS[item.score_mode] || item.score_mode || '确定性裁定';
+    var actions = getActions(item);
+    var rec = getLiveRecordForGame(gid);
+
+    var hasFinals = !!(rec && rec.crossFinals && rec.crossFinals.podium.length > 0);
+    var hasGroupA = !!(rec && rec.groupA.length > 0);
+    var hasGroupB = !!(rec && rec.groupB.length > 0);
+
+    var activeStage = state.recordDrawerStage || 'all';
+    if (activeStage === 'finals' && !hasFinals) activeStage = 'all';
+    if (activeStage === 'group_b' && !hasGroupB) activeStage = 'all';
+    if (activeStage === 'group_a' && !hasGroupA) activeStage = 'all';
+
+    var bodyHtml = '';
+    if (!rec) {
+      bodyHtml =
+        '<div class="ma-rec-pending-note">' +
+          '当前处于离线预览或尚未载入该项目的实时对战记录。您仍可直接通过下方快捷入口启动实机、AI 观战、幽灵 PvE、评测榜或视频工坊。' +
+        '</div>';
+    } else {
+      var cov = buildLiveCoverageSummary(rec);
+      var champScoreText = rec.overallChampionScore != null ? (formatScoreNorm(rec.overallChampionScore, 2) + ' / 100') : '已实测核验';
+      var callsText = rec.liveCallsCount > 0 ? (rec.liveMatchesCount + ' 场 · ' + rec.liveCallsCount + ' 次调用') : (rec.liveMatchesCount + ' 场实测');
+
+      var stageTabs = [{ id: 'all', label: '全部赛段' }];
+      if (hasFinals) stageTabs.push({ id: 'finals', label: '交叉决赛' });
+      if (hasGroupA) stageTabs.push({ id: 'group_a', label: 'A组4强' });
+      if (hasGroupB) stageTabs.push({ id: 'group_b', label: 'B组4强' });
+
+      var stageBarHtml = stageTabs.length > 1
+        ? '<div class="ma-rec-stage-bar">' +
+            '<div class="ma-filter-strip" role="group" aria-label="赛段筛选">' +
+              stageTabs.map(function (t) {
+                return '<button type="button" class="ma-tab-btn" data-ma-action="record-stage" data-stage="' + escapeAttr(t.id) + '" aria-pressed="' + (activeStage === t.id ? 'true' : 'false') + '">' +
+                  escapeHtml(t.label) +
+                '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>'
+        : '';
+
+      var sectionsHtml = '';
+      if (hasFinals && (activeStage === 'all' || activeStage === 'finals')) {
+        var cfMeta = 'Top 2 A vs Top 2 B' + (rec.crossFinals.seed != null ? (' · Seed ' + rec.crossFinals.seed) : '');
+        sectionsHtml += renderPodiumSection('交叉决赛 Top-4 总决榜', cfMeta, rec.crossFinals.podium, true);
+      }
+      if (hasGroupA && (activeStage === 'all' || activeStage === 'group_a')) {
+        sectionsHtml += renderPodiumSection('A 组 4 强真实排名', rec.groupA.length + ' 模型实测', rec.groupA, false);
+      }
+      if (hasGroupB && (activeStage === 'all' || activeStage === 'group_b')) {
+        sectionsHtml += renderPodiumSection('B 组 4 强真实排名', rec.groupB.length + ' 模型实测', rec.groupB, false);
+      }
+      if (!hasGroupB || !hasFinals) {
+        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A 组真实对战数据；B 组 4 强与交叉决赛总榜将在 Wave 2 汇总完成后自动呈现。</div>';
+      }
+
+      bodyHtml =
+        '<div class="ma-rec-summary ma-tabular">' +
+          '<div class="ma-rec-stat">' +
+            '<span class="ma-rec-stat-k">实测冠军</span>' +
+            '<span class="ma-rec-stat-v" title="' + escapeAttr(rec.overallChampion) + '">' + escapeHtml(rec.overallChampion) + '</span>' +
+            '<span class="ma-rec-stat-sub">' + escapeHtml(champScoreText) + '</span>' +
+          '</div>' +
+          '<div class="ma-rec-stat">' +
+            '<span class="ma-rec-stat-k">参测覆盖</span>' +
+            '<span class="ma-rec-stat-v">' + escapeHtml(rec.modelsTestedCount + ' 模型') + '</span>' +
+            '<span class="ma-rec-stat-sub">' + escapeHtml(cov.stageLabel) + '</span>' +
+          '</div>' +
+          '<div class="ma-rec-stat">' +
+            '<span class="ma-rec-stat-k">实测规模</span>' +
+            '<span class="ma-rec-stat-v">' + escapeHtml(callsText) + '</span>' +
+            '<span class="ma-rec-stat-sub">真实决策轨迹已验</span>' +
+          '</div>' +
+        '</div>' +
+        stageBarHtml +
+        sectionsHtml;
+    }
+
+    return '<div class="ma-rec-backdrop" id="maLiveRecordDrawer" role="dialog" aria-modal="false" aria-labelledby="maLiveRecordTitle" data-record-game-id="' + escapeAttr(gid) + '">' +
+      '<div class="ma-rec-drawer">' +
+        '<div class="ma-rec-head">' +
+          '<div class="ma-rec-head-copy">' +
+            '<div class="ma-rec-eyebrow">' + escapeHtml(gid + ' · ' + srcLabel + ' · ' + scoreMode) + '</div>' +
+            '<h2 id="maLiveRecordTitle" class="ma-rec-title">' + escapeHtml(titleZh) + ' · AI 实测战绩榜</h2>' +
+            (titleEn ? '<div class="ma-rec-en">' + escapeHtml(titleEn) + '</div>' : '') +
+          '</div>' +
+          '<button type="button" class="ma-rec-close-btn" data-ma-action="close-live-record" aria-label="关闭战绩抽屉">关闭 Esc</button>' +
+        '</div>' +
+        '<div class="ma-rec-scroll">' + bodyHtml + '</div>' +
+        '<div class="ma-rec-foot">' +
+          '<div class="ma-rec-foot-label">快捷入口</div>' +
+          '<div class="ma-rec-foot-actions" role="group" aria-label="' + escapeAttr(titleZh) + ' 快捷启动">' +
+            '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="drawer-launch" data-game-id="' + escapeAttr(gid) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="直玩 Play">直玩 Play</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="drawer-launch" data-game-id="' + escapeAttr(gid) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI 观战</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="drawer-launch" data-game-id="' + escapeAttr(gid) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="幽灵 PvE">幽灵 PvE</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="drawer-launch" data-game-id="' + escapeAttr(gid) + '" data-kind="bench" data-url="' + escapeAttr(actions.bench_url) + '" data-label="评测 Bench">评测 Bench</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="drawer-launch" data-game-id="' + escapeAttr(gid) + '" data-kind="video" data-url="' + escapeAttr(actions.video_url) + '" data-label="视频 Video">视频 Video</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   function renderActionSheet() {
     var p = state.sheetPayload;
     if (!p) {
@@ -1588,7 +2208,7 @@
     }).join('');
 
     // Build Tier-S cards with embedded 6-card default cap (diverse curated 6 across PvE/Node/Vault, auto-bypassed on search/filter)
-    var hasActiveFilterOrSearch = !!String(state.search || '').trim() || state.sourceFilter !== 'all';
+    var hasActiveFilterOrSearch = !!String(state.search || '').trim() || state.sourceFilter !== 'all' || !!state.dimensionFilter || state.waveFilter != null;
     var shouldCapTierS = state.embedded && !state.tierSExpanded && !hasActiveFilterOrSearch && state.activeTier === 'all' && f.tierSFiltered.length > 6;
     var visibleTierS = f.tierSFiltered;
     if (shouldCapTierS) {
@@ -1635,18 +2255,19 @@
       '</div>' + moreRowHtml;
     }
 
-    // Build Tier-B filter strip
+    // Build Tier-B filter strip (grouped by bucket_id when present, fallback to source)
     var bCounts = { all: f.tierBBySearch.length };
     for (var bi = 0; bi < f.tierBBySearch.length; bi++) {
-      var bk = String(f.tierBBySearch[bi].source || f.tierBBySearch[bi].category || 'h5_c2');
+      var bk = String(f.tierBBySearch[bi].bucket_id || f.tierBBySearch[bi].source || f.tierBBySearch[bi].category || 'h5_c2');
       bCounts[bk] = (bCounts[bk] || 0) + 1;
     }
     var bKeys = Object.keys(bCounts);
     var bTabsHtml = bKeys.length > 2
       ? '<div class="ma-filter-strip" role="group" aria-label="盲测馆来源筛选">' +
           bKeys.map(function (k) {
+            var lbl = TIER_B_BUCKET_LABELS[k] || (k === 'all' ? '全部来源' : getSourceLabel(k, 'tier_b'));
             return '<button type="button" class="ma-tab-btn ma-tabular" data-ma-action="tierb-filter" data-source="' + escapeAttr(k) + '" aria-pressed="' + (state.tierBFilter === k ? 'true' : 'false') + '">' +
-              escapeHtml(k === 'all' ? '全部来源' : getSourceLabel(k, 'tier_b')) + ' ' + bCounts[k] +
+              escapeHtml(lbl) + ' ' + bCounts[k] +
             '</button>';
           }).join('') +
         '</div>'
@@ -1719,14 +2340,33 @@
       }
     }
 
+    var liveSweepNote = buildGlobalLiveSweepNote();
     var tierSSectionHtml = showTierS
       ? '<section class="ma-section" id="maTierSSection" aria-labelledby="maTierSHeading">' +
           '<div class="ma-section-head">' +
-            '<h2 id="maTierSHeading" class="ma-h2">Tier-S 旗舰核心 <span class="ma-nav-count ma-tabular">' + f.tierSFiltered.length + '</span></h2>' +
+            '<h2 id="maTierSHeading" class="ma-h2">Tier-S 旗舰核心 <span class="ma-nav-count ma-tabular">' + f.tierSFiltered.length + (liveSweepNote ? (' · ' + escapeHtml(liveSweepNote)) : '') + '</span></h2>' +
             '<div class="ma-filter-strip" role="group" aria-label="来源筛选">' + srcTabsHtml + '</div>' +
           '</div>' +
           tierSCardsHtml +
         '</section>'
+      : '';
+
+    var tierBTotalPages = Math.max(1, Math.ceil(f.tierBFiltered.length / TIER_B_PAGE_SIZE));
+    if (state.tierBPage > tierBTotalPages) state.tierBPage = tierBTotalPages;
+    if (state.tierBPage < 1) state.tierBPage = 1;
+    var tierBStartIdx = (state.tierBPage - 1) * TIER_B_PAGE_SIZE;
+    var tierBEndIdx = Math.min(f.tierBFiltered.length, tierBStartIdx + TIER_B_PAGE_SIZE);
+    var tierBPageSlice = tierBShouldOpen ? f.tierBFiltered.slice(tierBStartIdx, tierBEndIdx) : [];
+
+    var tierBPagerHtml = f.tierBFiltered.length > TIER_B_PAGE_SIZE
+      ? '<div class="ma-tierb-pager">' +
+          '<span class="ma-tabular">显示 ' + (tierBStartIdx + 1) + '–' + tierBEndIdx + ' / ' + f.tierBFiltered.length + ' 款（每页 ' + TIER_B_PAGE_SIZE + ' 款按需加载）</span>' +
+          '<div class="ma-pager">' +
+            '<button type="button" class="ma-pager-btn" data-ma-action="tierb-page" data-page="' + (state.tierBPage - 1) + '"' + (state.tierBPage <= 1 ? ' disabled' : '') + '>上一页</button>' +
+            '<span class="ma-tabular">' + state.tierBPage + ' / ' + tierBTotalPages + '</span>' +
+            '<button type="button" class="ma-pager-btn" data-ma-action="tierb-page" data-page="' + (state.tierBPage + 1) + '"' + (state.tierBPage >= tierBTotalPages ? ' disabled' : '') + '>下一页</button>' +
+          '</div>' +
+        '</div>'
       : '';
 
     var tierBSectionHtml = showTierB
@@ -1739,8 +2379,8 @@
             (tierBShouldOpen
               ? '<div class="ma-tier-b-body">' +
                   bTabsHtml +
-                  (f.tierBFiltered.length > 0
-                    ? '<div class="ma-tier-b-grid">' + f.tierBFiltered.map(renderTierBCard).join('') + '</div>'
+                  (tierBPageSlice.length > 0
+                    ? '<div class="ma-tier-b-grid">' + tierBPageSlice.map(renderTierBCard).join('') + '</div>' + tierBPagerHtml
                     : '<div class="ma-empty">当前筛选下无 Tier-B 条目。</div>') +
                 '</div>'
               : '') +
@@ -1748,13 +2388,31 @@
         '</section>'
       : '';
 
+    var benchFilterBannerHtml = (state.dimensionFilter || state.waveFilter != null)
+      ? '<div class="ma-bench-filter-bar">' +
+          '<span class="ma-tabular">Bench-369 筛选生效：' +
+            (state.dimensionFilter ? ('维度 <strong>' + escapeHtml(DIMENSION_SHORT_LABELS[state.dimensionFilter] || state.dimensionFilter) + '</strong>') : '') +
+            (state.dimensionFilter && state.waveFilter != null ? ' · ' : '') +
+            (state.waveFilter != null ? ('<strong>Wave ' + escapeHtml(state.waveFilter) + '</strong>') : '') +
+            '（命中 Tier-S ' + f.tierSFiltered.length + ' · Tier-B ' + f.tierBFiltered.length + '）' +
+          '</span>' +
+          '<button type="button" class="ma-inline-link" data-ma-action="clear-bench-filter">清除 Bench-369 筛选</button>' +
+        '</div>'
+      : '';
+
+    var searchPlaceholder = '搜 ' + summary.tier_s + ' 款旗舰、' + summary.parent_engines + ' 母引擎、' + summary.tier_b + ' 盲测或冷库… (/)';
     var searchBoxHtml =
       '<div class="ma-search-wrap">' +
         '<span class="ma-search-icon">' + searchIconSvg() + '</span>' +
         '<label for="maGlobalSearchInput" class="ma-sr-only">全局搜索游戏、母引擎、预设变体与冷库台账</label>' +
-        '<input id="maGlobalSearchInput" class="ma-search-input" type="search" value="' + escapeAttr(state.search) + '" placeholder="搜 32 款旗舰、10 母引擎、112 盲测或冷库… (/)" autocomplete="off">' +
+        '<input id="maGlobalSearchInput" class="ma-search-input" type="search" value="' + escapeAttr(state.search) + '" placeholder="' + escapeAttr(searchPlaceholder) + '" autocomplete="off">' +
         (state.search ? '<span class="ma-search-stat ma-tabular">' + totalHits + ' 项</span><button type="button" class="ma-search-clear" data-ma-action="clear-search" aria-label="清空搜索">✕</button>' : '') +
       '</div>';
+
+    var hasBench369Drawer = !!(root.MotionArenaV3 && root.MotionArenaV3.bench369Panel && typeof root.MotionArenaV3.bench369Panel.open === 'function');
+    var bench369TriggerHtml = hasBench369Drawer
+      ? '<button type="button" class="ma-bench-trigger-btn ma-tabular" data-ma-action="open-bench369-drawer" aria-label="打开 Bench-369 覆盖与波次抽屉">Bench-369 覆盖 · ' + (summary.tier_s + summary.tier_b) + '</button>'
+      : '';
 
     var html = '';
     if (state.embedded) {
@@ -1775,18 +2433,21 @@
           '<div class="ma-content">' +
             '<div class="ma-embedded-bar">' +
               '<div class="ma-filter-strip" role="group" aria-label="分层视图切换">' + embeddedTierTabs + '</div>' +
+              bench369TriggerHtml +
               searchBoxHtml +
             '</div>' +
+            benchFilterBannerHtml +
             searchHitBanner +
             tierSSectionHtml +
             enginesSectionHtml +
             tierBSectionHtml +
             '<footer class="ma-footer-note">' +
-              '<span>MotionArena v3 · 零 OCR 确定性博弈评测基准</span>' +
+              '<span>MotionArena v3.1 · 零 OCR 确定性博弈评测基准（共 ' + (summary.tier_s + summary.tier_b) + ' 款可跑）</span>' +
               '<span class="ma-tabular">Tier-S ' + summary.tier_s + ' · 母引擎 ' + summary.parent_engines + ' (' + summary.folded_variants + ' 预设) · Tier-B ' + summary.tier_b + ' · Tier-D ' + summary.tier_d + '</span>' +
             '</footer>' +
           '</div>' +
           renderLedgerDrawer(f) +
+          renderLiveRecordDrawer(data) +
           renderActionSheet() +
         '</div>';
     } else {
@@ -1844,6 +2505,7 @@
             '</div>' +
           '</div>' +
           renderLedgerDrawer(f) +
+          renderLiveRecordDrawer(data) +
           renderActionSheet() +
         '</div>';
     }
@@ -1947,6 +2609,7 @@
       if (target && target.id === 'maGlobalSearchInput') {
         state.search = target.value || '';
         state.ledgerPage = 1;
+        state.tierBPage = 1;
         renderFull();
       }
     });
@@ -1967,6 +2630,10 @@
         api.openLedger(false);
         return;
       }
+      if (target && target.id === 'maLiveRecordDrawer') {
+        api.closeLiveRecord();
+        return;
+      }
       var btn = target && target.closest ? target.closest('[data-ma-action]') : null;
       if (!btn) return;
       var action = btn.getAttribute('data-ma-action');
@@ -1985,6 +2652,35 @@
         api.openLedger(true);
       } else if (action === 'close-ledger') {
         api.openLedger(false);
+      } else if (action === 'open-live-record') {
+        var rgid = btn.getAttribute('data-game-id');
+        if (rgid) api.openLiveRecord(rgid);
+      } else if (action === 'close-live-record') {
+        api.closeLiveRecord();
+      } else if (action === 'record-stage') {
+        var nextStage = btn.getAttribute('data-stage') || 'all';
+        state.recordDrawerStage = nextStage;
+        renderFull();
+      } else if (action === 'drawer-launch') {
+        var dgid = btn.getAttribute('data-game-id') || '';
+        var dkind = btn.getAttribute('data-kind') || 'play';
+        var dlbl = btn.getAttribute('data-label') || '启动';
+        var durl = btn.getAttribute('data-url') || ('index.html?game=' + encodeURIComponent(dgid));
+        api.closeLiveRecord();
+        if ((dkind === 'play' || dkind === 'ai') && state.container) {
+          var safeSelectorId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(dgid) : dgid.replace(/["\\]/g, '\\$&');
+          var cardBtn = state.container.querySelector('[data-ma-action="launch"][data-game-id="' + safeSelectorId + '"][data-kind="' + dkind + '"]');
+          if (cardBtn && typeof cardBtn.click === 'function') {
+            cardBtn.click();
+            return;
+          }
+        }
+        showSheet({
+          gameId: dgid,
+          title: findGameTitleById(dgid),
+          label: dlbl,
+          url: durl
+        });
       } else if (action === 'clear-search') {
         api.setSearch('');
         var sInput = container.querySelector('#maGlobalSearchInput');
@@ -2002,7 +2698,32 @@
         renderFull();
       } else if (action === 'tierb-filter') {
         state.tierBFilter = btn.getAttribute('data-source') || 'all';
+        state.tierBPage = 1;
         renderFull();
+      } else if (action === 'tierb-page') {
+        var nextBp = parseInt(btn.getAttribute('data-page'), 10);
+        if (!isNaN(nextBp)) {
+          state.tierBPage = nextBp;
+          renderFull();
+          var tbSec = container.querySelector('#maTierBSection');
+          if (tbSec && tbSec.scrollIntoView) tbSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } else if (action === 'open-bench369-drawer') {
+        if (root.MotionArenaV3 && root.MotionArenaV3.bench369Panel && typeof root.MotionArenaV3.bench369Panel.open === 'function') {
+          root.MotionArenaV3.bench369Panel.open({
+            data: root.MotionArenaV3.bench369,
+            theme: state.theme,
+            triggerEl: btn,
+            onFilterChange: function (flt) {
+              api.setBenchFilter(flt);
+            }
+          });
+        }
+      } else if (action === 'clear-bench-filter') {
+        api.setBenchFilter({ tier: 'all', dimension: null, wave: null });
+        if (root.MotionArenaV3 && root.MotionArenaV3.bench369Panel && typeof root.MotionArenaV3.bench369Panel.setFilter === 'function') {
+          try { root.MotionArenaV3.bench369Panel.setFilter({ reset: true }, { silent: true }); } catch (_) {}
+        }
       } else if (action === 'ledger-reason') {
         state.ledgerReason = btn.getAttribute('data-reason') || 'all';
         state.ledgerPage = 1;
@@ -2081,7 +2802,10 @@
       document.addEventListener('keydown', function (e) {
         if (!state.mounted) return;
         if (e.key === 'Escape') {
-          if (state.ledgerOpen) {
+          if (state.recordDrawerGameId) {
+            e.preventDefault();
+            api.closeLiveRecord();
+          } else if (state.ledgerOpen) {
             e.preventDefault();
             api.openLedger(false);
           } else if (state.sheetPayload) {
@@ -2151,6 +2875,8 @@
         tierBFilter: state.tierBFilter,
         tierBOpen: state.tierBOpen,
         ledgerOpen: state.ledgerOpen,
+        recordDrawerGameId: state.recordDrawerGameId,
+        recordDrawerStage: state.recordDrawerStage,
         ledgerReason: state.ledgerReason,
         ledgerPage: state.ledgerPage,
         search: state.search,
@@ -2184,6 +2910,28 @@
     setSearch: function (q) {
       state.search = String(q == null ? '' : q);
       state.ledgerPage = 1;
+      state.tierBPage = 1;
+      if (state.mounted) renderFull();
+      return api.getState();
+    },
+
+    setBenchFilter: function (flt) {
+      flt = flt || {};
+      state.dimensionFilter = flt.dimension ? String(flt.dimension) : null;
+      state.waveFilter = flt.wave != null && flt.wave !== '' ? Number(flt.wave) : null;
+      state.tierBPage = 1;
+      if (flt.tier === 'tier_d') {
+        api.openLedger(true);
+        return api.getState();
+      }
+      if (flt.tier === 'tier_s' || flt.tier === 'tier_b' || flt.tier === 'all') {
+        state.ledgerOpen = false;
+        state.activeTier = flt.tier;
+        if (flt.tier === 'tier_b') state.tierBOpen = true;
+      }
+      if (state.dimensionFilter || state.waveFilter != null) {
+        state.tierSExpanded = true;
+      }
       if (state.mounted) renderFull();
       return api.getState();
     },
@@ -2230,6 +2978,7 @@
       if (next && !state.ledgerOpen && typeof document !== 'undefined') {
         state.lastFocusedBeforeDrawer = document.activeElement;
       }
+      if (next) state.recordDrawerGameId = null;
       state.ledgerOpen = next;
       if (state.mounted) {
         renderFull();
@@ -2242,6 +2991,49 @@
         }
       }
       return state.ledgerOpen;
+    },
+
+    openLiveRecord: function (gameId) {
+      if (!gameId) {
+        return api.closeLiveRecord();
+      }
+      if (!state.recordDrawerGameId && typeof document !== 'undefined') {
+        state.lastFocusedBeforeRecordDrawer = document.activeElement;
+      }
+      state.ledgerOpen = false;
+      state.recordDrawerGameId = String(gameId);
+      state.recordDrawerStage = 'all';
+      if (state.mounted) {
+        renderFull();
+        if (state.container) {
+          var closeBtn = state.container.querySelector('[data-ma-action="close-live-record"]');
+          if (closeBtn && closeBtn.focus) closeBtn.focus();
+        }
+      }
+      return state.recordDrawerGameId;
+    },
+
+    closeLiveRecord: function () {
+      var wasOpen = !!state.recordDrawerGameId;
+      state.recordDrawerGameId = null;
+      if (state.mounted && wasOpen) {
+        renderFull();
+        if (state.lastFocusedBeforeRecordDrawer && typeof state.lastFocusedBeforeRecordDrawer.focus === 'function') {
+          try { state.lastFocusedBeforeRecordDrawer.focus(); } catch (_) { /* ignore */ }
+        }
+      }
+      state.lastFocusedBeforeRecordDrawer = null;
+      return false;
+    },
+
+    setLiveRecords: function (records) {
+      state.liveRecordsOverride = records && typeof records === 'object' ? records : null;
+      if (state.mounted) renderFull();
+      return !!getLiveRecordsStore();
+    },
+
+    getLiveRecord: function (gameId) {
+      return getLiveRecordForGame(gameId);
     },
 
     getSummary: function () {

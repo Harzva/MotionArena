@@ -328,10 +328,10 @@
         daily_cap: 20,
         target_fps: 30,
         codec: "h264_videotoolbox",
-        output_root: "<LOCAL_BUILD_ARTIFACT>",
+        output_root: "./media-offline",
         jobs: [
-          { priority: 1, match_id: r0.match_id, tier: r0.tier, watermark: null, peak_tick: 4, start_tick: 3, end_tick: 5, delta_win_prob: 0.35, codec: "h264_videotoolbox", target_fps: 30, output_path: "<LOCAL_BUILD_ARTIFACT>", ffmpeg_cmd: "<LOCAL_BIN> -y -f lavfi -i color=c=0x111315:s=1080x1920:r=30:d=5 -c:v h264_videotoolbox -pix_fmt yuv420p -movflags +faststart <LOCAL_BUILD_ARTIFACT>" },
-          { priority: 2, match_id: r1.match_id, tier: r1.tier, watermark: UNVERIFIED_MARK, peak_tick: 3, start_tick: 2, end_tick: 4, delta_win_prob: 0.36, codec: "h264_videotoolbox", target_fps: 30, output_path: "<LOCAL_BUILD_ARTIFACT>", ffmpeg_cmd: "<LOCAL_BIN> -y -f lavfi -i color=c=0x111315:s=1080x1920:r=30:d=5 -c:v h264_videotoolbox -pix_fmt yuv420p -movflags +faststart <LOCAL_BUILD_ARTIFACT>" }
+          { priority: 1, match_id: r0.match_id, tier: r0.tier, watermark: null, peak_tick: 4, start_tick: 3, end_tick: 5, delta_win_prob: 0.35, codec: "h264_videotoolbox", target_fps: 30, output_path: "./media-offline/mch_emergency_tier0_human_9x16.mp4", ffmpeg_cmd: "ffmpeg -y -f lavfi -i color=c=0x111315:s=1080x1920:r=30:d=5 -c:v h264_videotoolbox -pix_fmt yuv420p -movflags +faststart ./media-offline/mch_emergency_tier0_human_9x16.mp4" },
+          { priority: 2, match_id: r1.match_id, tier: r1.tier, watermark: UNVERIFIED_MARK, peak_tick: 3, start_tick: 2, end_tick: 4, delta_win_prob: 0.36, codec: "h264_videotoolbox", target_fps: 30, output_path: "./media-offline/mch_emergency_tier1_byok_9x16.mp4", ffmpeg_cmd: "ffmpeg -y -f lavfi -i color=c=0x111315:s=1080x1920:r=30:d=5 -c:v h264_videotoolbox -pix_fmt yuv420p -movflags +faststart ./media-offline/mch_emergency_tier1_byok_9x16.mp4" }
         ]
       }
     };
@@ -448,7 +448,7 @@
         daily_cap: 20,
         target_fps: 30,
         codec: "h264_videotoolbox",
-        output_root: "<LOCAL_BUILD_ARTIFACT>",
+        output_root: "./media-offline",
         jobs: rawQueue
       };
     } else if (rawQueue && typeof rawQueue === "object") {
@@ -457,11 +457,11 @@
         daily_cap: Number(rawQueue.daily_cap || qCfg.daily_cap) || 20,
         target_fps: Number(rawQueue.target_fps || qCfg.target_fps) || 30,
         codec: String(rawQueue.codec || qCfg.codec || "h264_videotoolbox"),
-        output_root: String(rawQueue.output_root || qCfg.output_root || "<LOCAL_BUILD_ARTIFACT>"),
+        output_root: String(rawQueue.output_root || qCfg.output_root || "./media-offline"),
         jobs: Array.isArray(rawQueue.jobs) ? rawQueue.jobs : (Array.isArray(rawQueue.queue) ? rawQueue.queue : [])
       };
     } else {
-      queueObj = { isolated_from_referee: true, daily_cap: 20, target_fps: 30, codec: "h264_videotoolbox", output_root: "<LOCAL_BUILD_ARTIFACT>", jobs: [] };
+      queueObj = { isolated_from_referee: true, daily_cap: 20, target_fps: 30, codec: "h264_videotoolbox", output_root: "./media-offline", jobs: [] };
     }
 
     return {
@@ -2616,7 +2616,7 @@
       jobs.forEach(function (job, idx) {
         var jId = job.match_id || ("job_" + idx);
         var jTier0 = job.tier === "tier0_official" && job.watermark !== UNVERIFIED_MARK;
-        var cmd = job.ffmpeg_cmd || (Array.isArray(job.ffmpeg_args) ? ("<LOCAL_BIN> " + job.ffmpeg_args.join(" ")) : "");
+        var cmd = job.ffmpeg_cmd || (Array.isArray(job.ffmpeg_args) ? ("ffmpeg " + job.ffmpeg_args.join(" ")) : "");
         var expanded = state.expandedCmdJobId === jId;
         queueRows.push(el("tr", null, [
           el("td", { className: "ma-t8m-mono", text: "#" + (job.priority || idx + 1) }),
@@ -2666,7 +2666,7 @@
           el("span", null, ["隔离状态：", el("span", { className: "ma-t8m-cap-val", text: "与裁判服物理隔离" })]),
           el("span", null, ["编码器：", el("span", { className: "ma-t8m-cap-val ma-t8m-mono", text: (q.codec || "h264_videotoolbox") + " · " + (q.target_fps || 30) + "fps" })]),
           el("span", null, ["日上限：", el("span", { className: "ma-t8m-cap-val ma-t8m-mono", text: jobs.length + " / " + (q.daily_cap || 20) })]),
-          el("span", null, ["输出目录：", el("span", { className: "ma-t8m-cap-val ma-t8m-mono", text: q.output_root || "<LOCAL_BUILD_ARTIFACT>" })])
+          el("span", null, ["输出目录：", el("span", { className: "ma-t8m-cap-val ma-t8m-mono", text: q.output_root || "./media-offline" })])
         ]),
         jobs.length
           ? el("div", { className: "ma-t8m-queue-table-wrap" }, [

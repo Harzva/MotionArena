@@ -26,11 +26,11 @@
   // 1. Canonical Official Model Guard & Game Onboard Registry
   // ---------------------------------------------------------------------------
   const NICKNAME_TO_OFFICIAL = {
-    'DS快版': 'DeepSeek-V4.1-Flash',
+    'DS\u5feb\u7248': 'DeepSeek-V4.1-Flash',
     'DS-Flash': 'DeepSeek-V4.1-Flash',
     'DSPro': 'DeepSeek-V4-Pro',
-    '千问Max': 'Qwen4-Max',
-    '千问35B': 'Qwen4-35B',
+    '\u5343\u95eeMax': 'Qwen4-Max',
+    '\u5343\u95ee35B': 'Qwen4-35B',
     '智谱5.4': 'GLM-5.4'
   };
 

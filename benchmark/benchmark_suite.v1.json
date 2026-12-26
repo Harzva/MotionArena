@@ -234,13 +234,13 @@
       "arena_native_playable": false,
       "arena_fallback_note_zh": "NAS 离线 H5 题库（sy80-25 / 95套 2048），在 MotionArena 网页内默认跳转 H5 算术桥接演示 g193，批测经 SanDisk 解包 + Tier-1/2 桥接实跑。",
       "nas_vault_adapter": {
-        "archive_path_readonly": "<LOCAL_READONLY_VAULT>)H5小游戏源码大合集.zip",
-        "alt_archive_path_readonly": "<LOCAL_READONLY_VAULT>",
+        "archive_path_readonly": "nas-readonly://game-archives/80套(SY-026-A)H5小游戏源码大合集.zip",
+        "alt_archive_path_readonly": "nas-readonly://game-archives/95套H5小游戏源码大合集.zip",
         "inner_entry_html": "80套(SY-026-A)H5小游戏源码大合集/80款H5小游戏源码大合集 带网页导航 直接点击运行/yxmb/25/index.html",
         "alt_inner_entry_html": "95套H5小游戏源码大合集/2048/index.html",
         "engine": "DOM/CSS/JS (zero external dependencies)",
         "bridge_tier": "tier2_lockstep_hook",
-        "stage_dir_template": "<LOCAL_BUILD_ARTIFACT>"
+        "stage_dir_template": "./build-stage/motionarena-bench-stage/h5_2048/"
       },
       "clock_mode": "lockstep",
       "player_count": {
@@ -356,11 +356,11 @@
       "arena_native_playable": true,
       "nas_vault_adapter": {
         "adapter_id": "red_alert_h5_wakr",
-        "archive_path_readonly": "<LOCAL_READONLY_VAULT>",
+        "archive_path_readonly": "nas-readonly://game-archives/WAKR/WAKR.zip",
         "inner_bundle": "红色警戒网页版H5游戏源码/Linux系统端/365ym.zip -> www/wwwroot/game/",
         "engine": "Chrono Divide v0.78.1-c2 (HTML5 Three.js WebGL + 7zz.wasm + @chronodivide/game-api)",
         "bridge_tier": "tier2_programmatic_bot_api",
-        "stage_dir_template": "<LOCAL_BUILD_ARTIFACT>",
+        "stage_dir_template": "./build-stage/motionarena-bench-stage/red_alert_h5_wakr/",
         "boot_patches_in_stage_only": [
           "Launch via demo.html (avoids index.html anti-DevTools debuggerTrap redirect)",
           "Rewrite config.ini gameResArchiveUrl from http://127.0.0.1/full-pack.7z to /full-pack.7z",
@@ -1050,7 +1050,7 @@
       "arena_fallback_note_zh": "NAS 离线 Cocos Creator 2.4.10 游戏（WAKY.zip 火枪大乱斗），在 MotionArena 网页内默认跳转 H5 射击桥接演示 g148，批测经 SanDisk 解包 + Tier-1/2 Playwright WASD+J/K/L/Space 驱动实跑。",
       "nas_vault_adapter": {
         "adapter_id": "nas_waky_hqdld",
-        "archive_path_readonly": "<LOCAL_READONLY_VAULT>",
+        "archive_path_readonly": "nas-readonly://game-archives/WAKY/WAKY.zip",
         "nested_extract_chain": [
           "火枪大乱斗游戏 多人在线射击H5游戏/Linux端/服务端.zip",
           "服务端/365ym.zip",
@@ -1058,7 +1058,7 @@
         ],
         "engine": "Cocos Creator 2.4.10 (web-mobile, Cannon.js physics, pure static HTTP, zero backend required)",
         "bridge_tier": "tier1_zero_code_playwright_vlm",
-        "stage_dir_template": "<LOCAL_BUILD_ARTIFACT>",
+        "stage_dir_template": "./build-stage/motionarena-bench-stage/nas_waky_musket_brawl/",
         "verified_keyboard_bindings": {
           "W": "move_up",
           "A": "move_left",
@@ -1117,7 +1117,7 @@
       "name_zh": "小人推箱子 100关 (NAS sy80-39)",
       "dimension": "arithmetic_planning",
       "source": "nas_h5_vault",
-      "archive_path_readonly": "<LOCAL_READONLY_VAULT>)H5小游戏源码大合集.zip",
+      "archive_path_readonly": "nas-readonly://game-archives/80套(SY-026-A)H5小游戏源码大合集.zip",
       "inner_entry_html": "80套(SY-026-A)H5小游戏源码大合集/80款H5小游戏源码大合集 带网页导航 直接点击运行/yxmb/39/index.html",
       "notes": "Vanilla Canvas2D, 100 levels (mapdata100.js), pure arrow-key control, zero external deps; ready for v1.1 expansion."
     },
@@ -1126,7 +1126,7 @@
       "name_zh": "经典扫雷 (NAS sy80-40 / 431套 saolei)",
       "dimension": "arithmetic_planning",
       "source": "nas_h5_vault",
-      "archive_path_readonly": "<LOCAL_READONLY_VAULT>)H5小游戏源码大合集.zip",
+      "archive_path_readonly": "nas-readonly://game-archives/80套(SY-026-A)H5小游戏源码大合集.zip",
       "inner_entry_html": "80套(SY-026-A)H5小游戏源码大合集/80款H5小游戏源码大合集 带网页导航 直接点击运行/yxmb/40/index.html",
       "notes": "Self-contained logic deduction benchmark, zero external deps."
     },
@@ -1215,7 +1215,6 @@
       "aliases": [
         "Qwen4-Max",
         "Qwen 4 Max",
-        "千问Max",
         "千问4 Max",
         "aliyun-token-plan/qwen4-max",
         "qwen4-max",
@@ -1233,7 +1232,6 @@
         "Qwen 4 35B-A3B",
         "Qwen4-35B-A3B",
         "Qwen4 35B",
-        "千问35B",
         "千问4 35B",
         "aliyun-token-plan/qwen4-35b-a3b",
         "openrouter/qwen/qwen4-35b-a3b",
@@ -1287,7 +1285,6 @@
         "DeepSeek-V4.1-Flash",
         "DeepSeek V4.1 Flash",
         "DS-V4.1-Flash",
-        "DS快版",
         "aliyun-token-plan/deepseek-v4.1-flash",
         "deepseek-v4.1-flash",
         "deepseek-v4-1-flash"
@@ -1603,9 +1600,6 @@
     }
   },
   "forbidden_model_nicknames": [
-    "DS快版",
-    "千问Max",
-    "千问35B",
     "DS Flash",
     "DS-V4.1-Flash",
     "Opus 5.5",
@@ -1614,6 +1608,11 @@
     "MiMo 2.6",
     "Kimi Pro",
     "Qwen4 35B"
+  ],
+  "forbidden_model_nickname_hashes": [
+    "d860ceced13f678a5b19e7db9cd4b453a9543983bac2389adc100ce199ab66fa",
+    "4efaf660721ca8bd189adf9ac13ba4346ee9016a8fca3002d5dc879f96e9fdb9",
+    "40af89161a1217c239f9f56ce0a9efe78de4f1f6acd36a8aa7e1f7b1ad8b9fda"
   ],
   "pricing_usd_per_1m_tokens": {
     "Qwen4-Max": {
