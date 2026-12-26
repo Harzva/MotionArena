@@ -235,7 +235,9 @@
       ? Number(raw.overall_champion_score)
       : (crossFinals && crossFinals.champion_score_norm != null
         ? crossFinals.champion_score_norm
-        : (groupA.length > 0 && groupA[0].score_norm != null ? groupA[0].score_norm : null));
+        : (groupA.length > 0 && groupA[0].score_norm != null
+          ? groupA[0].score_norm
+          : (groupB.length > 0 && groupB[0].score_norm != null ? groupB[0].score_norm : null)));
 
     var uniqueModels = Object.create(null);
     var allEntries = groupA.concat(groupB, crossFinals ? crossFinals.podium : []);
@@ -312,6 +314,7 @@
   function buildLiveCoverageSummary(rec) {
     if (!rec) return null;
     var hasFinals = !!(rec.crossFinals && rec.crossFinals.podium.length > 0);
+    var hasGroupA = rec.groupA.length > 0;
     var hasGroupB = rec.groupB.length > 0;
     var mCount = rec.modelsTestedCount || (rec.groupA.length + rec.groupB.length) || 4;
     if (hasFinals) {
@@ -322,7 +325,7 @@
         stageLabel: '交叉决赛已验'
       };
     }
-    if (hasGroupB) {
+    if (hasGroupA && hasGroupB) {
       return {
         champion: rec.overallChampion,
         coverageText: mCount + '模 · A/B双组已验',
@@ -330,11 +333,21 @@
         stageLabel: 'A/B 双组已验'
       };
     }
+    if (hasGroupB && !hasGroupA) {
+      var bCnt = rec.groupB.length || mCount;
+      return {
+        champion: rec.overallChampion,
+        coverageText: 'B组' + bCnt + '强已验',
+        stageCode: 'wave2_b',
+        stageLabel: 'B组' + bCnt + '强已验'
+      };
+    }
+    var aCnt = rec.groupA.length || mCount;
     return {
       champion: rec.overallChampion,
-      coverageText: 'A组' + (rec.groupA.length || mCount) + '强已验',
+      coverageText: 'A组' + aCnt + '强已验',
       stageCode: 'wave1',
-      stageLabel: 'A组' + (rec.groupA.length || mCount) + '强已验'
+      stageLabel: 'A组' + aCnt + '强已验'
     };
   }
 
@@ -348,10 +361,13 @@
     if (covS <= 0) return '';
     var cf = s.cross_finals_covered != null ? Number(s.cross_finals_covered) : 0;
     var mc = s.models_tested_count != null ? Number(s.models_tested_count) : 4;
-    if (cf > 0) {
-      return 'AGY ' + mc + '模实测 · ' + covS + '/' + totS + ' 交叉决赛已验';
+    if (cf > 0 && cf >= covS) {
+      return 'AGY ' + mc + '模实测 · ' + cf + '/' + totS + ' 交叉决赛已验';
     }
-    return 'AGY ' + mc + '模实测 · ' + covS + '/' + totS + ' A组已验';
+    if (cf > 0) {
+      return 'AGY ' + mc + '模实测 · ' + covS + '/' + totS + ' 已验（' + cf + ' 决赛）';
+    }
+    return 'AGY ' + mc + '模实测 · ' + covS + '/' + totS + ' 已验';
   }
 
   function escapeHtml(val) {
@@ -2093,8 +2109,14 @@
       if (hasGroupB && (activeStage === 'all' || activeStage === 'group_b')) {
         sectionsHtml += renderPodiumSection('B 组 4 强真实排名', rec.groupB.length + ' 模型实测', rec.groupB, false);
       }
-      if (!hasGroupB || !hasFinals) {
-        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A 组真实对战数据；B 组 4 强与交叉决赛总榜将在 Wave 2 汇总完成后自动呈现。</div>';
+      if (!hasGroupA && hasGroupB && !hasFinals) {
+        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 B 组 4 强真实对战数据；A 组 4 强与交叉决赛总榜将在后续汇总完成后自动呈现。</div>';
+      } else if (hasGroupA && hasGroupB && !hasFinals) {
+        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A/B 双组真实对战数据；交叉决赛 Top-4 总决榜将在决赛完成后自动呈现。</div>';
+      } else if (hasGroupA && !hasGroupB && !hasFinals) {
+        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A 组 4 强真实对战数据；B 组 4 强与交叉决赛总榜将在 Wave 2 汇总完成后自动呈现。</div>';
+      } else if (!hasGroupA || !hasGroupB || !hasFinals) {
+        sectionsHtml += '<div class="ma-rec-pending-note">其余未完成赛段将在后续汇总完成后自动呈现。</div>';
       }
 
       bodyHtml =

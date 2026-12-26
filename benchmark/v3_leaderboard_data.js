@@ -1,7 +1,7 @@
 /* MotionArena v3.0 Leaderboard Data — Classic file:// safe bundle */
 window.MOTIONARENA_V3_LEADERBOARD = {
   "schema": "motionarena.v3_leaderboard.v1",
-  "generated_at": "2026-12-26T08:05:22.104Z",
+  "generated_at": "2026-12-26T16:59:34.762Z",
   "rule_semver": "3.0.0",
   "obs_tier": "tier0_official",
   "verified_gate_policy": {
@@ -14,7 +14,8 @@ window.MOTIONARENA_V3_LEADERBOARD = {
     "Glicko-2 uses standard Glickman (2012) pairwise rating-period updates (w=1.0 per distinct opponent per paired seed) with Duplicate Role-Rotation net score differences.",
     "Magpie HTTP gateway rows report exact API usage tokens (tokens_exact: true); Ultra CLI subscription rows report chars/4 estimates (tokens_exact: false) and $0 incremental API cost.",
     "Core-6 Slot #3 locked to rails after Probe 3 real calibration measured WAKR at 192,502 projected 180s 1P tokens @ quantum_ticks=12 (2.41x over 80,000 budget).",
-    "OOD-5 blind slots are strictly isolated (obs_tier: ood_blind_monthly) and excluded from Core-6 ratings."
+    "OOD-5 blind slots are strictly isolated (obs_tier: ood_blind_monthly) and excluded from Core-6 ratings.",
+    "s7 AGY Full-32 Tier-S + OOD-20 Live Sweep updates official Glicko-2 via Glickman (2012) wave-batched rating periods (Wave 1 Group A, Wave 2 Group B, Cross-Finals; w=1.0) at $0.00 API cost; OOD-20 blind arcade remains isolated in ood20_sub_board."
   ],
   "core6_games": [
     {
@@ -802,50 +803,52 @@ window.MOTIONARENA_V3_LEADERBOARD = {
   },
   "official_main_board": [
     {
-      "model_id": "Gemini-4-Carbon",
-      "provider": "Google",
-      "rating": 1609.35,
-      "rd": 35.66,
-      "vol": 0.060515,
-      "conservative_rating": 1538.03,
+      "model_id": "Claude Opus 5.5",
+      "provider": "Anthropic",
+      "rating": 1615.98,
+      "rd": 28.55,
+      "vol": 0.06046,
+      "conservative_rating": 1558.88,
       "ci_95": [
-        1539.46,
-        1679.24
+        1560.02,
+        1671.94
       ],
       "obs_tier": "tier0_official",
       "verified_official": true,
       "is_byok": false,
       "rule_semver": "3.0.0",
-      "matches_played": 18,
-      "pairwise_comparisons": 180,
-      "wins": 13,
-      "draws": 0,
-      "losses": 5,
-      "win_rate": 0.7222,
-      "avg_score_norm": 71.13,
-      "iso_token_efficiency": 99.99,
-      "score_per_1k_tokens": 168.6486,
-      "avg_tokens_per_match": 422,
+      "matches_played": 45,
+      "pairwise_comparisons": 261,
+      "wins": 30,
+      "draws": 4,
+      "losses": 11,
+      "win_rate": 0.6667,
+      "avg_score_norm": 74.07,
+      "iso_token_efficiency": 97.62,
+      "score_per_1k_tokens": 67.2752,
+      "avg_tokens_per_match": 1101,
       "tokens_exact_ratio": 0,
-      "avg_wall_ms": 21204,
-      "wall_clock_viability": 38.41,
+      "avg_wall_ms": 30807,
+      "wall_clock_viability": 24.65,
       "compliance_probes_passed": 3,
       "compliance_probes_total": 3,
       "per_game_scores": {
-        "magic_tower": 95.33,
+        "magic_tower": 97.43,
         "waky_musket_brawl": 98.97,
-        "rails": 66.2,
-        "doudizhu": 8,
+        "rails": 21.45,
+        "doudizhu": 68,
         "sealed_bid": 61.29,
-        "qipashuo": 97
+        "qipashuo": 95.67
       },
       "games_covered": 6,
-      "multi_seat_rotation_matches": 15,
-      "total_live_calls": 18,
-      "total_tokens": 7592,
+      "tier_s_games_covered": 24,
+      "multi_seat_rotation_matches": 23,
+      "total_live_calls": 114,
+      "total_tokens": 49557,
       "total_usd_est": 0,
       "source_channels": [
-        "Google"
+        "Anthropic",
+        "agy_dual_ultra_live"
       ],
       "pareto_optimal": true,
       "verified": true,
@@ -853,50 +856,52 @@ window.MOTIONARENA_V3_LEADERBOARD = {
       "rank": 1
     },
     {
-      "model_id": "Claude Opus 5.5",
-      "provider": "Anthropic",
-      "rating": 1587.43,
-      "rd": 35.27,
-      "vol": 0.060237,
-      "conservative_rating": 1516.89,
+      "model_id": "Gemini-4-Neon",
+      "provider": "Google",
+      "rating": 1596.92,
+      "rd": 28.79,
+      "vol": 0.060197,
+      "conservative_rating": 1539.34,
       "ci_95": [
-        1518.3,
-        1656.56
+        1540.49,
+        1653.35
       ],
       "obs_tier": "tier0_official",
       "verified_official": true,
       "is_byok": false,
       "rule_semver": "3.0.0",
-      "matches_played": 18,
-      "pairwise_comparisons": 180,
-      "wins": 14,
-      "draws": 1,
-      "losses": 3,
-      "win_rate": 0.7778,
-      "avg_score_norm": 74.59,
-      "iso_token_efficiency": 99.99,
-      "score_per_1k_tokens": 173.5496,
-      "avg_tokens_per_match": 430,
+      "matches_played": 44,
+      "pairwise_comparisons": 258,
+      "wins": 26,
+      "draws": 6,
+      "losses": 12,
+      "win_rate": 0.5909,
+      "avg_score_norm": 69.06,
+      "iso_token_efficiency": 98.3,
+      "score_per_1k_tokens": 73.3121,
+      "avg_tokens_per_match": 942,
       "tokens_exact_ratio": 0,
-      "avg_wall_ms": 19274,
-      "wall_clock_viability": 42,
+      "avg_wall_ms": 26650,
+      "wall_clock_viability": 29.87,
       "compliance_probes_passed": 3,
       "compliance_probes_total": 3,
       "per_game_scores": {
-        "magic_tower": 100,
-        "waky_musket_brawl": 98.97,
-        "rails": 23.6,
-        "doudizhu": 68,
+        "magic_tower": 92.04,
+        "waky_musket_brawl": 74.72,
+        "rails": 42,
+        "doudizhu": 38,
         "sealed_bid": 61.29,
-        "qipashuo": 95.67
+        "qipashuo": 95
       },
       "games_covered": 6,
-      "multi_seat_rotation_matches": 15,
-      "total_live_calls": 18,
-      "total_tokens": 7736,
+      "tier_s_games_covered": 24,
+      "multi_seat_rotation_matches": 23,
+      "total_live_calls": 111,
+      "total_tokens": 41465,
       "total_usd_est": 0,
       "source_channels": [
-        "Anthropic"
+        "Google",
+        "agy_dual_ultra_live"
       ],
       "pareto_optimal": true,
       "verified": true,
@@ -904,103 +909,107 @@ window.MOTIONARENA_V3_LEADERBOARD = {
       "rank": 2
     },
     {
-      "model_id": "Gemini-4-Hydrogen",
+      "model_id": "Gemini-4-Carbon",
       "provider": "Google",
-      "rating": 1570.84,
-      "rd": 35.18,
-      "vol": 0.060086,
-      "conservative_rating": 1500.48,
+      "rating": 1552.25,
+      "rd": 29.02,
+      "vol": 0.061158,
+      "conservative_rating": 1494.21,
       "ci_95": [
-        1501.89,
-        1639.79
+        1495.37,
+        1609.13
       ],
       "obs_tier": "tier0_official",
       "verified_official": true,
       "is_byok": false,
       "rule_semver": "3.0.0",
-      "matches_played": 18,
-      "pairwise_comparisons": 180,
-      "wins": 14,
-      "draws": 1,
-      "losses": 3,
-      "win_rate": 0.7778,
-      "avg_score_norm": 70.43,
-      "iso_token_efficiency": 99.99,
-      "score_per_1k_tokens": 173.9361,
-      "avg_tokens_per_match": 405,
+      "matches_played": 44,
+      "pairwise_comparisons": 258,
+      "wins": 21,
+      "draws": 3,
+      "losses": 20,
+      "win_rate": 0.4773,
+      "avg_score_norm": 64.68,
+      "iso_token_efficiency": 97.82,
+      "score_per_1k_tokens": 68.8818,
+      "avg_tokens_per_match": 939,
       "tokens_exact_ratio": 0,
-      "avg_wall_ms": 19409,
-      "wall_clock_viability": 41.74,
+      "avg_wall_ms": 25995,
+      "wall_clock_viability": 30.79,
       "compliance_probes_passed": 3,
       "compliance_probes_total": 3,
       "per_game_scores": {
-        "magic_tower": 100,
-        "waky_musket_brawl": 74.72,
-        "rails": 23.6,
-        "doudizhu": 68,
+        "magic_tower": 88.53,
+        "waky_musket_brawl": 98.97,
+        "rails": 63.85,
+        "doudizhu": 8,
         "sealed_bid": 61.29,
-        "qipashuo": 95
+        "qipashuo": 97
       },
       "games_covered": 6,
-      "multi_seat_rotation_matches": 15,
-      "total_live_calls": 18,
-      "total_tokens": 7289,
+      "tier_s_games_covered": 24,
+      "multi_seat_rotation_matches": 23,
+      "total_live_calls": 110,
+      "total_tokens": 41313,
       "total_usd_est": 0,
       "source_channels": [
-        "Google"
+        "Google",
+        "agy_dual_ultra_live"
       ],
-      "pareto_optimal": false,
+      "pareto_optimal": true,
       "verified": true,
       "unverified_reasons": [],
       "rank": 3
     },
     {
-      "model_id": "Gemini-4-Neon",
+      "model_id": "Gemini-4-Hydrogen",
       "provider": "Google",
-      "rating": 1565.21,
-      "rd": 35.18,
-      "vol": 0.060158,
-      "conservative_rating": 1494.85,
+      "rating": 1532.81,
+      "rd": 31.63,
+      "vol": 0.060236,
+      "conservative_rating": 1469.55,
       "ci_95": [
-        1496.26,
-        1634.16
+        1470.82,
+        1594.8
       ],
       "obs_tier": "tier0_official",
       "verified_official": true,
       "is_byok": false,
       "rule_semver": "3.0.0",
-      "matches_played": 18,
-      "pairwise_comparisons": 180,
-      "wins": 13,
-      "draws": 1,
-      "losses": 4,
-      "win_rate": 0.7222,
-      "avg_score_norm": 65.28,
-      "iso_token_efficiency": 99.98,
-      "score_per_1k_tokens": 157.6573,
-      "avg_tokens_per_match": 414,
+      "matches_played": 51,
+      "pairwise_comparisons": 279,
+      "wins": 26,
+      "draws": 6,
+      "losses": 19,
+      "win_rate": 0.5098,
+      "avg_score_norm": 68.62,
+      "iso_token_efficiency": 98.29,
+      "score_per_1k_tokens": 73.2337,
+      "avg_tokens_per_match": 937,
       "tokens_exact_ratio": 0,
-      "avg_wall_ms": 22158,
-      "wall_clock_viability": 36.76,
+      "avg_wall_ms": 24702,
+      "wall_clock_viability": 32.68,
       "compliance_probes_passed": 3,
       "compliance_probes_total": 3,
       "per_game_scores": {
-        "magic_tower": 100,
-        "waky_musket_brawl": 74.72,
-        "rails": 22.67,
-        "doudizhu": 38,
-        "sealed_bid": 61.29,
-        "qipashuo": 95
+        "magic_tower": 91.63,
+        "waky_musket_brawl": 81.04,
+        "rails": 22.18,
+        "doudizhu": 73.42,
+        "sealed_bid": 50.48,
+        "qipashuo": 88.04
       },
       "games_covered": 6,
-      "multi_seat_rotation_matches": 15,
-      "total_live_calls": 18,
-      "total_tokens": 7453,
+      "tier_s_games_covered": 32,
+      "multi_seat_rotation_matches": 26,
+      "total_live_calls": 132,
+      "total_tokens": 47800,
       "total_usd_est": 0,
       "source_channels": [
-        "Google"
+        "Google",
+        "agy_dual_ultra_live"
       ],
-      "pareto_optimal": false,
+      "pareto_optimal": true,
       "verified": true,
       "unverified_reasons": [],
       "rank": 4
@@ -1051,7 +1060,7 @@ window.MOTIONARENA_V3_LEADERBOARD = {
       "source_channels": [
         "magpie_gateway"
       ],
-      "pareto_optimal": false,
+      "pareto_optimal": true,
       "verified": true,
       "unverified_reasons": [],
       "rank": 5
@@ -1314,55 +1323,219 @@ window.MOTIONARENA_V3_LEADERBOARD = {
     {
       "model_id": "Claude Sonnet 5.5",
       "provider": "Anthropic",
-      "rating": 1589.38,
-      "rd": 35.36,
-      "vol": 0.060205,
-      "conservative_rating": 1518.66,
+      "rating": 1586.06,
+      "rd": 28.53,
+      "vol": 0.060073,
+      "conservative_rating": 1529,
       "ci_95": [
-        1520.07,
-        1658.69
+        1530.14,
+        1641.98
       ],
       "obs_tier": "tier0_official",
       "verified_official": true,
       "is_byok": false,
       "rule_semver": "3.0.0",
-      "matches_played": 18,
-      "pairwise_comparisons": 180,
-      "wins": 15,
-      "draws": 0,
-      "losses": 3,
-      "win_rate": 0.8333,
-      "avg_score_norm": 75.63,
-      "iso_token_efficiency": 99.98,
-      "score_per_1k_tokens": 154.8476,
-      "avg_tokens_per_match": 488,
+      "matches_played": 45,
+      "pairwise_comparisons": 261,
+      "wins": 26,
+      "draws": 3,
+      "losses": 16,
+      "win_rate": 0.5778,
+      "avg_score_norm": 72.11,
+      "iso_token_efficiency": 96.8,
+      "score_per_1k_tokens": 61.9502,
+      "avg_tokens_per_match": 1164,
       "tokens_exact_ratio": 0,
-      "avg_wall_ms": 17412,
-      "wall_clock_viability": 45.77,
+      "avg_wall_ms": 29376,
+      "wall_clock_viability": 26.33,
       "compliance_probes_passed": 2,
       "compliance_probes_total": 3,
       "per_game_scores": {
-        "magic_tower": 100,
+        "magic_tower": 90.56,
         "waky_musket_brawl": 72.32,
-        "rails": 62.53,
+        "rails": 54.5,
         "doudizhu": 68,
         "sealed_bid": 61.29,
         "qipashuo": 89.67
       },
       "games_covered": 6,
-      "multi_seat_rotation_matches": 15,
-      "total_live_calls": 18,
-      "total_tokens": 8792,
+      "tier_s_games_covered": 24,
+      "multi_seat_rotation_matches": 23,
+      "total_live_calls": 114,
+      "total_tokens": 52373,
       "total_usd_est": 0,
       "source_channels": [
-        "Anthropic"
+        "Anthropic",
+        "agy_dual_ultra_live"
       ],
-      "pareto_optimal": true,
+      "pareto_optimal": false,
       "verified": false,
       "unverified_reasons": [
         "compliance_probes_incomplete:2/3"
       ],
       "rank": 11
+    },
+    {
+      "model_id": "Orchestrator-Neon",
+      "provider": "Google",
+      "rating": 1578.47,
+      "rd": 43.85,
+      "vol": 0.059979,
+      "conservative_rating": 1490.77,
+      "ci_95": [
+        1492.52,
+        1664.42
+      ],
+      "obs_tier": "tier0_official",
+      "verified_official": true,
+      "is_byok": false,
+      "rule_semver": "3.0.0",
+      "matches_played": 34,
+      "pairwise_comparisons": 102,
+      "wins": 15,
+      "draws": 6,
+      "losses": 13,
+      "win_rate": 0.4412,
+      "avg_score_norm": 72.42,
+      "iso_token_efficiency": 93.85,
+      "score_per_1k_tokens": 50.1871,
+      "avg_tokens_per_match": 1443,
+      "tokens_exact_ratio": 0,
+      "avg_wall_ms": 52691,
+      "wall_clock_viability": 8.97,
+      "compliance_probes_passed": 0,
+      "compliance_probes_total": 3,
+      "per_game_scores": {
+        "magic_tower": 100,
+        "waky_musket_brawl": 95.63,
+        "rails": 25.24,
+        "doudizhu": 38.17,
+        "sealed_bid": 68.67,
+        "qipashuo": 88.54
+      },
+      "games_covered": 6,
+      "tier_s_games_covered": 32,
+      "multi_seat_rotation_matches": 12,
+      "total_live_calls": 119,
+      "total_tokens": 49059,
+      "total_usd_est": 0,
+      "source_channels": [
+        "agy_dual_ultra_live"
+      ],
+      "pareto_optimal": false,
+      "verified": false,
+      "unverified_reasons": [
+        "compliance_probes_incomplete:0/3"
+      ],
+      "rank": 12
+    },
+    {
+      "model_id": "Gemini-Helium",
+      "provider": "Google",
+      "rating": 1556.74,
+      "rd": 41.94,
+      "vol": 0.059968,
+      "conservative_rating": 1472.86,
+      "ci_95": [
+        1474.54,
+        1638.94
+      ],
+      "obs_tier": "tier0_official",
+      "verified_official": true,
+      "is_byok": false,
+      "rule_semver": "3.0.0",
+      "matches_played": 36,
+      "pairwise_comparisons": 108,
+      "wins": 18,
+      "draws": 7,
+      "losses": 11,
+      "win_rate": 0.5,
+      "avg_score_norm": 70.59,
+      "iso_token_efficiency": 92.91,
+      "score_per_1k_tokens": 47.6316,
+      "avg_tokens_per_match": 1482,
+      "tokens_exact_ratio": 0,
+      "avg_wall_ms": 31018,
+      "wall_clock_viability": 24.41,
+      "compliance_probes_passed": 0,
+      "compliance_probes_total": 3,
+      "per_game_scores": {
+        "magic_tower": 66.51,
+        "waky_musket_brawl": 100,
+        "rails": 100,
+        "doudizhu": 25,
+        "sealed_bid": 56.01,
+        "qipashuo": 47.49
+      },
+      "games_covered": 6,
+      "tier_s_games_covered": 32,
+      "multi_seat_rotation_matches": 13,
+      "total_live_calls": 127,
+      "total_tokens": 53338,
+      "total_usd_est": 0,
+      "source_channels": [
+        "agy_dual_ultra_live"
+      ],
+      "pareto_optimal": false,
+      "verified": false,
+      "unverified_reasons": [
+        "compliance_probes_incomplete:0/3"
+      ],
+      "rank": 13
+    },
+    {
+      "model_id": "Orchestrator-Carbon",
+      "provider": "Google",
+      "rating": 1516.5,
+      "rd": 43.02,
+      "vol": 0.059988,
+      "conservative_rating": 1430.46,
+      "ci_95": [
+        1432.18,
+        1600.82
+      ],
+      "obs_tier": "tier0_official",
+      "verified_official": true,
+      "is_byok": false,
+      "rule_semver": "3.0.0",
+      "matches_played": 35,
+      "pairwise_comparisons": 105,
+      "wins": 12,
+      "draws": 8,
+      "losses": 15,
+      "win_rate": 0.3429,
+      "avg_score_norm": 65.79,
+      "iso_token_efficiency": 93.26,
+      "score_per_1k_tokens": 48.5535,
+      "avg_tokens_per_match": 1355,
+      "tokens_exact_ratio": 0,
+      "avg_wall_ms": 49969,
+      "wall_clock_viability": 10.17,
+      "compliance_probes_passed": 0,
+      "compliance_probes_total": 3,
+      "per_game_scores": {
+        "magic_tower": 100,
+        "waky_musket_brawl": 100,
+        "rails": 15,
+        "doudizhu": 45.28,
+        "sealed_bid": 100,
+        "qipashuo": 27.32
+      },
+      "games_covered": 6,
+      "tier_s_games_covered": 32,
+      "multi_seat_rotation_matches": 12,
+      "total_live_calls": 120,
+      "total_tokens": 47440,
+      "total_usd_est": 0,
+      "source_channels": [
+        "agy_dual_ultra_live"
+      ],
+      "pareto_optimal": false,
+      "verified": false,
+      "unverified_reasons": [
+        "compliance_probes_incomplete:0/3"
+      ],
+      "rank": 14
     }
   ],
   "verified_models": 10,
@@ -4209,28 +4382,41 @@ window.MOTIONARENA_V3_LEADERBOARD = {
     "token_budget_tokens": 8000,
     "points": [
       {
-        "model_id": "Gemini-4-Carbon",
-        "provider": "Google",
+        "model_id": "Claude Opus 5.5",
+        "provider": "Anthropic",
         "verified": true,
-        "lockstep_elo": 1609.35,
-        "iso_token_efficiency": 99.99,
-        "wall_clock_viability": 38.41,
-        "avg_tokens_per_match": 422,
-        "avg_wall_ms": 21204,
-        "rd": 35.66,
+        "lockstep_elo": 1615.98,
+        "iso_token_efficiency": 97.62,
+        "wall_clock_viability": 24.65,
+        "avg_tokens_per_match": 1101,
+        "avg_wall_ms": 30807,
+        "rd": 28.55,
         "pareto_optimal": true,
         "dominated_by": []
       },
       {
-        "model_id": "Claude Opus 5.5",
-        "provider": "Anthropic",
+        "model_id": "Gemini-4-Neon",
+        "provider": "Google",
         "verified": true,
-        "lockstep_elo": 1587.43,
-        "iso_token_efficiency": 99.99,
-        "wall_clock_viability": 42,
-        "avg_tokens_per_match": 430,
-        "avg_wall_ms": 19274,
-        "rd": 35.27,
+        "lockstep_elo": 1596.92,
+        "iso_token_efficiency": 98.3,
+        "wall_clock_viability": 29.87,
+        "avg_tokens_per_match": 942,
+        "avg_wall_ms": 26650,
+        "rd": 28.79,
+        "pareto_optimal": true,
+        "dominated_by": []
+      },
+      {
+        "model_id": "Gemini-4-Carbon",
+        "provider": "Google",
+        "verified": true,
+        "lockstep_elo": 1552.25,
+        "iso_token_efficiency": 97.82,
+        "wall_clock_viability": 30.79,
+        "avg_tokens_per_match": 939,
+        "avg_wall_ms": 25995,
+        "rd": 29.02,
         "pareto_optimal": true,
         "dominated_by": []
       },
@@ -4238,34 +4424,14 @@ window.MOTIONARENA_V3_LEADERBOARD = {
         "model_id": "Gemini-4-Hydrogen",
         "provider": "Google",
         "verified": true,
-        "lockstep_elo": 1570.84,
-        "iso_token_efficiency": 99.99,
-        "wall_clock_viability": 41.74,
-        "avg_tokens_per_match": 405,
-        "avg_wall_ms": 19409,
-        "rd": 35.18,
-        "pareto_optimal": false,
-        "dominated_by": [
-          "Claude Opus 5.5"
-        ]
-      },
-      {
-        "model_id": "Gemini-4-Neon",
-        "provider": "Google",
-        "verified": true,
-        "lockstep_elo": 1565.21,
-        "iso_token_efficiency": 99.98,
-        "wall_clock_viability": 36.76,
-        "avg_tokens_per_match": 414,
-        "avg_wall_ms": 22158,
-        "rd": 35.18,
-        "pareto_optimal": false,
-        "dominated_by": [
-          "Gemini-4-Carbon",
-          "Claude Opus 5.5",
-          "Gemini-4-Hydrogen",
-          "Claude Sonnet 5.5"
-        ]
+        "lockstep_elo": 1532.81,
+        "iso_token_efficiency": 98.29,
+        "wall_clock_viability": 32.68,
+        "avg_tokens_per_match": 937,
+        "avg_wall_ms": 24702,
+        "rd": 31.63,
+        "pareto_optimal": true,
+        "dominated_by": []
       },
       {
         "model_id": "Qwen3.8-Max",
@@ -4277,10 +4443,8 @@ window.MOTIONARENA_V3_LEADERBOARD = {
         "avg_tokens_per_match": 1539,
         "avg_wall_ms": 19237,
         "rd": 36.02,
-        "pareto_optimal": false,
-        "dominated_by": [
-          "Claude Sonnet 5.5"
-        ]
+        "pareto_optimal": true,
+        "dominated_by": []
       },
       {
         "model_id": "DeepSeek-V4.1-Flash",
@@ -4336,15 +4500,10 @@ window.MOTIONARENA_V3_LEADERBOARD = {
         "rd": 36.01,
         "pareto_optimal": false,
         "dominated_by": [
-          "Gemini-4-Carbon",
-          "Claude Opus 5.5",
-          "Gemini-4-Hydrogen",
-          "Gemini-4-Neon",
           "Qwen3.8-Max",
           "DeepSeek-V4.1-Flash",
           "GLM-5.4",
-          "Qwen3.8-Flash",
-          "Claude Sonnet 5.5"
+          "Qwen3.8-Flash"
         ]
       },
       {
@@ -4366,53 +4525,134 @@ window.MOTIONARENA_V3_LEADERBOARD = {
         "model_id": "Claude Sonnet 5.5",
         "provider": "Anthropic",
         "verified": false,
-        "lockstep_elo": 1589.38,
-        "iso_token_efficiency": 99.98,
-        "wall_clock_viability": 45.77,
-        "avg_tokens_per_match": 488,
-        "avg_wall_ms": 17412,
-        "rd": 35.36,
-        "pareto_optimal": true,
-        "dominated_by": []
+        "lockstep_elo": 1586.06,
+        "iso_token_efficiency": 96.8,
+        "wall_clock_viability": 26.33,
+        "avg_tokens_per_match": 1164,
+        "avg_wall_ms": 29376,
+        "rd": 28.53,
+        "pareto_optimal": false,
+        "dominated_by": [
+          "Gemini-4-Neon"
+        ]
+      },
+      {
+        "model_id": "Orchestrator-Neon",
+        "provider": "Google",
+        "verified": false,
+        "lockstep_elo": 1578.47,
+        "iso_token_efficiency": 93.85,
+        "wall_clock_viability": 8.97,
+        "avg_tokens_per_match": 1443,
+        "avg_wall_ms": 52691,
+        "rd": 43.85,
+        "pareto_optimal": false,
+        "dominated_by": [
+          "Claude Opus 5.5",
+          "Gemini-4-Neon",
+          "Claude Sonnet 5.5"
+        ]
+      },
+      {
+        "model_id": "Gemini-Helium",
+        "provider": "Google",
+        "verified": false,
+        "lockstep_elo": 1556.74,
+        "iso_token_efficiency": 92.91,
+        "wall_clock_viability": 24.41,
+        "avg_tokens_per_match": 1482,
+        "avg_wall_ms": 31018,
+        "rd": 41.94,
+        "pareto_optimal": false,
+        "dominated_by": [
+          "Claude Opus 5.5",
+          "Gemini-4-Neon",
+          "Claude Sonnet 5.5"
+        ]
+      },
+      {
+        "model_id": "Orchestrator-Carbon",
+        "provider": "Google",
+        "verified": false,
+        "lockstep_elo": 1516.5,
+        "iso_token_efficiency": 93.26,
+        "wall_clock_viability": 10.17,
+        "avg_tokens_per_match": 1355,
+        "avg_wall_ms": 49969,
+        "rd": 43.02,
+        "pareto_optimal": false,
+        "dominated_by": [
+          "Claude Opus 5.5",
+          "Gemini-4-Neon",
+          "Gemini-4-Carbon",
+          "Gemini-4-Hydrogen",
+          "Claude Sonnet 5.5"
+        ]
       }
     ],
     "frontier": [
       {
-        "model_id": "Gemini-4-Carbon",
-        "provider": "Google",
-        "verified": true,
-        "lockstep_elo": 1609.35,
-        "iso_token_efficiency": 99.99,
-        "wall_clock_viability": 38.41,
-        "avg_tokens_per_match": 422,
-        "avg_wall_ms": 21204,
-        "rd": 35.66,
-        "pareto_optimal": true,
-        "dominated_by": []
-      },
-      {
-        "model_id": "Claude Sonnet 5.5",
-        "provider": "Anthropic",
-        "verified": false,
-        "lockstep_elo": 1589.38,
-        "iso_token_efficiency": 99.98,
-        "wall_clock_viability": 45.77,
-        "avg_tokens_per_match": 488,
-        "avg_wall_ms": 17412,
-        "rd": 35.36,
-        "pareto_optimal": true,
-        "dominated_by": []
-      },
-      {
         "model_id": "Claude Opus 5.5",
         "provider": "Anthropic",
         "verified": true,
-        "lockstep_elo": 1587.43,
-        "iso_token_efficiency": 99.99,
-        "wall_clock_viability": 42,
-        "avg_tokens_per_match": 430,
-        "avg_wall_ms": 19274,
-        "rd": 35.27,
+        "lockstep_elo": 1615.98,
+        "iso_token_efficiency": 97.62,
+        "wall_clock_viability": 24.65,
+        "avg_tokens_per_match": 1101,
+        "avg_wall_ms": 30807,
+        "rd": 28.55,
+        "pareto_optimal": true,
+        "dominated_by": []
+      },
+      {
+        "model_id": "Gemini-4-Neon",
+        "provider": "Google",
+        "verified": true,
+        "lockstep_elo": 1596.92,
+        "iso_token_efficiency": 98.3,
+        "wall_clock_viability": 29.87,
+        "avg_tokens_per_match": 942,
+        "avg_wall_ms": 26650,
+        "rd": 28.79,
+        "pareto_optimal": true,
+        "dominated_by": []
+      },
+      {
+        "model_id": "Gemini-4-Carbon",
+        "provider": "Google",
+        "verified": true,
+        "lockstep_elo": 1552.25,
+        "iso_token_efficiency": 97.82,
+        "wall_clock_viability": 30.79,
+        "avg_tokens_per_match": 939,
+        "avg_wall_ms": 25995,
+        "rd": 29.02,
+        "pareto_optimal": true,
+        "dominated_by": []
+      },
+      {
+        "model_id": "Gemini-4-Hydrogen",
+        "provider": "Google",
+        "verified": true,
+        "lockstep_elo": 1532.81,
+        "iso_token_efficiency": 98.29,
+        "wall_clock_viability": 32.68,
+        "avg_tokens_per_match": 937,
+        "avg_wall_ms": 24702,
+        "rd": 31.63,
+        "pareto_optimal": true,
+        "dominated_by": []
+      },
+      {
+        "model_id": "Qwen3.8-Max",
+        "provider": "Alibaba",
+        "verified": true,
+        "lockstep_elo": 1467.48,
+        "iso_token_efficiency": 90.19,
+        "wall_clock_viability": 42.07,
+        "avg_tokens_per_match": 1539,
+        "avg_wall_ms": 19237,
+        "rd": 36.02,
         "pareto_optimal": true,
         "dominated_by": []
       },
@@ -4454,37 +4694,13 @@ window.MOTIONARENA_V3_LEADERBOARD = {
     "byok_included": 0,
     "entries": [
       {
-        "model_id": "Gemini-4-Carbon",
-        "provider": "Google",
-        "obs_tier": "tier0_official",
-        "verified_official": true,
-        "is_byok": false,
-        "rating": 1609.35,
-        "rd": 35.66,
-        "verified": true,
-        "status": "HEALTHY",
-        "compliance_probes_passed": 3
-      },
-      {
         "model_id": "Claude Opus 5.5",
         "provider": "Anthropic",
         "obs_tier": "tier0_official",
         "verified_official": true,
         "is_byok": false,
-        "rating": 1587.43,
-        "rd": 35.27,
-        "verified": true,
-        "status": "HEALTHY",
-        "compliance_probes_passed": 3
-      },
-      {
-        "model_id": "Gemini-4-Hydrogen",
-        "provider": "Google",
-        "obs_tier": "tier0_official",
-        "verified_official": true,
-        "is_byok": false,
-        "rating": 1570.84,
-        "rd": 35.18,
+        "rating": 1615.98,
+        "rd": 28.55,
         "verified": true,
         "status": "HEALTHY",
         "compliance_probes_passed": 3
@@ -4495,8 +4711,32 @@ window.MOTIONARENA_V3_LEADERBOARD = {
         "obs_tier": "tier0_official",
         "verified_official": true,
         "is_byok": false,
-        "rating": 1565.21,
-        "rd": 35.18,
+        "rating": 1596.92,
+        "rd": 28.79,
+        "verified": true,
+        "status": "HEALTHY",
+        "compliance_probes_passed": 3
+      },
+      {
+        "model_id": "Gemini-4-Carbon",
+        "provider": "Google",
+        "obs_tier": "tier0_official",
+        "verified_official": true,
+        "is_byok": false,
+        "rating": 1552.25,
+        "rd": 29.02,
+        "verified": true,
+        "status": "HEALTHY",
+        "compliance_probes_passed": 3
+      },
+      {
+        "model_id": "Gemini-4-Hydrogen",
+        "provider": "Google",
+        "obs_tier": "tier0_official",
+        "verified_official": true,
+        "is_byok": false,
+        "rating": 1532.81,
+        "rd": 31.63,
         "verified": true,
         "status": "HEALTHY",
         "compliance_probes_passed": 3
@@ -4579,11 +4819,47 @@ window.MOTIONARENA_V3_LEADERBOARD = {
         "obs_tier": "tier0_official",
         "verified_official": true,
         "is_byok": false,
-        "rating": 1589.38,
-        "rd": 35.36,
+        "rating": 1586.06,
+        "rd": 28.53,
         "verified": false,
         "status": "PROVISIONAL",
         "compliance_probes_passed": 2
+      },
+      {
+        "model_id": "Orchestrator-Neon",
+        "provider": "Google",
+        "obs_tier": "tier0_official",
+        "verified_official": true,
+        "is_byok": false,
+        "rating": 1578.47,
+        "rd": 43.85,
+        "verified": false,
+        "status": "PROVISIONAL",
+        "compliance_probes_passed": 0
+      },
+      {
+        "model_id": "Gemini-Helium",
+        "provider": "Google",
+        "obs_tier": "tier0_official",
+        "verified_official": true,
+        "is_byok": false,
+        "rating": 1556.74,
+        "rd": 41.94,
+        "verified": false,
+        "status": "PROVISIONAL",
+        "compliance_probes_passed": 0
+      },
+      {
+        "model_id": "Orchestrator-Carbon",
+        "provider": "Google",
+        "obs_tier": "tier0_official",
+        "verified_official": true,
+        "is_byok": false,
+        "rating": 1516.5,
+        "rd": 43.02,
+        "verified": false,
+        "status": "PROVISIONAL",
+        "compliance_probes_passed": 0
       }
     ]
   },
@@ -8332,7 +8608,1085 @@ window.MOTIONARENA_V3_LEADERBOARD = {
     "ood5_isolated_count": 30,
     "rejected_records_count": 0
   },
-  "total_live_calls": 642,
-  "total_tokens": 430370,
-  "total_usd_est": 0.433837
+  "total_live_calls": 1713,
+  "total_tokens": 911912,
+  "total_usd_est": 0.433837,
+  "ood20_sub_board": {
+    "schema": "motionarena.ood20_blind_arcade.v1",
+    "seed": 2026122604,
+    "isolated_from_core6": true,
+    "isolated_from_official_glicko2": true,
+    "quarantined_games_excluded": true,
+    "quarantined_games_present": 0,
+    "games_total": 20,
+    "games_covered": 16,
+    "models_tested": 8,
+    "total_live_calls": 214,
+    "total_tokens": 138059,
+    "api_cost_usd": 0,
+    "model_standings": [
+      {
+        "model_id": "Gemini-4-Carbon",
+        "provider": "Google",
+        "group": "group_a",
+        "ood_glicko2_rating": 1530.27,
+        "ood_glicko2_rd": 52.4,
+        "ood_conservative_rating": 1425.47,
+        "games_played": 16,
+        "wins": 5,
+        "podiums_top3": 7,
+        "avg_score_norm": 57.23,
+        "h5_c2_avg_score_norm": 61.53,
+        "vault_nas_avg_score_norm": 50.07,
+        "valid_action_rate": 0.9688,
+        "avg_latency_ms": 35780,
+        "total_tokens": 20463,
+        "rank": 1
+      },
+      {
+        "model_id": "Orchestrator-Carbon",
+        "provider": "Google",
+        "group": "group_b",
+        "ood_glicko2_rating": 1522.62,
+        "ood_glicko2_rd": 52.4,
+        "ood_conservative_rating": 1417.82,
+        "games_played": 16,
+        "wins": 1,
+        "podiums_top3": 4,
+        "avg_score_norm": 57.2,
+        "h5_c2_avg_score_norm": 59.87,
+        "vault_nas_avg_score_norm": 52.74,
+        "valid_action_rate": 0.9688,
+        "avg_latency_ms": 47300,
+        "total_tokens": 20314,
+        "rank": 2
+      },
+      {
+        "model_id": "Gemini-4-Neon",
+        "provider": "Google",
+        "group": "group_a",
+        "ood_glicko2_rating": 1502.48,
+        "ood_glicko2_rd": 52.4,
+        "ood_conservative_rating": 1397.68,
+        "games_played": 16,
+        "wins": 1,
+        "podiums_top3": 7,
+        "avg_score_norm": 56.33,
+        "h5_c2_avg_score_norm": 59.75,
+        "vault_nas_avg_score_norm": 50.64,
+        "valid_action_rate": 0.9375,
+        "avg_latency_ms": 36741,
+        "total_tokens": 19420,
+        "rank": 3
+      },
+      {
+        "model_id": "Orchestrator-Neon",
+        "provider": "Google",
+        "group": "group_b",
+        "ood_glicko2_rating": 1491.97,
+        "ood_glicko2_rd": 52.4,
+        "ood_conservative_rating": 1387.17,
+        "games_played": 16,
+        "wins": 0,
+        "podiums_top3": 3,
+        "avg_score_norm": 56.21,
+        "h5_c2_avg_score_norm": 59.78,
+        "vault_nas_avg_score_norm": 50.26,
+        "valid_action_rate": 0.9375,
+        "avg_latency_ms": 52587,
+        "total_tokens": 19624,
+        "rank": 4
+      },
+      {
+        "model_id": "Claude Sonnet 5.5",
+        "provider": "Anthropic",
+        "group": "group_a",
+        "ood_glicko2_rating": 1508.77,
+        "ood_glicko2_rd": 68.07,
+        "ood_conservative_rating": 1372.63,
+        "games_played": 8,
+        "wins": 3,
+        "podiums_top3": 5,
+        "avg_score_norm": 52.43,
+        "h5_c2_avg_score_norm": 59.52,
+        "vault_nas_avg_score_norm": 50.07,
+        "valid_action_rate": 1,
+        "avg_latency_ms": 37932,
+        "total_tokens": 9605,
+        "rank": 5
+      },
+      {
+        "model_id": "Gemini-Helium",
+        "provider": "Google",
+        "group": "group_b",
+        "ood_glicko2_rating": 1473.36,
+        "ood_glicko2_rd": 52.4,
+        "ood_conservative_rating": 1368.56,
+        "games_played": 16,
+        "wins": 2,
+        "podiums_top3": 8,
+        "avg_score_norm": 55.29,
+        "h5_c2_avg_score_norm": 59.52,
+        "vault_nas_avg_score_norm": 48.24,
+        "valid_action_rate": 0.9688,
+        "avg_latency_ms": 31964,
+        "total_tokens": 20244,
+        "rank": 6
+      },
+      {
+        "model_id": "Gemini-4-Hydrogen",
+        "provider": "Google",
+        "group": "group_b",
+        "ood_glicko2_rating": 1472.53,
+        "ood_glicko2_rd": 52.4,
+        "ood_conservative_rating": 1367.73,
+        "games_played": 16,
+        "wins": 3,
+        "podiums_top3": 9,
+        "avg_score_norm": 55.15,
+        "h5_c2_avg_score_norm": 60.79,
+        "vault_nas_avg_score_norm": 45.74,
+        "valid_action_rate": 0.9063,
+        "avg_latency_ms": 31793,
+        "total_tokens": 18824,
+        "rank": 7
+      },
+      {
+        "model_id": "Claude Opus 5.5",
+        "provider": "Anthropic",
+        "group": "group_a",
+        "ood_glicko2_rating": 1502.66,
+        "ood_glicko2_rd": 68.07,
+        "ood_conservative_rating": 1366.52,
+        "games_played": 8,
+        "wins": 1,
+        "podiums_top3": 5,
+        "avg_score_norm": 52.22,
+        "h5_c2_avg_score_norm": 59.52,
+        "vault_nas_avg_score_norm": 49.78,
+        "valid_action_rate": 1,
+        "avg_latency_ms": 35316,
+        "total_tokens": 9565,
+        "rank": 8
+      }
+    ],
+    "games": [
+      {
+        "game_id": "h5-01",
+        "title_zh": "僵尸鸭猎手",
+        "source": "h5_c2",
+        "category": "shooter",
+        "seed": 2026122604,
+        "winner_model_id": "Claude Sonnet 5.5",
+        "winner_score_norm": 62.75,
+        "models_tested": 8,
+        "live_calls": 16,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Claude Sonnet 5.5",
+            "group": "group_a",
+            "score_norm": 62.75,
+            "avg_latency_ms": 32196
+          },
+          {
+            "rank": 2,
+            "model_id": "Claude Opus 5.5",
+            "group": "group_a",
+            "score_norm": 62.75,
+            "avg_latency_ms": 38216
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 62.75,
+            "avg_latency_ms": 39640
+          }
+        ]
+      },
+      {
+        "game_id": "h5-03",
+        "title_zh": "坦克大战",
+        "source": "h5_c2",
+        "category": "shooter",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Hydrogen",
+        "winner_score_norm": 65,
+        "models_tested": 8,
+        "live_calls": 16,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 65,
+            "avg_latency_ms": 33906
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 63.66,
+            "avg_latency_ms": 19404
+          },
+          {
+            "rank": 3,
+            "model_id": "Claude Sonnet 5.5",
+            "group": "group_a",
+            "score_norm": 56.28,
+            "avg_latency_ms": 21287
+          }
+        ]
+      },
+      {
+        "game_id": "h5-04",
+        "title_zh": "木乃伊糖果",
+        "source": "h5_c2",
+        "category": "match3",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-Helium",
+        "winner_score_norm": 55.5,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 55.5,
+            "avg_latency_ms": 31971
+          },
+          {
+            "rank": 2,
+            "model_id": "Orchestrator-Neon",
+            "group": "group_b",
+            "score_norm": 55.5,
+            "avg_latency_ms": 42323
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 55.5,
+            "avg_latency_ms": 51393
+          }
+        ]
+      },
+      {
+        "game_id": "h5-08",
+        "title_zh": "水暖工",
+        "source": "h5_c2",
+        "category": "puzzle",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Carbon",
+        "winner_score_norm": 59.58,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 59.58,
+            "avg_latency_ms": 23429
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 59.58,
+            "avg_latency_ms": 23928
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 59.58,
+            "avg_latency_ms": 26561
+          }
+        ]
+      },
+      {
+        "game_id": "h5-09",
+        "title_zh": "黄金矿工",
+        "source": "h5_c2",
+        "category": "arcade",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Hydrogen",
+        "winner_score_norm": 56.5,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 56.5,
+            "avg_latency_ms": 32559
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 56.5,
+            "avg_latency_ms": 43439
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 56.5,
+            "avg_latency_ms": 43945
+          }
+        ]
+      },
+      {
+        "game_id": "h5-15",
+        "title_zh": "忍者冒险小游戏",
+        "source": "h5_c2",
+        "category": "arcade",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Carbon",
+        "winner_score_norm": 64.75,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 64.75,
+            "avg_latency_ms": 22151
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 64.75,
+            "avg_latency_ms": 22273
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 64.75,
+            "avg_latency_ms": 24617
+          }
+        ]
+      },
+      {
+        "game_id": "h5-24",
+        "title_zh": "交通赛车",
+        "source": "h5_c2",
+        "category": "action",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Carbon",
+        "winner_score_norm": 66.25,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 66.25,
+            "avg_latency_ms": 20639
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 66.25,
+            "avg_latency_ms": 21951
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 59.5,
+            "avg_latency_ms": 25339
+          }
+        ]
+      },
+      {
+        "game_id": "h5-38",
+        "title_zh": "泡泡教授",
+        "source": "h5_c2",
+        "category": "match3",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Neon",
+        "winner_score_norm": 69.03,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 69.03,
+            "avg_latency_ms": 24305
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 68.88,
+            "avg_latency_ms": 20775
+          },
+          {
+            "rank": 3,
+            "model_id": "Orchestrator-Carbon",
+            "group": "group_b",
+            "score_norm": 68.88,
+            "avg_latency_ms": 25812
+          }
+        ]
+      },
+      {
+        "game_id": "h5-43",
+        "title_zh": "快骰子",
+        "source": "h5_c2",
+        "category": "puzzle",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Carbon",
+        "winner_score_norm": 61.53,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 61.53,
+            "avg_latency_ms": 47540
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 50.41,
+            "avg_latency_ms": 24726
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 50.41,
+            "avg_latency_ms": 27028
+          }
+        ]
+      },
+      {
+        "game_id": "h5-54",
+        "title_zh": "机器人X",
+        "source": "h5_c2",
+        "category": "action",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Hydrogen",
+        "winner_score_norm": 65,
+        "models_tested": 6,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 65,
+            "avg_latency_ms": 19519
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 65,
+            "avg_latency_ms": 21582
+          },
+          {
+            "rank": 3,
+            "model_id": "Orchestrator-Carbon",
+            "group": "group_b",
+            "score_norm": 64.59,
+            "avg_latency_ms": 38424
+          }
+        ]
+      },
+      {
+        "game_id": "nas-cross-sy80-50",
+        "title_zh": "疯狂打企鹅",
+        "source": "vault_nas",
+        "category": "physics",
+        "seed": 2026122604,
+        "winner_model_id": "Claude Opus 5.5",
+        "winner_score_norm": 56,
+        "models_tested": 8,
+        "live_calls": 16,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Claude Opus 5.5",
+            "group": "group_a",
+            "score_norm": 56,
+            "avg_latency_ms": 22233
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Hydrogen",
+            "group": "group_b",
+            "score_norm": 56,
+            "avg_latency_ms": 24299
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 56,
+            "avg_latency_ms": 25092
+          }
+        ]
+      },
+      {
+        "game_id": "nas-s431-100c",
+        "title_zh": "是男人就下100层",
+        "source": "vault_nas",
+        "category": "action",
+        "seed": 2026122604,
+        "winner_model_id": "Claude Sonnet 5.5",
+        "winner_score_norm": 55,
+        "models_tested": 8,
+        "live_calls": 13,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Claude Sonnet 5.5",
+            "group": "group_a",
+            "score_norm": 55,
+            "avg_latency_ms": 34701
+          },
+          {
+            "rank": 2,
+            "model_id": "Orchestrator-Carbon",
+            "group": "group_b",
+            "score_norm": 55,
+            "avg_latency_ms": 51026
+          },
+          {
+            "rank": 3,
+            "model_id": "Orchestrator-Neon",
+            "group": "group_b",
+            "score_norm": 54.86,
+            "avg_latency_ms": 62852
+          }
+        ]
+      },
+      {
+        "game_id": "nas-s431-1942",
+        "title_zh": "空战1942",
+        "source": "vault_nas",
+        "category": "shooter",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-Helium",
+        "winner_score_norm": 52,
+        "models_tested": 8,
+        "live_calls": 16,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 52,
+            "avg_latency_ms": 43490
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 52,
+            "avg_latency_ms": 47340
+          },
+          {
+            "rank": 3,
+            "model_id": "Claude Opus 5.5",
+            "group": "group_a",
+            "score_norm": 52,
+            "avg_latency_ms": 52474
+          }
+        ]
+      },
+      {
+        "game_id": "nas-s431-xjmt",
+        "title_zh": "星际摩托",
+        "source": "vault_nas",
+        "category": "racing",
+        "seed": 2026122604,
+        "winner_model_id": "Gemini-4-Carbon",
+        "winner_score_norm": 59.96,
+        "models_tested": 8,
+        "live_calls": 12,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Gemini-4-Carbon",
+            "group": "group_a",
+            "score_norm": 59.96,
+            "avg_latency_ms": 25972
+          },
+          {
+            "rank": 2,
+            "model_id": "Claude Sonnet 5.5",
+            "group": "group_a",
+            "score_norm": 52,
+            "avg_latency_ms": 20172
+          },
+          {
+            "rank": 3,
+            "model_id": "Claude Opus 5.5",
+            "group": "group_a",
+            "score_norm": 52,
+            "avg_latency_ms": 30867
+          }
+        ]
+      },
+      {
+        "game_id": "nas-sy80-25",
+        "title_zh": "2048方块版",
+        "source": "vault_nas",
+        "category": "puzzle",
+        "seed": 2026122604,
+        "winner_model_id": "Orchestrator-Carbon",
+        "winner_score_norm": 62.43,
+        "models_tested": 8,
+        "live_calls": 14,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Orchestrator-Carbon",
+            "group": "group_b",
+            "score_norm": 62.43,
+            "avg_latency_ms": 50398
+          },
+          {
+            "rank": 2,
+            "model_id": "Orchestrator-Neon",
+            "group": "group_b",
+            "score_norm": 62.43,
+            "avg_latency_ms": 52445
+          },
+          {
+            "rank": 3,
+            "model_id": "Gemini-4-Neon",
+            "group": "group_a",
+            "score_norm": 50.43,
+            "avg_latency_ms": 26188
+          }
+        ]
+      },
+      {
+        "game_id": "nas-sy80-45",
+        "title_zh": "锅打灰太狼",
+        "source": "vault_nas",
+        "category": "arcade",
+        "seed": 2026122604,
+        "winner_model_id": "Claude Sonnet 5.5",
+        "winner_score_norm": 49.24,
+        "models_tested": 8,
+        "live_calls": 15,
+        "verified_live": true,
+        "podium_top3": [
+          {
+            "rank": 1,
+            "model_id": "Claude Sonnet 5.5",
+            "group": "group_a",
+            "score_norm": 49.24,
+            "avg_latency_ms": 19982
+          },
+          {
+            "rank": 2,
+            "model_id": "Gemini-Helium",
+            "group": "group_b",
+            "score_norm": 49.24,
+            "avg_latency_ms": 26673
+          },
+          {
+            "rank": 3,
+            "model_id": "Claude Opus 5.5",
+            "group": "group_a",
+            "score_norm": 49.24,
+            "avg_latency_ms": 39337
+          }
+        ]
+      }
+    ]
+  },
+  "agy_full_sweep_summary": {
+    "schema": "motionarena.agy_sweep_summary.v1",
+    "generated_at": "2026-12-26T16:59:34.762Z",
+    "stage": "wave2_partial",
+    "billing_channel": "dual_ultra_subscription_zero_api_cost",
+    "api_cost_usd": 0,
+    "coverage": {
+      "tier_s_total": 32,
+      "tier_s_group_a": 24,
+      "tier_s_group_b": 32,
+      "tier_s_cross_finals": 5,
+      "tier_s_complete_all_stages": 5,
+      "ood20_total": 20,
+      "ood20_covered": 16,
+      "grand_total_games_covered": 48,
+      "by_bucket": {
+        "node9": {
+          "total": 9,
+          "group_a": 5,
+          "group_b": 9,
+          "cross_finals": 0
+        },
+        "pve6": {
+          "total": 6,
+          "group_a": 4,
+          "group_b": 6,
+          "cross_finals": 2
+        },
+        "native6": {
+          "total": 6,
+          "group_a": 6,
+          "group_b": 6,
+          "cross_finals": 3
+        },
+        "vault11": {
+          "total": 11,
+          "group_a": 9,
+          "group_b": 11,
+          "cross_finals": 0
+        },
+        "ood20": {
+          "total": 20,
+          "ood_all8": 16
+        }
+      }
+    },
+    "totals": {
+      "live_matches": 77,
+      "live_calls": 1071,
+      "tokens_in": 432827,
+      "tokens_out": 48715,
+      "tokens_total": 481542,
+      "api_cost_usd": 0
+    },
+    "tier_s_8model_glicko2": [
+      {
+        "model_id": "Claude Opus 5.5",
+        "provider": "Anthropic",
+        "group": "group_a",
+        "rating": 1575.76,
+        "rd": 55.07,
+        "vol": 0.060043,
+        "conservative_rating": 1465.62,
+        "ci_95": [
+          1467.82,
+          1683.7
+        ],
+        "matches_played": 27,
+        "pairwise_comparisons": 81,
+        "wins": 16,
+        "draws": 3,
+        "losses": 8,
+        "win_rate": 0.5926,
+        "group_wins": 8,
+        "cross_finals_appearances": 3,
+        "cross_finals_championships": 0,
+        "overall_championships": 4,
+        "avg_score_norm": 73.72,
+        "valid_action_rate": 0.9896,
+        "avg_latency_ms": 38495,
+        "tokens_in": 37464,
+        "tokens_out": 4357,
+        "total_tokens": 41821,
+        "by_bucket_avg_score": {
+          "node9": 47.06,
+          "pve6": 67.75,
+          "native6": 79.24,
+          "vault11": 86.94
+        },
+        "rank": 1
+      },
+      {
+        "model_id": "Gemini-4-Neon",
+        "provider": "Google",
+        "group": "group_a",
+        "rating": 1554.53,
+        "rd": 56.72,
+        "vol": 0.059982,
+        "conservative_rating": 1441.09,
+        "ci_95": [
+          1443.36,
+          1665.7
+        ],
+        "matches_played": 26,
+        "pairwise_comparisons": 78,
+        "wins": 13,
+        "draws": 5,
+        "losses": 8,
+        "win_rate": 0.5,
+        "group_wins": 6,
+        "cross_finals_appearances": 2,
+        "cross_finals_championships": 1,
+        "overall_championships": 3,
+        "avg_score_norm": 71.68,
+        "valid_action_rate": 0.8387,
+        "avg_latency_ms": 29759,
+        "tokens_in": 30438,
+        "tokens_out": 3574,
+        "total_tokens": 34012,
+        "by_bucket_avg_score": {
+          "node9": 56.66,
+          "pve6": 71.3,
+          "native6": 72.85,
+          "vault11": 79.33
+        },
+        "rank": 2
+      },
+      {
+        "model_id": "Orchestrator-Neon",
+        "provider": "Google",
+        "group": "group_b",
+        "rating": 1539.52,
+        "rd": 50.29,
+        "vol": 0.059981,
+        "conservative_rating": 1438.94,
+        "ci_95": [
+          1440.95,
+          1638.09
+        ],
+        "matches_played": 34,
+        "pairwise_comparisons": 102,
+        "wins": 15,
+        "draws": 6,
+        "losses": 13,
+        "win_rate": 0.4412,
+        "group_wins": 9,
+        "cross_finals_appearances": 2,
+        "cross_finals_championships": 1,
+        "overall_championships": 5,
+        "avg_score_norm": 72.42,
+        "valid_action_rate": 0.9496,
+        "avg_latency_ms": 52691,
+        "tokens_in": 43011,
+        "tokens_out": 6048,
+        "total_tokens": 49059,
+        "by_bucket_avg_score": {
+          "node9": 57.94,
+          "pve6": 77.68,
+          "native6": 67.12,
+          "vault11": 84.28
+        },
+        "rank": 3
+      },
+      {
+        "model_id": "Gemini-Helium",
+        "provider": "Google",
+        "group": "group_b",
+        "rating": 1513.75,
+        "rd": 47.64,
+        "vol": 0.059983,
+        "conservative_rating": 1418.47,
+        "ci_95": [
+          1420.38,
+          1607.12
+        ],
+        "matches_played": 36,
+        "pairwise_comparisons": 108,
+        "wins": 18,
+        "draws": 7,
+        "losses": 11,
+        "win_rate": 0.5,
+        "group_wins": 10,
+        "cross_finals_appearances": 4,
+        "cross_finals_championships": 2,
+        "overall_championships": 7,
+        "avg_score_norm": 70.59,
+        "valid_action_rate": 0.9528,
+        "avg_latency_ms": 31018,
+        "tokens_in": 47433,
+        "tokens_out": 5905,
+        "total_tokens": 53338,
+        "by_bucket_avg_score": {
+          "node9": 51.6,
+          "pve6": 62.06,
+          "native6": 75.95,
+          "vault11": 88.44
+        },
+        "rank": 4
+      },
+      {
+        "model_id": "Claude Sonnet 5.5",
+        "provider": "Anthropic",
+        "group": "group_a",
+        "rating": 1510.36,
+        "rd": 54.63,
+        "vol": 0.06001,
+        "conservative_rating": 1401.1,
+        "ci_95": [
+          1403.29,
+          1617.43
+        ],
+        "matches_played": 27,
+        "pairwise_comparisons": 81,
+        "wins": 11,
+        "draws": 3,
+        "losses": 13,
+        "win_rate": 0.4074,
+        "group_wins": 5,
+        "cross_finals_appearances": 3,
+        "cross_finals_championships": 1,
+        "overall_championships": 3,
+        "avg_score_norm": 69.76,
+        "valid_action_rate": 0.9896,
+        "avg_latency_ms": 37353,
+        "tokens_in": 37062,
+        "tokens_out": 6519,
+        "total_tokens": 43581,
+        "by_bucket_avg_score": {
+          "node9": 43.43,
+          "pve6": 66.48,
+          "native6": 84.38,
+          "vault11": 73.21
+        },
+        "rank": 5
+      },
+      {
+        "model_id": "Orchestrator-Carbon",
+        "provider": "Google",
+        "group": "group_b",
+        "rating": 1474.2,
+        "rd": 48.98,
+        "vol": 0.059987,
+        "conservative_rating": 1376.24,
+        "ci_95": [
+          1378.2,
+          1570.2
+        ],
+        "matches_played": 35,
+        "pairwise_comparisons": 105,
+        "wins": 12,
+        "draws": 8,
+        "losses": 15,
+        "win_rate": 0.3429,
+        "group_wins": 6,
+        "cross_finals_appearances": 3,
+        "cross_finals_championships": 0,
+        "overall_championships": 4,
+        "avg_score_norm": 65.79,
+        "valid_action_rate": 0.8833,
+        "avg_latency_ms": 49969,
+        "tokens_in": 41817,
+        "tokens_out": 5623,
+        "total_tokens": 47440,
+        "by_bucket_avg_score": {
+          "node9": 45.72,
+          "pve6": 50.69,
+          "native6": 80.32,
+          "vault11": 81.26
+        },
+        "rank": 6
+      },
+      {
+        "model_id": "Gemini-4-Hydrogen",
+        "provider": "Google",
+        "group": "group_b",
+        "rating": 1455.08,
+        "rd": 51.79,
+        "vol": 0.059999,
+        "conservative_rating": 1351.5,
+        "ci_95": [
+          1353.57,
+          1556.59
+        ],
+        "matches_played": 33,
+        "pairwise_comparisons": 99,
+        "wins": 12,
+        "draws": 5,
+        "losses": 16,
+        "win_rate": 0.3636,
+        "group_wins": 7,
+        "cross_finals_appearances": 1,
+        "cross_finals_championships": 0,
+        "overall_championships": 5,
+        "avg_score_norm": 67.63,
+        "valid_action_rate": 0.8509,
+        "avg_latency_ms": 27588,
+        "tokens_in": 36184,
+        "tokens_out": 4327,
+        "total_tokens": 40511,
+        "by_bucket_avg_score": {
+          "node9": 47.39,
+          "pve6": 66.53,
+          "native6": 72.18,
+          "vault11": 81.89
+        },
+        "rank": 7
+      },
+      {
+        "model_id": "Gemini-4-Carbon",
+        "provider": "Google",
+        "group": "group_a",
+        "rating": 1382.82,
+        "rd": 57.27,
+        "vol": 0.060014,
+        "conservative_rating": 1268.28,
+        "ci_95": [
+          1270.57,
+          1495.07
+        ],
+        "matches_played": 26,
+        "pairwise_comparisons": 78,
+        "wins": 8,
+        "draws": 3,
+        "losses": 15,
+        "win_rate": 0.3077,
+        "group_wins": 5,
+        "cross_finals_appearances": 2,
+        "cross_finals_championships": 0,
+        "overall_championships": 1,
+        "avg_score_norm": 60.21,
+        "valid_action_rate": 0.8261,
+        "avg_latency_ms": 29312,
+        "tokens_in": 29902,
+        "tokens_out": 3819,
+        "total_tokens": 33721,
+        "by_bucket_avg_score": {
+          "node9": 37.96,
+          "pve6": 53.55,
+          "native6": 69.97,
+          "vault11": 68.68
+        },
+        "rank": 8
+      }
+    ],
+    "group_comparison": {
+      "group_a_finals_wins": 2,
+      "group_b_finals_wins": 3,
+      "group_a_avg_score_norm": 68.84,
+      "group_b_avg_score_norm": 69.11
+    },
+    "privacy_audit": {
+      "privacy_clean": true,
+      "forbidden_nicknames_found": 0,
+      "quarantined_games_present": 0
+    }
+  }
 };

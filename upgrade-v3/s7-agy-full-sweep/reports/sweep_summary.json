@@ -1,0 +1,470 @@
+{
+  "schema": "motionarena.agy_sweep_summary.v1",
+  "generated_at": "2026-12-26T16:59:34.762Z",
+  "stage": "wave2_partial",
+  "billing_channel": "dual_ultra_subscription_zero_api_cost",
+  "api_cost_usd": 0,
+  "coverage": {
+    "tier_s_total": 32,
+    "tier_s_group_a": 24,
+    "tier_s_group_b": 32,
+    "tier_s_cross_finals": 5,
+    "tier_s_complete_all_stages": 5,
+    "ood20_total": 20,
+    "ood20_covered": 16,
+    "grand_total_games_covered": 48,
+    "by_bucket": {
+      "node9": {
+        "total": 9,
+        "group_a": 5,
+        "group_b": 9,
+        "cross_finals": 0
+      },
+      "pve6": {
+        "total": 6,
+        "group_a": 4,
+        "group_b": 6,
+        "cross_finals": 2
+      },
+      "native6": {
+        "total": 6,
+        "group_a": 6,
+        "group_b": 6,
+        "cross_finals": 3
+      },
+      "vault11": {
+        "total": 11,
+        "group_a": 9,
+        "group_b": 11,
+        "cross_finals": 0
+      },
+      "ood20": {
+        "total": 20,
+        "ood_all8": 16
+      }
+    }
+  },
+  "totals": {
+    "live_matches": 77,
+    "live_calls": 1071,
+    "tokens_in": 432827,
+    "tokens_out": 48715,
+    "tokens_total": 481542,
+    "api_cost_usd": 0
+  },
+  "tier_s_8model_glicko2": [
+    {
+      "model_id": "Claude Opus 5.5",
+      "provider": "Anthropic",
+      "group": "group_a",
+      "rating": 1575.76,
+      "rd": 55.07,
+      "vol": 0.060043,
+      "conservative_rating": 1465.62,
+      "ci_95": [
+        1467.82,
+        1683.7
+      ],
+      "matches_played": 27,
+      "pairwise_comparisons": 81,
+      "wins": 16,
+      "draws": 3,
+      "losses": 8,
+      "win_rate": 0.5926,
+      "group_wins": 8,
+      "cross_finals_appearances": 3,
+      "cross_finals_championships": 0,
+      "overall_championships": 4,
+      "avg_score_norm": 73.72,
+      "valid_action_rate": 0.9896,
+      "avg_latency_ms": 38495,
+      "tokens_in": 37464,
+      "tokens_out": 4357,
+      "total_tokens": 41821,
+      "by_bucket_avg_score": {
+        "node9": 47.06,
+        "pve6": 67.75,
+        "native6": 79.24,
+        "vault11": 86.94
+      },
+      "rank": 1
+    },
+    {
+      "model_id": "Gemini-4-Neon",
+      "provider": "Google",
+      "group": "group_a",
+      "rating": 1554.53,
+      "rd": 56.72,
+      "vol": 0.059982,
+      "conservative_rating": 1441.09,
+      "ci_95": [
+        1443.36,
+        1665.7
+      ],
+      "matches_played": 26,
+      "pairwise_comparisons": 78,
+      "wins": 13,
+      "draws": 5,
+      "losses": 8,
+      "win_rate": 0.5,
+      "group_wins": 6,
+      "cross_finals_appearances": 2,
+      "cross_finals_championships": 1,
+      "overall_championships": 3,
+      "avg_score_norm": 71.68,
+      "valid_action_rate": 0.8387,
+      "avg_latency_ms": 29759,
+      "tokens_in": 30438,
+      "tokens_out": 3574,
+      "total_tokens": 34012,
+      "by_bucket_avg_score": {
+        "node9": 56.66,
+        "pve6": 71.3,
+        "native6": 72.85,
+        "vault11": 79.33
+      },
+      "rank": 2
+    },
+    {
+      "model_id": "Orchestrator-Neon",
+      "provider": "Google",
+      "group": "group_b",
+      "rating": 1539.52,
+      "rd": 50.29,
+      "vol": 0.059981,
+      "conservative_rating": 1438.94,
+      "ci_95": [
+        1440.95,
+        1638.09
+      ],
+      "matches_played": 34,
+      "pairwise_comparisons": 102,
+      "wins": 15,
+      "draws": 6,
+      "losses": 13,
+      "win_rate": 0.4412,
+      "group_wins": 9,
+      "cross_finals_appearances": 2,
+      "cross_finals_championships": 1,
+      "overall_championships": 5,
+      "avg_score_norm": 72.42,
+      "valid_action_rate": 0.9496,
+      "avg_latency_ms": 52691,
+      "tokens_in": 43011,
+      "tokens_out": 6048,
+      "total_tokens": 49059,
+      "by_bucket_avg_score": {
+        "node9": 57.94,
+        "pve6": 77.68,
+        "native6": 67.12,
+        "vault11": 84.28
+      },
+      "rank": 3
+    },
+    {
+      "model_id": "Gemini-Helium",
+      "provider": "Google",
+      "group": "group_b",
+      "rating": 1513.75,
+      "rd": 47.64,
+      "vol": 0.059983,
+      "conservative_rating": 1418.47,
+      "ci_95": [
+        1420.38,
+        1607.12
+      ],
+      "matches_played": 36,
+      "pairwise_comparisons": 108,
+      "wins": 18,
+      "draws": 7,
+      "losses": 11,
+      "win_rate": 0.5,
+      "group_wins": 10,
+      "cross_finals_appearances": 4,
+      "cross_finals_championships": 2,
+      "overall_championships": 7,
+      "avg_score_norm": 70.59,
+      "valid_action_rate": 0.9528,
+      "avg_latency_ms": 31018,
+      "tokens_in": 47433,
+      "tokens_out": 5905,
+      "total_tokens": 53338,
+      "by_bucket_avg_score": {
+        "node9": 51.6,
+        "pve6": 62.06,
+        "native6": 75.95,
+        "vault11": 88.44
+      },
+      "rank": 4
+    },
+    {
+      "model_id": "Claude Sonnet 5.5",
+      "provider": "Anthropic",
+      "group": "group_a",
+      "rating": 1510.36,
+      "rd": 54.63,
+      "vol": 0.06001,
+      "conservative_rating": 1401.1,
+      "ci_95": [
+        1403.29,
+        1617.43
+      ],
+      "matches_played": 27,
+      "pairwise_comparisons": 81,
+      "wins": 11,
+      "draws": 3,
+      "losses": 13,
+      "win_rate": 0.4074,
+      "group_wins": 5,
+      "cross_finals_appearances": 3,
+      "cross_finals_championships": 1,
+      "overall_championships": 3,
+      "avg_score_norm": 69.76,
+      "valid_action_rate": 0.9896,
+      "avg_latency_ms": 37353,
+      "tokens_in": 37062,
+      "tokens_out": 6519,
+      "total_tokens": 43581,
+      "by_bucket_avg_score": {
+        "node9": 43.43,
+        "pve6": 66.48,
+        "native6": 84.38,
+        "vault11": 73.21
+      },
+      "rank": 5
+    },
+    {
+      "model_id": "Orchestrator-Carbon",
+      "provider": "Google",
+      "group": "group_b",
+      "rating": 1474.2,
+      "rd": 48.98,
+      "vol": 0.059987,
+      "conservative_rating": 1376.24,
+      "ci_95": [
+        1378.2,
+        1570.2
+      ],
+      "matches_played": 35,
+      "pairwise_comparisons": 105,
+      "wins": 12,
+      "draws": 8,
+      "losses": 15,
+      "win_rate": 0.3429,
+      "group_wins": 6,
+      "cross_finals_appearances": 3,
+      "cross_finals_championships": 0,
+      "overall_championships": 4,
+      "avg_score_norm": 65.79,
+      "valid_action_rate": 0.8833,
+      "avg_latency_ms": 49969,
+      "tokens_in": 41817,
+      "tokens_out": 5623,
+      "total_tokens": 47440,
+      "by_bucket_avg_score": {
+        "node9": 45.72,
+        "pve6": 50.69,
+        "native6": 80.32,
+        "vault11": 81.26
+      },
+      "rank": 6
+    },
+    {
+      "model_id": "Gemini-4-Hydrogen",
+      "provider": "Google",
+      "group": "group_b",
+      "rating": 1455.08,
+      "rd": 51.79,
+      "vol": 0.059999,
+      "conservative_rating": 1351.5,
+      "ci_95": [
+        1353.57,
+        1556.59
+      ],
+      "matches_played": 33,
+      "pairwise_comparisons": 99,
+      "wins": 12,
+      "draws": 5,
+      "losses": 16,
+      "win_rate": 0.3636,
+      "group_wins": 7,
+      "cross_finals_appearances": 1,
+      "cross_finals_championships": 0,
+      "overall_championships": 5,
+      "avg_score_norm": 67.63,
+      "valid_action_rate": 0.8509,
+      "avg_latency_ms": 27588,
+      "tokens_in": 36184,
+      "tokens_out": 4327,
+      "total_tokens": 40511,
+      "by_bucket_avg_score": {
+        "node9": 47.39,
+        "pve6": 66.53,
+        "native6": 72.18,
+        "vault11": 81.89
+      },
+      "rank": 7
+    },
+    {
+      "model_id": "Gemini-4-Carbon",
+      "provider": "Google",
+      "group": "group_a",
+      "rating": 1382.82,
+      "rd": 57.27,
+      "vol": 0.060014,
+      "conservative_rating": 1268.28,
+      "ci_95": [
+        1270.57,
+        1495.07
+      ],
+      "matches_played": 26,
+      "pairwise_comparisons": 78,
+      "wins": 8,
+      "draws": 3,
+      "losses": 15,
+      "win_rate": 0.3077,
+      "group_wins": 5,
+      "cross_finals_appearances": 2,
+      "cross_finals_championships": 0,
+      "overall_championships": 1,
+      "avg_score_norm": 60.21,
+      "valid_action_rate": 0.8261,
+      "avg_latency_ms": 29312,
+      "tokens_in": 29902,
+      "tokens_out": 3819,
+      "total_tokens": 33721,
+      "by_bucket_avg_score": {
+        "node9": 37.96,
+        "pve6": 53.55,
+        "native6": 69.97,
+        "vault11": 68.68
+      },
+      "rank": 8
+    }
+  ],
+  "group_comparison": {
+    "group_a_finals_wins": 2,
+    "group_b_finals_wins": 3,
+    "group_a_avg_score_norm": 68.84,
+    "group_b_avg_score_norm": 69.11
+  },
+  "privacy_audit": {
+    "privacy_clean": true,
+    "forbidden_nicknames_found": 0,
+    "quarantined_games_present": 0
+  },
+  "trace_files_read": [
+    "native6_wave1_groupA.jsonl",
+    "native6_wave2_finals_shardA.jsonl",
+    "native6_wave2_finals_shardB.jsonl",
+    "native6_wave2_finals_shardC.jsonl",
+    "native6_wave2_groupB_shardA.jsonl",
+    "native6_wave2_groupB_shardB.jsonl",
+    "native6_wave2_groupB_shardC.jsonl",
+    "node9_wave1_groupA.jsonl",
+    "node9_wave2_groupB_shardA.jsonl",
+    "node9_wave2_groupB_shardB.jsonl",
+    "node9_wave2_groupB_shardC.jsonl",
+    "ood20_wave3_c2.jsonl",
+    "ood20_wave3_nas_shardA.jsonl",
+    "ood20_wave3_nas_shardB.jsonl",
+    "ood20_wave3_nas_shardC.jsonl",
+    "ood20_wave3_nas_shardD.jsonl",
+    "pve6_wave1_groupA.jsonl",
+    "pve6_wave2_finals_shardA.jsonl",
+    "pve6_wave2_finals_shardC.jsonl",
+    "pve6_wave2_groupB_shardA.jsonl",
+    "pve6_wave2_groupB_shardB.jsonl",
+    "pve6_wave2_groupB_shardC.jsonl",
+    "vault11_wave1_groupA.jsonl",
+    "vault11_wave2_groupB_shardA.jsonl",
+    "vault11_wave2_groupB_shardB.jsonl",
+    "vault11_wave2_groupB_shardC.jsonl",
+    "vault11_wave2_groupB_shardD.jsonl"
+  ],
+  "duplicate_keys_replaced": 0,
+  "skipped_records_count": 0,
+  "missing": {
+    "tier_s_group_a": [
+      "botstudio-sealed-bid",
+      "botstudio-doudizhu",
+      "botstudio-zuma",
+      "botstudio-tank-code-as-policy",
+      "pve_debate",
+      "pve_xmas_gift",
+      "p80-65-xiangqi",
+      "waky-musket-brawl"
+    ],
+    "tier_s_group_b": [],
+    "tier_s_cross_finals": [
+      "botstudio-caravan",
+      "botstudio-rails",
+      "botstudio-tycoon",
+      "botstudio-lantern-watch",
+      "botstudio-mahjong",
+      "botstudio-sealed-bid",
+      "botstudio-doudizhu",
+      "botstudio-zuma",
+      "botstudio-tank-code-as-policy",
+      "pve_gomoku",
+      "pve_debate",
+      "pve_xmas_gift",
+      "pve_magic_tower",
+      "native-red-alert-rts",
+      "native-outdoor-br",
+      "native-urban-purge",
+      "wakr-ra2-gonghui",
+      "p80-04-pvz",
+      "p80-52-tank",
+      "p80-02-bunengsi",
+      "p80-59-shenjingmao",
+      "p80-58-3dboxing",
+      "p80-63-squishybird",
+      "p431-cjmla",
+      "p431-cutfruit",
+      "p80-65-xiangqi",
+      "waky-musket-brawl"
+    ],
+    "ood20": [
+      "nas-s431-demoncastle",
+      "nas-cross-sy80-40",
+      "nas-s431-maxarea",
+      "nas-s431-blackjack"
+    ]
+  },
+  "ood20_summary": {
+    "games_covered": 16,
+    "games_total": 20,
+    "models_tested": 8,
+    "total_live_calls": 214,
+    "total_tokens": 138059,
+    "top3_models": [
+      {
+        "rank": 1,
+        "model_id": "Gemini-4-Carbon",
+        "ood_glicko2_rating": 1530.27,
+        "avg_score_norm": 57.23
+      },
+      {
+        "rank": 2,
+        "model_id": "Orchestrator-Carbon",
+        "ood_glicko2_rating": 1522.62,
+        "avg_score_norm": 57.2
+      },
+      {
+        "rank": 3,
+        "model_id": "Gemini-4-Neon",
+        "ood_glicko2_rating": 1502.48,
+        "avg_score_norm": 56.33
+      }
+    ]
+  },
+  "unified_board_summary": {
+    "total_models": 14,
+    "verified_models_count": 10,
+    "max_verified_rd": 36.21,
+    "total_live_calls": 1713,
+    "total_tokens": 911912,
+    "total_usd_est": 0.433837
+  }
+}
