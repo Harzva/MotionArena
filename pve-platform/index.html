@@ -37,14 +37,17 @@
       --danger-bg: #FEF2F2;
       --danger-ink: #B42318;
       --focus-ring: #2563EB;
-      --board-bg: #F4EFE6;
-      --board-line: #AFA799;
-      --board-hover: rgba(25, 28, 29, 0.12);
+      --board-bg: #E7C587;
+      --board-grain: #D9B06B;
+      --board-border: #B68B4C;
+      --board-line: #5E4524;
+      --board-coord: #6D4F28;
+      --board-hover: rgba(25, 28, 29, 0.14);
       --stone-human: #191C1D;
-      --stone-human-ring: #191C1D;
+      --stone-human-ring: #0F1112;
       --stone-ai: #FFFFFF;
       --stone-ai-ring: #767A80;
-      --stone-last: #D94826;
+      --stone-last: #EF4444;
       --vote-human: #2563EB;
       --vote-ai: #C27803;
       --backdrop: rgba(17, 19, 21, 0.52);
@@ -80,14 +83,17 @@
       --danger-bg: #2F1719;
       --danger-ink: #F97066;
       --focus-ring: #82B6FF;
-      --board-bg: #1E2126;
-      --board-line: #4C5361;
-      --board-hover: rgba(242, 244, 247, 0.14);
+      --board-bg: #3D2F20;
+      --board-grain: #322518;
+      --board-border: #6E563B;
+      --board-line: #A08460;
+      --board-coord: #C7AD89;
+      --board-hover: rgba(242, 244, 247, 0.16);
       --stone-human: #12151A;
       --stone-human-ring: #6E7785;
       --stone-ai: #F2F4F7;
       --stone-ai-ring: #98A2B3;
-      --stone-last: #F97066;
+      --stone-last: #F87171;
       --vote-human: #5B9BFF;
       --vote-ai: #E6A13B;
       --backdrop: rgba(8, 10, 12, 0.72);
@@ -861,10 +867,10 @@
     }
 
     .gomoku-frame {
-      width: min(100%, 396px);
+      width: min(100%, 408px);
       background-color: var(--board-bg);
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px 12px 12px 10px;
     }
 
     .gomoku-col-labels {
@@ -873,8 +879,8 @@
       margin-bottom: 4px;
       text-align: center;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: var(--board-coord);
     }
 
     .gomoku-body {
@@ -889,8 +895,8 @@
       align-items: center;
       justify-items: center;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: var(--board-coord);
     }
 
     .gomoku-grid-box {
@@ -946,16 +952,367 @@
 
     .stone-human-svg,
     .stone-ai-svg {
-      width: 82%;
-      height: 82%;
+      width: 86%;
+      height: 86%;
       display: block;
+      filter: drop-shadow(0 2px 2.4px rgba(24, 14, 4, 0.36));
+    }
+
+    @keyframes gomokuWinPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.85), 0 0 0 5px rgba(250, 204, 21, 0.32);
+      }
+      50% {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 1), 0 0 0 8px rgba(250, 204, 21, 0.58);
+      }
     }
 
     .gomoku-cell.is-win {
-      background-color: var(--official-bg);
+      background-color: rgba(250, 204, 21, 0.28);
+      animation: gomokuWinPulse 1.4s ease-in-out infinite;
+    }
+
+    .gomoku-heat-badge {
+      width: 58%;
+      height: 58%;
+      border-radius: 50%;
+      outline: 1.5px dashed var(--focus-ring);
+      outline-offset: -1px;
+      background-color: rgba(37, 99, 235, 0.14);
+      color: var(--focus-ring);
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .gomoku-heat-badge.is-top1 {
+      outline-color: var(--stone-last);
+      background-color: rgba(239, 68, 68, 0.16);
+      color: var(--danger-ink);
+    }
+
+    .gomoku-candidates-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      margin: 10px 0 8px;
+    }
+
+    .gomoku-cand-card {
+      background-color: var(--bg-page);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .gomoku-cand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .gomoku-cand-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 3px;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .gomoku-cand-fill {
+      height: 100%;
+      border-radius: 3px;
+      background-color: var(--focus-ring);
+    }
+
+    .gomoku-cand-fill.is-top1 {
+      background-color: var(--stone-last);
+    }
+
+    .gomoku-cand-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* ── Game 2: Prisoner's Dilemma ── */
+    @keyframes sparkFlash {
+      0% { transform: scale(0.98); }
+      40% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    .gt-spark-banner {
+      padding: 8px 11px;
+      border-radius: 8px;
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      border-left: 3px solid var(--divider);
+    }
+
+    .gt-spark-banner.is-cc {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+      border-left-color: var(--focus-ring);
+      animation: sparkFlash 320ms ease-out;
+    }
+
+    .gt-spark-banner.is-betray {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      border-left-color: var(--stone-last);
+      animation: sparkFlash 320ms ease-out;
+    }
+
+    .gt-spark-banner.is-dd {
+      background-color: var(--official-bg);
+      color: var(--official-ink);
+      border-left-color: var(--fire-accent);
+      animation: sparkFlash 320ms ease-out;
+    }
+
+    .gt-matrix-grid {
+      display: grid;
+      grid-template-columns: 92px repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .gt-matrix-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .gt-matrix-cell {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--divider);
+      border-radius: 8px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .gt-matrix-cell strong {
+      font-size: 13px;
+      color: var(--text-heading);
+    }
+
+    .gt-matrix-cell span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .gt-matrix-cell.is-row-preview {
+      border-color: var(--focus-ring);
+    }
+
+    .gt-matrix-cell.is-hit-cc {
+      background-color: var(--byok-bg);
+      border-color: var(--focus-ring);
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -2px;
+    }
+
+    .gt-matrix-cell.is-hit-dc,
+    .gt-matrix-cell.is-hit-cd {
+      background-color: var(--danger-bg);
+      border-color: var(--stone-last);
+      outline: 2px solid var(--stone-last);
+      outline-offset: -2px;
+    }
+
+    .gt-matrix-cell.is-hit-dd {
+      background-color: var(--official-bg);
+      border-color: var(--fire-accent);
+      outline: 2px solid var(--fire-accent);
+      outline-offset: -2px;
+    }
+
+    .gt-diff-wrap {
+      background-color: var(--bg-page);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .gt-diff-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .gt-diff-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 5px;
+      background-color: var(--vote-ai);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .gt-diff-human {
+      height: 100%;
+      background-color: var(--vote-human);
+      transition: width 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    /* ── Live Festive Canvas & Tactical Telemetry Strip for Xmas & Blizzard ── */
+    .xmas-ambient-wrap {
+      width: 100%;
+      height: 98px;
+      border-radius: 9px;
+      background-color: var(--bg-page);
+      overflow: hidden;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .xmas-ambient-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pve-telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-page);
+      margin-bottom: 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .pve-telemetry-strip strong {
+      color: var(--text-heading);
+    }
+
+    .pve-step-inspector {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pve-step-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pve-step-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .pve-step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pve-step-pill {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 5px;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .pve-step-pill[aria-pressed="true"] {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
+    }
+
+    .pve-step-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .pve-step-col {
+      background-color: var(--bg-surface);
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .pve-step-reason {
+      font-size: 12px;
+      color: var(--text-heading);
+      background-color: var(--bg-surface);
+      border-left: 3px solid var(--focus-ring);
+      border-radius: 0 6px 6px 0;
+      padding: 6px 9px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .gomoku-candidates-strip,
+      .pve-step-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .gt-matrix-grid {
+        grid-template-columns: 68px repeat(2, minmax(0, 1fr));
+      }
+    }
+
     .payoff-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1411,6 +1768,265 @@
     }
 
     /* ── Game 6: Classic Magic Tower Speedrun (pve_magic_tower) ── */
+    .tower-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      margin-bottom: 8px;
+    }
+
+    .tower-floor-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 7px;
+      background-color: var(--bg-subtle);
+    }
+
+    .tower-floor-tab {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      color: var(--text-muted);
+    }
+
+    .tower-floor-tab[aria-pressed="true"] {
+      background-color: var(--bg-page);
+      color: var(--text-heading);
+    }
+
+    .tower-tool-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tower-sfx-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      color: var(--text-heading);
+    }
+
+    .tower-sfx-btn[aria-pressed="true"] {
+      background-color: var(--byok-bg);
+      color: var(--byok-ink);
+    }
+
+    .tower-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(238px, 0.92fr);
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    .tower-dungeon-box {
+      background-color: #181A22;
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tower-dungeon-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background-color: #12141B;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+
+    .tower-canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      font-size: 11px;
+      color: #CBD5E1;
+      padding: 0 2px;
+    }
+
+    .tower-handbook-panel {
+      background-color: var(--bg-page);
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .tower-handbook-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tower-handbook-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .tower-handbook-formula {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .tower-handbook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tower-monster-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      padding: 6px 7px;
+      border-radius: 7px;
+      background-color: var(--bg-surface);
+    }
+
+    .tower-monster-row.is-cleared {
+      opacity: 0.58;
+    }
+
+    .tower-monster-row.is-boss {
+      background-color: var(--violet-bg);
+    }
+
+    .tower-monster-portrait {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background-color: #161822;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .tower-monster-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tower-monster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tower-monster-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .tower-monster-stats {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .tower-monster-tip {
+      font-size: 10.5px;
+      color: var(--byok-ink);
+      font-weight: 600;
+    }
+
+    .tower-inspector-panel {
+      background-color: var(--bg-page);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tower-inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+    }
+
+    .tower-step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tower-step-pill {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 5px;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .tower-step-pill[aria-pressed="true"] {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
+    }
+
+    .tower-inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+
+    .tower-inspector-col {
+      background-color: var(--bg-surface);
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    .tower-inspector-quote {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-heading);
+      background-color: var(--bg-surface);
+      border-left: 3px solid var(--focus-ring);
+      border-radius: 0 6px 6px 0;
+      padding: 6px 9px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    @media (max-width: 780px) {
+      .tower-stage-grid,
+      .tower-inspector-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     .tower-hud-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2309,8 +2925,11 @@
         <!-- Game 1: Gomoku 9x9 -->
         <div id="stageGomoku" class="game-panel" role="tabpanel" aria-labelledby="gameTabGomoku">
           <div class="panel-meta-row">
-            <span>你执黑（先手） vs AI 执白 · 5 连胜出</span>
-            <span>回合 <strong id="gomokuTurnNum" class="num">0</strong> · 最近落子 <strong id="gomokuLastMove">—</strong></span>
+            <span>你执黑（先手） vs AI 执白 · 5 连胜出 · 榧木纹棋盘</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span>回合 <strong id="gomokuTurnNum" class="num">0</strong> · 最近落子 <strong id="gomokuLastMove">—</strong></span>
+              <button id="gomokuHeatBtn" type="button" class="pve-step-pill" aria-pressed="true" title="开关棋盘 AI 候选热区标记">🎯 候选热区开</button>
+            </span>
           </div>
           <div class="gomoku-shell">
             <div class="gomoku-frame">
@@ -2324,7 +2943,15 @@
                 </div>
                 <div class="gomoku-grid-box">
                   <svg class="gomoku-lines" viewBox="0 0 90 90" aria-hidden="true">
-                    <g stroke="var(--board-line)" stroke-width="0.45">
+                    <defs>
+                      <pattern id="kayaWoodGrain" width="18" height="90" patternUnits="userSpaceOnUse">
+                        <rect width="18" height="90" fill="var(--board-bg)" />
+                        <path d="M2 0 C3.4 28, 0.8 60, 2.2 90 M7 0 C5.6 32, 8.6 62, 7.1 90 M13 0 C14.5 24, 11.8 58, 13.2 90" fill="none" stroke="var(--board-grain)" stroke-width="0.95" opacity="0.65" />
+                        <line x1="16" y1="0" x2="16" y2="90" stroke="var(--board-border)" stroke-width="0.28" opacity="0.24" />
+                      </pattern>
+                    </defs>
+                    <rect x="0.5" y="0.5" width="89" height="89" rx="2.5" fill="url(#kayaWoodGrain)" />
+                    <g stroke="var(--board-line)" stroke-width="0.52">
                       <line x1="5" y1="5" x2="85" y2="5" />
                       <line x1="5" y1="15" x2="85" y2="15" />
                       <line x1="5" y1="25" x2="85" y2="25" />
@@ -2345,18 +2972,27 @@
                       <line x1="85" y1="5" x2="85" y2="85" />
                     </g>
                     <g fill="var(--board-line)">
-                      <circle cx="25" cy="25" r="1.25" />
-                      <circle cx="65" cy="25" r="1.25" />
-                      <circle cx="45" cy="45" r="1.45" />
-                      <circle cx="25" cy="65" r="1.25" />
-                      <circle cx="65" cy="65" r="1.25" />
+                      <circle cx="25" cy="25" r="1.35" />
+                      <circle cx="65" cy="25" r="1.35" />
+                      <circle cx="45" cy="45" r="1.55" />
+                      <circle cx="25" cy="65" r="1.35" />
+                      <circle cx="65" cy="65" r="1.35" />
                     </g>
                   </svg>
                   <div id="gomokuGrid" class="gomoku-grid" role="grid" aria-label="9乘9五子棋棋盘，点击或回车落子"></div>
                 </div>
               </div>
             </div>
+            <div id="gomokuCandidatesStrip" class="gomoku-candidates-strip" aria-label="实时 AI 候选落点热区评估"></div>
           </div>
+          <section class="pve-step-inspector" aria-label="五子棋 AI 候选与步骤决策透视">
+            <div class="pve-step-head">
+              <h3 class="pve-step-title">🧭 AI 落子热区与步骤决策透视</h3>
+              <div id="gomokuStepPills" class="pve-step-pills" role="group" aria-label="选择五子棋复盘手数"></div>
+            </div>
+            <div id="gomokuStepGrid" class="pve-step-grid"></div>
+            <div id="gomokuStepReason" class="pve-step-reason">天元 E5 与星位攻守要点已实时标注；落子后可逐手回看 AI 候选取舍与内心独白。</div>
+          </section>
         </div>
 
         <!-- Game 2: Prisoner's Dilemma 5 Rounds -->
@@ -2365,11 +3001,32 @@
             <span>5 轮重复博弈 · 揣测 AI 信任与背刺策略</span>
             <span>进度 <strong id="gtRoundNum" class="num">0</strong> / <strong class="num">5</strong> 轮</span>
           </div>
-          <div class="payoff-strip">
-            <span>双合作：<strong class="num">+3 / +3</strong></span>
-            <span>你背叛·AI合作：<strong class="num">+5 / 0</strong></span>
-            <span>你合作·AI背叛：<strong class="num">0 / +5</strong></span>
-            <span>双背叛：<strong class="num">+1 / +1</strong></span>
+          <div id="gtOutcomeSpark" class="gt-spark-banner" role="status" aria-live="polite">
+            <span>⚖️ 等待第 1 轮出招 · 悬停下方按钮可预览收益矩阵行</span>
+            <span class="num">0 : 0</span>
+          </div>
+          <div id="gtPayoffMatrix" class="gt-matrix-grid" aria-label="囚徒困境 2乘2 实时收益矩阵">
+            <div class="gt-matrix-hdr">你 \ AI</div>
+            <div class="gt-matrix-hdr">🤝 AI 合作 (C)</div>
+            <div class="gt-matrix-hdr">🗡️ AI 背叛 (D)</div>
+            <div class="gt-matrix-hdr">🤝 你合作 (C)</div>
+            <div id="gtCellCC" class="gt-matrix-cell" data-row="cooperate" data-cell="CC">
+              <strong class="num">+3 / +3</strong>
+              <span>双向互信共赢</span>
+            </div>
+            <div id="gtCellCD" class="gt-matrix-cell" data-row="cooperate" data-cell="CD">
+              <strong class="num">0 / +5</strong>
+              <span>遭 AI 突袭背刺</span>
+            </div>
+            <div class="gt-matrix-hdr">🗡️ 你背叛 (D)</div>
+            <div id="gtCellDC" class="gt-matrix-cell" data-row="defect" data-cell="DC">
+              <strong class="num">+5 / 0</strong>
+              <span>你单边收割高分</span>
+            </div>
+            <div id="gtCellDD" class="gt-matrix-cell" data-row="defect" data-cell="DD">
+              <strong class="num">+1 / +1</strong>
+              <span>双背叛僵局互保</span>
+            </div>
           </div>
           <div class="score-banner">
             <div class="score-tile">
@@ -2379,6 +3036,15 @@
             <div class="score-tile">
               <span class="score-label">AI 累计得分</span>
               <span id="gtAiScore" class="score-val num">0</span>
+            </div>
+          </div>
+          <div class="gt-diff-wrap" aria-label="累计收益差对比条">
+            <div class="gt-diff-head">
+              <span id="gtDiffLabel">累计分差：双方持平 (0 : 0)</span>
+              <span id="gtCoopRateLabel" class="section-caption num">合作率：你 — · AI —</span>
+            </div>
+            <div class="gt-diff-track" role="img" aria-label="你与 AI 累计得分占比条">
+              <div id="gtDiffHumanFill" class="gt-diff-human" style="width: 50%"></div>
             </div>
           </div>
           <div class="gt-actions" role="group" aria-label="囚徒困境出招选择">
@@ -2391,7 +3057,15 @@
               <span class="gt-btn-sub">抢占单边 +5 分或互保 +1</span>
             </button>
           </div>
-          <div id="gtHistoryList" class="gt-history" aria-label="囚徒困境回合记录">
+          <section class="pve-step-inspector" aria-label="囚徒困境 AI 策略步骤透视">
+            <div class="pve-step-head">
+              <h3 class="pve-step-title">🧭 AI 博弈心机步骤透视</h3>
+              <div id="gtStepPills" class="pve-step-pills" role="group" aria-label="选择囚徒困境复盘轮次"></div>
+            </div>
+            <div id="gtStepGrid" class="pve-step-grid"></div>
+            <div id="gtStepReason" class="pve-step-reason">完成任意一轮出招后，可逐轮复盘触发的收益矩阵格与 AI 心理独白。</div>
+          </section>
+          <div id="gtHistoryList" class="gt-history" style="margin-top:9px;" aria-label="囚徒困境回合记录">
             <p class="empty-note">尚未出招，点击上方「合作」或「背叛」开启第 1 轮博弈。</p>
           </div>
         </div>
@@ -2449,6 +3123,14 @@
             <span>回合 <strong id="xmasRoundNum" class="num">0</strong> / <strong id="xmasMaxRounds" class="num">6</strong> · <strong id="xmasPhaseLabel">待开局</strong></span>
           </div>
 
+          <div id="xmasAmbientWrap" class="xmas-ambient-wrap">
+            <canvas id="xmasAmbientCanvas" class="xmas-ambient-canvas" aria-label="圣诞炉火飘雪动态氛围与实时礼盒遥测画布"></canvas>
+          </div>
+          <div id="xmasTelemetryStrip" class="pve-telemetry-strip" aria-label="圣诞偷礼实时战术遥测">
+            <span>已拆封 <strong id="xmasOpenedCnt" class="num">0/6</strong> · 已锁定 <strong id="xmasLockedCnt" class="num">0/6</strong></span>
+            <span>领跑席位 <strong id="xmasLeaderLabel">待开局</strong> · 你的顺位 <strong id="xmasMyRank" class="num">#1</strong></span>
+          </div>
+
           <div id="xmasSeatsGrid" class="xmas-seats-grid" aria-label="4 席位礼盒战况"></div>
           <div id="xmasGiftsGrid" class="xmas-gifts-grid" aria-label="6 件圣诞盲盒与礼盒面板"></div>
 
@@ -2457,7 +3139,16 @@
             <button id="xmasKeepBtn" type="button" class="btn-soft">🛡️ 保留当前礼盒</button>
           </div>
 
-          <div id="xmasEventsList" class="mini-feed" aria-label="圣诞偷礼实时战况与 AI 反应" aria-live="polite">
+          <section class="pve-step-inspector" aria-label="圣诞偷礼 AI 决策步骤透视">
+            <div class="pve-step-head">
+              <h3 class="pve-step-title">🧭 AI 偷礼决策步骤透视</h3>
+              <div id="xmasStepPills" class="pve-step-pills" role="group" aria-label="选择圣诞偷礼复盘回合"></div>
+            </div>
+            <div id="xmasStepGrid" class="pve-step-grid"></div>
+            <div id="xmasStepReason" class="pve-step-reason">拆开首件盲盒后，可逐轮透视 3 位 AI 席位的抢礼动机与心理博弈。</div>
+          </section>
+
+          <div id="xmasEventsList" class="mini-feed" style="margin-top:9px;" aria-label="圣诞偷礼实时战况与 AI 反应" aria-live="polite">
             <p class="empty-note">点击上方任意盲盒立即开拆，3 位 AI 席位将实时盯紧你的高价值年假与显卡！</p>
           </div>
         </div>
@@ -2471,6 +3162,10 @@
 
           <div id="blizzardCanvasWrap" class="blizzard-canvas-wrap">
             <canvas id="blizzardCanvas" class="blizzard-canvas" aria-label="暴风雪篝火安全圈与幸存者位置示意图"></canvas>
+          </div>
+          <div id="blizTelemetryStrip" class="pve-telemetry-strip" aria-label="暴风雪极寒战术遥测">
+            <span>存活 <strong id="blizAliveCnt" class="num">4/4</strong> · 你的温差 <strong id="blizTempDelta" class="num">±0℃</strong></span>
+            <span>下轮预测 <strong id="blizNextForecast" class="num">R=48 · -16℃</strong></span>
           </div>
 
           <div id="blizzardSurvivorsGrid" class="blizzard-survivors-grid" aria-label="4 位幸存者体温状态"></div>
@@ -2495,7 +3190,16 @@
             <div id="blizzardShoveButtons" class="fighter-btns"></div>
           </div>
 
-          <div id="blizzardAlertsList" class="mini-feed" aria-label="暴风雪背刺警报与回合实况" aria-live="polite">
+          <section class="pve-step-inspector" aria-label="暴风雪求生 AI 决策步骤透视">
+            <div class="pve-step-head">
+              <h3 class="pve-step-title">🧭 AI 生存博弈步骤透视</h3>
+              <div id="blizStepPills" class="pve-step-pills" role="group" aria-label="选择暴风雪复盘轮次"></div>
+            </div>
+            <div id="blizStepGrid" class="pve-step-grid"></div>
+            <div id="blizStepReason" class="pve-step-reason">完成首轮行动后，可逐轮复盘篝火站位、结盟/推人冲突与 AI 生存心理独白。</div>
+          </section>
+
+          <div id="blizzardAlertsList" class="mini-feed" style="margin-top:9px;" aria-label="暴风雪背刺警报与回合实况" aria-live="polite">
             <p class="empty-note">选择「稳健烤火」「和平结盟」或「推人出圈」开启第 1 轮极寒生存博弈。</p>
           </div>
         </div>
@@ -2508,10 +3212,52 @@
           </div>
 
           <div id="towerHudGrid" class="tower-hud-grid" aria-label="你与 AI 魔塔实时属性对比"></div>
+
+          <div class="tower-toolbar" role="region" aria-label="魔塔楼层视图与复古音效控制">
+            <div id="towerFloorTabs" class="tower-floor-tabs" role="group" aria-label="切换魔塔楼层视野">
+              <button type="button" class="tower-floor-tab" data-tower-floor="ALL" aria-pressed="true">🏰 全塔 1F–3F</button>
+              <button type="button" class="tower-floor-tab" data-tower-floor="1F" aria-pressed="false">1F 试炼前厅</button>
+              <button type="button" class="tower-floor-tab" data-tower-floor="2F" aria-pressed="false">2F 黄门密室</button>
+              <button type="button" class="tower-floor-tab" data-tower-floor="3F" aria-pressed="false">3F 魔王殿</button>
+            </div>
+            <div class="tower-tool-actions">
+              <button id="towerSfxBtn" type="button" class="tower-sfx-btn" aria-pressed="false" title="切换复古 8-bit WebAudio 音效">🔇 8-bit 音效关</button>
+            </div>
+          </div>
+
+          <div class="tower-stage-grid">
+            <div id="towerDungeonBox" class="tower-dungeon-box">
+              <canvas id="towerDungeonCanvas" class="tower-dungeon-canvas" width="624" height="336" aria-label="经典魔塔像素地牢地图，点击怪物、装备或黄门即可出招"></canvas>
+              <div class="tower-canvas-legend">
+                <span>🛡️ 蓝标：你（勇者） · 🤖 琥珀标：AI 进度 · 悬停格预览算血</span>
+                <span id="towerCanvasHoverHint" class="num">点击任意房间格或下方卡片行动</span>
+              </div>
+            </div>
+
+            <section class="tower-handbook-panel" aria-label="经典魔塔怪物图鉴与算血预测">
+              <div class="tower-handbook-head">
+                <h3 class="tower-handbook-title">📖 怪物图鉴 · 算血预测</h3>
+                <span class="tower-handbook-formula num">⌈血/(攻-防)⌉-1</span>
+              </div>
+              <div id="towerHandbookList" class="tower-handbook-list"></div>
+            </section>
+          </div>
+
+          <section id="towerInspectorPanel" class="tower-inspector-panel" aria-label="AI 算血决策步骤透视 HUD">
+            <div class="tower-inspector-head">
+              <span class="section-title">🧭 AI 算血决策步骤透视</span>
+              <div id="towerInspectorSteps" class="tower-step-pills" role="group" aria-label="选择历史步骤查看 AI 决策原因"></div>
+            </div>
+            <div id="towerInspectorBody" class="tower-inspector-grid"></div>
+            <p id="towerInspectorReason" class="tower-inspector-quote" aria-live="polite">
+              尚未开战：点击地牢中的铁剑、钥匙、红药或怪物后，这里将逐格拆解 AI 为何选择每一步（含 HP 损益与内心 OS）。
+            </p>
+          </section>
+
           <div id="towerRoomsGrid" class="tower-rooms-grid" role="group" aria-label="3 层魔塔房间与怪物操作面板"></div>
 
           <div id="towerRaceLog" class="mini-feed" aria-label="魔塔双轨竞速回合记录" aria-live="polite">
-            <p class="empty-note">先拿剑盾与钥匙降伤，再清小怪开黄门决战 3F 魔王！点击任意房间卡片即可与 AI 同步竞速。</p>
+            <p class="empty-note">先拿剑盾与钥匙降伤，再清小怪开黄门决战 3F 魔王！点击地牢格子或房间卡片即可与 AI 同步竞速。</p>
           </div>
         </div>
 

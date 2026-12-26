@@ -218,6 +218,8 @@
     if (!raw || typeof raw !== 'object') return null;
     var groupA = normalizePodiumList(raw.group_a_podium, 'group_a');
     var groupB = normalizePodiumList(raw.group_b_podium, 'group_b');
+    var expandedGemini6 = normalizePodiumList(raw.expanded_gemini6_podium, 'expanded_gemini6');
+    var oodAll8 = normalizePodiumList(raw.ood_all8_podium, 'ood');
     var cfRaw = raw.cross_finals;
     var crossFinals = null;
     if (cfRaw) {
@@ -239,6 +241,48 @@
       }
     }
 
+    var magpie = null;
+    var mcRaw = raw.magpie_champions;
+    if (mcRaw && typeof mcRaw === 'object') {
+      var mcPodium = normalizePodiumList(Array.isArray(mcRaw) ? mcRaw : mcRaw.podium, 'magpie');
+      var mcFinals = normalizePodiumList(Array.isArray(mcRaw) ? [] : (mcRaw.finals_podium || (mcRaw.finals && mcRaw.finals.podium)), 'magpie_finals');
+      var mcExpanded = normalizePodiumList(Array.isArray(mcRaw) ? [] : mcRaw.expanded_podium, 'magpie_expanded');
+      var mcOod = normalizePodiumList(Array.isArray(mcRaw) ? [] : mcRaw.ood_podium, 'magpie_ood');
+      var mcPrimary = mcPodium.length > 0 ? mcPodium : (mcExpanded.length > 0 ? mcExpanded : mcOod);
+      if (mcFinals.length > 0 || mcPrimary.length > 0) {
+        var mcChamp = !Array.isArray(mcRaw) && mcRaw.champion
+          ? String(mcRaw.champion).trim()
+          : (mcFinals[0] ? mcFinals[0].model_id : (mcPrimary[0] ? mcPrimary[0].model_id : ''));
+        var mcScore = !Array.isArray(mcRaw) && mcRaw.champion_score_norm != null && !isNaN(Number(mcRaw.champion_score_norm))
+          ? Number(mcRaw.champion_score_norm)
+          : (mcFinals[0] ? mcFinals[0].score_norm : (mcPrimary[0] ? mcPrimary[0].score_norm : null));
+        magpie = {
+          champion: mcChamp,
+          championScore: mcScore,
+          modelsTestedCount: !Array.isArray(mcRaw) && mcRaw.models_tested_count != null ? Number(mcRaw.models_tested_count) : mcPrimary.length,
+          liveMatchesCount: !Array.isArray(mcRaw) && mcRaw.live_matches_count != null ? Number(mcRaw.live_matches_count) : 0,
+          liveCallsCount: !Array.isArray(mcRaw) && mcRaw.live_calls_count != null ? Number(mcRaw.live_calls_count) : 0,
+          finalsSeed: !Array.isArray(mcRaw) && mcRaw.finals && mcRaw.finals.seed != null ? mcRaw.finals.seed : null,
+          finalsPodium: mcFinals,
+          podium: mcPrimary
+        };
+      }
+    }
+
+    var multiseed = null;
+    var msRaw = raw.multiseed || raw.seed_consistency;
+    if (msRaw && typeof msRaw === 'object') {
+      var seedsCount = msRaw.seeds_count != null ? Number(msRaw.seeds_count) : (Array.isArray(msRaw.seeds) ? msRaw.seeds.length : 0);
+      if (seedsCount >= 2) {
+        multiseed = {
+          seedsCount: seedsCount,
+          modelsWithMultiseed: msRaw.models_with_multiseed != null ? Number(msRaw.models_with_multiseed) : 0,
+          scoreStddev: msRaw.score_stddev != null && !isNaN(Number(msRaw.score_stddev)) ? Number(msRaw.score_stddev) : null,
+          seedConsistency: msRaw.seed_consistency != null && !isNaN(Number(msRaw.seed_consistency)) ? Number(msRaw.seed_consistency) : null
+        };
+      }
+    }
+
     var champRaw = raw.overall_champion;
     var overallChampion = '';
     if (typeof champRaw === 'string') {
@@ -250,6 +294,9 @@
       if (crossFinals && crossFinals.champion) overallChampion = crossFinals.champion;
       else if (groupA.length > 0) overallChampion = groupA[0].model_id;
       else if (groupB.length > 0) overallChampion = groupB[0].model_id;
+      else if (expandedGemini6.length > 0) overallChampion = expandedGemini6[0].model_id;
+      else if (oodAll8.length > 0) overallChampion = oodAll8[0].model_id;
+      else if (magpie && magpie.champion) overallChampion = magpie.champion;
     }
 
     var champScore = raw.overall_champion_score != null && !isNaN(Number(raw.overall_champion_score))
@@ -258,10 +305,22 @@
         ? crossFinals.champion_score_norm
         : (groupA.length > 0 && groupA[0].score_norm != null
           ? groupA[0].score_norm
-          : (groupB.length > 0 && groupB[0].score_norm != null ? groupB[0].score_norm : null)));
+          : (groupB.length > 0 && groupB[0].score_norm != null
+            ? groupB[0].score_norm
+            : (expandedGemini6.length > 0 && expandedGemini6[0].score_norm != null
+              ? expandedGemini6[0].score_norm
+              : (oodAll8.length > 0 && oodAll8[0].score_norm != null
+                ? oodAll8[0].score_norm
+                : (magpie ? magpie.championScore : null))))));
 
     var uniqueModels = Object.create(null);
-    var allEntries = groupA.concat(groupB, crossFinals ? crossFinals.podium : []);
+    var allEntries = groupA.concat(
+      groupB,
+      crossFinals ? crossFinals.podium : [],
+      expandedGemini6,
+      oodAll8,
+      magpie ? magpie.podium.concat(magpie.finalsPodium) : []
+    );
     for (var i = 0; i < allEntries.length; i++) {
       uniqueModels[allEntries[i].model_id] = 1;
     }
@@ -273,9 +332,12 @@
     var hasFinals = !!(crossFinals && crossFinals.podium.length > 0);
     var hasGroupB = groupB.length > 0;
     var hasGroupA = groupA.length > 0;
-    if (!hasGroupA && !hasGroupB && !hasFinals && !overallChampion) return null;
+    var hasExpanded = expandedGemini6.length > 0;
+    var hasOod = oodAll8.length > 0;
+    var hasMagpie = !!(magpie && (magpie.podium.length > 0 || magpie.finalsPodium.length > 0));
+    if (!hasGroupA && !hasGroupB && !hasFinals && !hasExpanded && !hasOod && !hasMagpie && !overallChampion) return null;
 
-    var stage = String(raw.stage || (hasFinals ? 'final' : (hasGroupB ? 'wave2' : 'wave1')));
+    var stage = String(raw.stage || (hasFinals ? 'final' : (hasGroupB ? 'wave2' : (hasExpanded ? 'wave2_expanded' : (hasOod ? 'ood' : 'wave1')))));
     return {
       game_id: String(raw.game_id || ''),
       title_zh: String(raw.title_zh || ''),
@@ -288,13 +350,17 @@
       modelsTestedCount: modelsCount,
       liveMatchesCount: raw.live_matches_count != null && !isNaN(Number(raw.live_matches_count))
         ? Number(raw.live_matches_count)
-        : ((hasGroupA ? 1 : 0) + (hasGroupB ? 1 : 0) + (hasFinals ? 1 : 0)),
+        : ((hasGroupA ? 1 : 0) + (hasGroupB ? 1 : 0) + (hasFinals ? 1 : 0) + (hasExpanded ? 1 : 0) + (hasOod ? 1 : 0)),
       liveCallsCount: raw.live_calls_count != null && !isNaN(Number(raw.live_calls_count))
         ? Number(raw.live_calls_count)
         : 0,
       groupA: groupA,
       groupB: groupB,
-      crossFinals: crossFinals
+      crossFinals: crossFinals,
+      expandedGemini6: expandedGemini6,
+      oodAll8: oodAll8,
+      magpie: magpie,
+      multiseed: multiseed
     };
   }
 
@@ -325,6 +391,9 @@
     var hasFinals = !!(rec.crossFinals && rec.crossFinals.podium.length > 0);
     var hasGroupA = rec.groupA.length > 0;
     var hasGroupB = rec.groupB.length > 0;
+    var hasExpanded = rec.expandedGemini6 && rec.expandedGemini6.length > 0;
+    var hasOod = rec.oodAll8 && rec.oodAll8.length > 0;
+    var hasMagpie = !!(rec.magpie && (rec.magpie.podium.length > 0 || rec.magpie.finalsPodium.length > 0));
     var mCount = rec.modelsTestedCount || (rec.groupA.length + rec.groupB.length) || 4;
     if (hasFinals) {
       return {
@@ -339,24 +408,48 @@
         champion: rec.overallChampion,
         coverageText: mCount + '模 · A/B双组已验',
         stageCode: 'wave2',
-        stageLabel: 'A/B 双组已验'
+        stageLabel: hasMagpie ? 'A/B + 跨生态已验' : 'A/B 双组已验'
+      };
+    }
+    if (hasExpanded) {
+      return {
+        champion: rec.overallChampion,
+        coverageText: mCount + '模 · ' + (hasMagpie ? '扩展双轨已验' : 'Gemini6已验'),
+        stageCode: 'expanded',
+        stageLabel: hasMagpie ? '扩展双轨已验' : 'Gemini 6模已验'
       };
     }
     if (hasGroupB && !hasGroupA) {
       var bCnt = rec.groupB.length || mCount;
       return {
         champion: rec.overallChampion,
-        coverageText: 'B组' + bCnt + '强已验',
+        coverageText: hasMagpie ? (mCount + '模 · B组+跨生态') : ('B组' + bCnt + '强已验'),
         stageCode: 'wave2_b',
-        stageLabel: 'B组' + bCnt + '强已验'
+        stageLabel: hasMagpie ? 'B组 + 跨生态已验' : ('B组' + bCnt + '强已验')
+      };
+    }
+    if (hasOod) {
+      return {
+        champion: rec.overallChampion,
+        coverageText: mCount + '模 · OOD盲测已验',
+        stageCode: 'ood',
+        stageLabel: 'OOD 盲测已验'
+      };
+    }
+    if (hasMagpie && !hasGroupA) {
+      return {
+        champion: rec.overallChampion,
+        coverageText: mCount + '模 · 跨生态已验',
+        stageCode: 'magpie',
+        stageLabel: '跨生态已验'
       };
     }
     var aCnt = rec.groupA.length || mCount;
     return {
       champion: rec.overallChampion,
-      coverageText: 'A组' + aCnt + '强已验',
+      coverageText: hasMagpie ? (mCount + '模 · A组+跨生态') : ('A组' + aCnt + '强已验'),
       stageCode: 'wave1',
-      stageLabel: 'A组' + aCnt + '强已验'
+      stageLabel: hasMagpie ? 'A组 + 跨生态已验' : ('A组' + aCnt + '强已验')
     };
   }
 
@@ -566,13 +659,16 @@
     if (isHttpOrigin() && item) {
       if (typeof item.thumb_url === 'string' && item.thumb_url) {
         var cleanUrl = item.thumb_url.replace(/^\/+/, '');
+        if (/^assets\/thumbs\//.test(cleanUrl)) {
+          return cleanUrl.indexOf('?') >= 0 ? cleanUrl : (cleanUrl + '?v=20261227s7');
+        }
         if (/^(assets\/|h5-games\/)/.test(cleanUrl)) {
           return cleanUrl;
         }
       }
       var gid = getEntryId(item);
       if (gid && TIER_S_THUMB_IDS[gid]) {
-        return 'assets/thumbs/' + encodeURIComponent(gid) + '.webp?v=20261226t1';
+        return 'assets/thumbs/' + encodeURIComponent(gid) + '.webp?v=20261227s7';
       }
       if (gid && /^h5-\d{2}$/.test(gid)) {
         return 'h5-games/thumbs/' + gid + '.jpg';
@@ -2083,11 +2179,17 @@
     var hasFinals = !!(rec && rec.crossFinals && rec.crossFinals.podium.length > 0);
     var hasGroupA = !!(rec && rec.groupA.length > 0);
     var hasGroupB = !!(rec && rec.groupB.length > 0);
+    var hasExpanded = !!(rec && rec.expandedGemini6 && rec.expandedGemini6.length > 0);
+    var hasOod = !!(rec && rec.oodAll8 && rec.oodAll8.length > 0);
+    var hasMagpie = !!(rec && rec.magpie && (rec.magpie.podium.length > 0 || rec.magpie.finalsPodium.length > 0));
 
     var activeStage = state.recordDrawerStage || 'all';
     if (activeStage === 'finals' && !hasFinals) activeStage = 'all';
     if (activeStage === 'group_b' && !hasGroupB) activeStage = 'all';
     if (activeStage === 'group_a' && !hasGroupA) activeStage = 'all';
+    if (activeStage === 'expanded' && !hasExpanded) activeStage = 'all';
+    if (activeStage === 'ood' && !hasOod) activeStage = 'all';
+    if (activeStage === 'magpie' && !hasMagpie) activeStage = 'all';
 
     var bodyHtml = '';
     if (!rec) {
@@ -2099,11 +2201,21 @@
       var cov = buildLiveCoverageSummary(rec);
       var champScoreText = rec.overallChampionScore != null ? (formatScoreNorm(rec.overallChampionScore, 2) + ' / 100') : '已实测核验';
       var callsText = rec.liveCallsCount > 0 ? (rec.liveMatchesCount + ' 场 · ' + rec.liveCallsCount + ' 次调用') : (rec.liveMatchesCount + ' 场实测');
+      var thirdSubText = '真实决策轨迹已验';
+      if (rec.multiseed && rec.multiseed.seedsCount >= 2) {
+        var msParts = [rec.multiseed.seedsCount + ' 种子'];
+        if (rec.multiseed.seedConsistency != null) msParts.push('稳健 ' + rec.multiseed.seedConsistency.toFixed(1));
+        if (rec.multiseed.scoreStddev != null) msParts.push('σ ' + rec.multiseed.scoreStddev.toFixed(1));
+        thirdSubText = msParts.join(' · ');
+      }
 
       var stageTabs = [{ id: 'all', label: '全部赛段' }];
       if (hasFinals) stageTabs.push({ id: 'finals', label: '交叉决赛' });
       if (hasGroupA) stageTabs.push({ id: 'group_a', label: 'A组4强' });
       if (hasGroupB) stageTabs.push({ id: 'group_b', label: 'B组4强' });
+      if (hasExpanded) stageTabs.push({ id: 'expanded', label: 'Gemini6模' });
+      if (hasOod) stageTabs.push({ id: 'ood', label: 'OOD盲测' });
+      if (hasMagpie) stageTabs.push({ id: 'magpie', label: '跨生态榜' });
 
       var stageBarHtml = stageTabs.length > 1
         ? '<div class="ma-rec-stage-bar">' +
@@ -2128,14 +2240,30 @@
       if (hasGroupB && (activeStage === 'all' || activeStage === 'group_b')) {
         sectionsHtml += renderPodiumSection('B 组 4 强真实排名', rec.groupB.length + ' 模型实测', rec.groupB, false);
       }
-      if (!hasGroupA && hasGroupB && !hasFinals) {
-        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 B 组 4 强真实对战数据；A 组 4 强与交叉决赛总榜将在后续汇总完成后自动呈现。</div>';
-      } else if (hasGroupA && hasGroupB && !hasFinals) {
-        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A/B 双组真实对战数据；交叉决赛 Top-4 总决榜将在决赛完成后自动呈现。</div>';
-      } else if (hasGroupA && !hasGroupB && !hasFinals) {
-        sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A 组 4 强真实对战数据；B 组 4 强与交叉决赛总榜将在 Wave 2 汇总完成后自动呈现。</div>';
-      } else if (!hasGroupA || !hasGroupB || !hasFinals) {
-        sectionsHtml += '<div class="ma-rec-pending-note">其余未完成赛段将在后续汇总完成后自动呈现。</div>';
+      if (hasExpanded && (activeStage === 'all' || activeStage === 'expanded')) {
+        sectionsHtml += renderPodiumSection('Gemini 6 模型扩展实测榜', rec.expandedGemini6.length + ' 模型实测', rec.expandedGemini6, false);
+      }
+      if (hasOod && (activeStage === 'all' || activeStage === 'ood')) {
+        sectionsHtml += renderPodiumSection('OOD 零样本盲测排名', rec.oodAll8.length + ' 模型实测', rec.oodAll8, false);
+      }
+      if (hasMagpie && (activeStage === 'all' || activeStage === 'magpie')) {
+        if (rec.magpie.finalsPodium.length > 0) {
+          var mfMeta = 'Magpie 交叉决赛' + (rec.magpie.finalsSeed != null ? (' · Seed ' + rec.magpie.finalsSeed) : '');
+          sectionsHtml += renderPodiumSection('跨生态决赛 Top-4（Magpie）', mfMeta, rec.magpie.finalsPodium, false);
+        }
+        if (rec.magpie.podium.length > 0) {
+          var mMeta = (rec.magpie.modelsTestedCount || rec.magpie.podium.length) + ' 跨生态模型 · 零 AGY 配额';
+          sectionsHtml += renderPodiumSection('跨生态模型实测榜（Qwen / DeepSeek / GLM）', mMeta, rec.magpie.podium, false);
+        }
+      }
+      if ((hasGroupA || hasGroupB) && !hasExpanded && !hasOod) {
+        if (!hasGroupA && hasGroupB && !hasFinals) {
+          sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 B 组 4 强真实对战数据；A 组 4 强与交叉决赛总榜将在后续汇总完成后自动呈现。</div>';
+        } else if (hasGroupA && hasGroupB && !hasFinals) {
+          sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A/B 双组真实对战数据；交叉决赛 Top-4 总决榜将在决赛完成后自动呈现。</div>';
+        } else if (hasGroupA && !hasGroupB && !hasFinals) {
+          sectionsHtml += '<div class="ma-rec-pending-note">当前已载入 A 组 4 强真实对战数据；B 组 4 强与交叉决赛总榜将在 Wave 2 汇总完成后自动呈现。</div>';
+        }
       }
 
       bodyHtml =
@@ -2153,7 +2281,7 @@
           '<div class="ma-rec-stat">' +
             '<span class="ma-rec-stat-k">实测规模</span>' +
             '<span class="ma-rec-stat-v">' + escapeHtml(callsText) + '</span>' +
-            '<span class="ma-rec-stat-sub">真实决策轨迹已验</span>' +
+            '<span class="ma-rec-stat-sub">' + escapeHtml(thirdSubText) + '</span>' +
           '</div>' +
         '</div>' +
         stageBarHtml +
