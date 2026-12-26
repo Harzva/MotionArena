@@ -933,7 +933,7 @@
         <button id="maThemeToggleBtn" type="button" class="ma-util-btn" aria-pressed="false" aria-label="切换浅色或深色主题">深色</button>
         <button id="btnGithubHub" type="button" class="ma-util-btn">开源日志</button>
         <button id="btnSchemaModal" type="button" class="ma-util-btn ma-util-desktop">公平协议</button>
-        <button id="btnMute" type="button" class="ma-util-btn ma-util-desktop">音效</button>
+        <button id="btnMute" type="button" class="ma-util-btn ma-util-desktop">🔇 音效关</button>
       </div>
     </div>
 
@@ -2648,7 +2648,7 @@ Required Output (Single-line JSON):
     // 3. LAYERED SOUND ENGINE (DEEP BASS EXPLOSION + CRISP GUNFIRE + CHIME)
     // =========================================================================
     const SFX = {
-      ctx: null, muted: false, lastShot: 0, noiseBuf: null,
+      ctx: null, muted: true, lastShot: 0, noiseBuf: null,
       ensure() {
         if (this.muted) return null;
         if (!this.ctx) {
@@ -2672,9 +2672,159 @@ Required Output (Single-line JSON):
       play(type) {
         const ctx = this.ensure(); if (!ctx) return;
         const now = ctx.currentTime;
-        if (['shoot', 'stone', 'chips', 'lightning'].includes(type)) {
-          if (now - this.lastShot < 0.042) return;
+        if (['shoot', 'stone', 'chips', 'lightning', 'ra2_prism', 'ra2_tesla', 'ra2_cannon', 'ra2_rocket', 'tw_cut', 'wc3_sword', 'wc3_arcane', 'wc3_gold', 'vs_gem', 'vs_crit'].includes(type)) {
+          if (now - this.lastShot < 0.065) return;
           this.lastShot = now;
+        }
+        if (type === 'wc3_sword') {
+          // Fantasy steel broadsword slash & metallic parry ring
+          [1380, 2140].forEach((fr, idx) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = idx === 0 ? 'sawtooth' : 'triangle';
+            o.frequency.setValueAtTime(fr, now);
+            o.frequency.exponentialRampToValueAtTime(fr * 0.36, now + 0.11);
+            g.gain.setValueAtTime(idx === 0 ? 0.032 : 0.024, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.13);
+          });
+          return;
+        }
+        if (type === 'wc3_arcane') {
+          // Shimmering Warcraft arcane/frost spell bolt chime
+          [880, 1320, 1760].forEach((fr, idx) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine';
+            const t0 = now + idx * 0.018;
+            o.frequency.setValueAtTime(fr, t0);
+            o.frequency.exponentialRampToValueAtTime(fr * 0.72, t0 + 0.13);
+            g.gain.setValueAtTime(0.028, t0);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+            o.connect(g); this.connectOut(g); o.start(t0); o.stop(t0 + 0.15);
+          });
+          return;
+        }
+        if (type === 'wc3_levelup') {
+          // Triumphant Warcraft III hero level-up golden fanfare arpeggio
+          [523.25, 659.25, 783.99, 1046.5].forEach((fr, idx) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = idx === 3 ? 'triangle' : 'sine';
+            const t0 = now + idx * 0.065;
+            o.frequency.setValueAtTime(fr, t0);
+            g.gain.setValueAtTime(0.052, t0);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+            o.connect(g); this.connectOut(g); o.start(t0); o.stop(t0 + 0.30);
+          });
+          return;
+        }
+        if (type === 'wc3_gold') {
+          [1980, 2640].forEach((fr, idx) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine';
+            const t0 = now + idx * 0.032;
+            o.frequency.setValueAtTime(fr, t0);
+            g.gain.setValueAtTime(0.024, t0);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+            o.connect(g); this.connectOut(g); o.start(t0); o.stop(t0 + 0.08);
+          });
+          return;
+        }
+        if (type === 'vs_gem') {
+          // Crisp 8-bit retro XP gem pickup chime
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(740, now);
+          o.frequency.setValueAtTime(1110, now + 0.032);
+          g.gain.setValueAtTime(0.032, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.09);
+          return;
+        }
+        if (type === 'vs_crit') {
+          // Punchy retro square-wave crit strike
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'square';
+          o.frequency.setValueAtTime(420, now);
+          o.frequency.exponentialRampToValueAtTime(110, now + 0.075);
+          g.gain.setValueAtTime(0.026, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.09);
+          return;
+        }
+        if (type === 'vs_levelup') {
+          // Retro 8-bit weapon evolution level-up jingle
+          [440, 554.37, 659.25, 880].forEach((fr, idx) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'square';
+            const t0 = now + idx * 0.055;
+            o.frequency.setValueAtTime(fr, t0);
+            g.gain.setValueAtTime(0.024, t0);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+            o.connect(g); this.connectOut(g); o.start(t0); o.stop(t0 + 0.17);
+          });
+          return;
+        }
+        if (type === 'vs_boss_warn') {
+          // Ominous low pulsing boss telegraph warning hum
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(165, now);
+          o.frequency.exponentialRampToValueAtTime(115, now + 0.24);
+          g.gain.setValueAtTime(0.036, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.27);
+          return;
+        }
+        if (type === 'ra2_prism') {
+          // Authentic RA2 Allied Prism laser shimmering refraction beam
+          [1560, 1040].forEach((fr, idx) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = idx === 0 ? 'sine' : 'triangle';
+            o.frequency.setValueAtTime(fr, now);
+            o.frequency.exponentialRampToValueAtTime(fr * 0.42, now + 0.14);
+            g.gain.setValueAtTime(idx === 0 ? 0.042 : 0.026, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.16);
+          });
+          return;
+        }
+        if (type === 'ra2_tesla') {
+          // Soviet Tesla Coil crackling HV discharge arc
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(920, now); o.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+          g.gain.setValueAtTime(0.04, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.14);
+          if (this.noiseBuf) {
+            const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g2 = ctx.createGain();
+            src.buffer = this.noiseBuf; flt.type = 'highpass'; flt.frequency.setValueAtTime(2200, now);
+            g2.gain.setValueAtTime(0.036, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            src.connect(flt); flt.connect(g2); this.connectOut(g2); src.start(now); src.stop(now + 0.12);
+          }
+          return;
+        }
+        if (type === 'ra2_cannon') {
+          // Heavy 120mm Rhino/Apocalypse tank cannon boom
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(145, now); o.frequency.exponentialRampToValueAtTime(36, now + 0.15);
+          g.gain.setValueAtTime(0.068, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.17);
+          return;
+        }
+        if (type === 'ra2_rocket' && this.noiseBuf) {
+          // V3 / SAM rocket propellant whoosh
+          const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          src.buffer = this.noiseBuf; flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(850, now); flt.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+          g.gain.setValueAtTime(0.038, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          src.connect(flt); flt.connect(g); this.connectOut(g); src.start(now); src.stop(now + 0.17);
+          return;
+        }
+        if (type === 'tw_cut') {
+          // Tentacle Wars crisp scalpel root-cut snap
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(1180, now); o.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+          g.gain.setValueAtTime(0.045, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          o.connect(g); this.connectOut(g); o.start(now); o.stop(now + 0.10);
+          return;
         }
         if (type === 'stone') {
           // Crisp Kaya wood goban stone clack (dual high-Q resonant wood transient)
@@ -8824,7 +8974,7 @@ Required Output (Single-line JSON):
         });
         spawnParticles(cx, cy, '#e6d835', 7);
         spawnParticles(cx, cy, TW_FACTIONS[tent.owner % 4].core, 6);
-        SFX.play('shoot');
+        SFX.play('tw_cut');
       }
       return true;
     }
@@ -9388,6 +9538,27 @@ Required Output (Single-line JSON):
         g.restore();
       }
 
+      // 1B. Animated Bioluminescent Nutrient-Flow Comet Orbs streaming along active tendrils!
+      if (!isGrowing && builtLinks >= 3) {
+        const flowCount = Math.min(4, Math.max(2, Math.floor(builtLinks / 4)));
+        for (let fi = 0; fi < flowCount; fi++) {
+          const uFlow = ((now * 0.68 + fi / flowCount) % 1);
+          const [fx, fy] = podPos(uFlow, uFlow * builtLinks);
+          const [tx, ty] = podPos(Math.max(0, uFlow - 0.10), Math.max(0, (uFlow - 0.10) * builtLinks));
+          g.save();
+          const tailG = g.createLinearGradient(tx, ty, fx, fy);
+          tailG.addColorStop(0, 'rgba(254, 240, 138, 0)');
+          tailG.addColorStop(1, faction.name === '绿菌' ? 'rgba(190, 242, 100, 0.88)' : 'rgba(254, 240, 138, 0.85)');
+          g.strokeStyle = tailG;
+          g.lineWidth = 2.6 * baseScale;
+          g.lineCap = 'round';
+          g.beginPath(); g.moveTo(tx, ty); g.lineTo(fx, fy); g.stroke();
+          g.fillStyle = '#ffffff';
+          g.beginPath(); g.arc(fx, fy, 1.9 * baseScale, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+      }
+
       // 2. Target Cell Synapse Pincer Latch + #228 Rhythmic Nutrient-Injection Micro-Ripple!
       if (attachSynapse && builtLinks >= totalLinks) {
         g.save();
@@ -9462,6 +9633,21 @@ Required Output (Single-line JSON):
       sh.addColorStop(1, 'rgba(0, 0, 0, 0)');
       g.fillStyle = sh;
       g.beginPath(); g.arc(1.5, 2.5, outerR + 9, 0, Math.PI * 2); g.fill();
+
+      // 0B. Richer Bioluminescent Outer Cellular Membrane Aura synced to faction & tier!
+      if (!isNeutral) {
+        const auraR = outerR + 10 + (nd.tier || 1) * 1.4;
+        const auraPulse = 0.20 + 0.08 * Math.sin(now * (2.8 + (nd.tier || 1) * 0.4) + (nd.id || 0));
+        const auraCol = (nd.owner % 4 === 0) ? `rgba(74, 222, 128, ${auraPulse.toFixed(3)})`
+          : (nd.owner % 4 === 1) ? `rgba(248, 113, 113, ${auraPulse.toFixed(3)})`
+            : (nd.owner % 4 === 2) ? `rgba(56, 189, 248, ${auraPulse.toFixed(3)})`
+              : `rgba(192, 132, 252, ${auraPulse.toFixed(3)})`;
+        const bioAura = g.createRadialGradient(0, 0, outerR * 0.72, 0, 0, auraR);
+        bioAura.addColorStop(0, auraCol);
+        bioAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        g.fillStyle = bioAura;
+        g.beginPath(); g.arc(0, 0, auraR, 0, Math.PI * 2); g.fill();
+      }
 
       // 1. Cubic-Bezier S-Curved Pinwheel Tapered White Cilia (`green30_cell.png` 1:1 organic curvature!)
       const ciliaCnt = isNeutral ? 0 : (tierInfo.cilia || (growFactor > 0.05 ? 10 : 0));
@@ -9547,6 +9733,18 @@ Required Output (Single-line JSON):
       coreGrad.addColorStop(1, darkCol);
       g.fillStyle = coreGrad;
       g.beginPath(); g.arc(0, 0, radPx, 0, Math.PI * 2); g.fill();
+
+      // 3B. Rhythmic Pulsing Bioluminescent Nucleus Core (beats faster on higher tiers!)
+      if (!isNeutral) {
+        const nucBeat = 0.5 + 0.5 * Math.sin(now * (3.2 + (nd.tier || 1) * 0.75) + (nd.id || 0) * 1.3);
+        const nucR = radPx * (0.28 + nucBeat * 0.14);
+        const nucG = g.createRadialGradient(-radPx * 0.12, -radPx * 0.12, 0.5, 0, 0, nucR);
+        nucG.addColorStop(0, `rgba(255, 255, 255, ${(0.34 + nucBeat * 0.24).toFixed(3)})`);
+        nucG.addColorStop(0.55, `rgba(254, 249, 195, ${(0.18 + nucBeat * 0.14).toFixed(3)})`);
+        nucG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        g.fillStyle = nucG;
+        g.beginPath(); g.arc(0, 0, nucR, 0, Math.PI * 2); g.fill();
+      }
 
       // #226 Tier-3+ Darker Chromatin Nucleolus Spiral Core & #230 Shielded Hexagonal Bio-Capsid Ring!
       if (!isNeutral && (nd.tier || 1) >= 3) {
@@ -9820,7 +10018,7 @@ Required Output (Single-line JSON):
             drawTwReachArrows(ctx, hNode.x * cellX, hNode.y * cellY, hRad, avail >= totalNeed, now);
           }
         } else if (gs.mode === 'swipe' && gs.points && gs.points.length > 1) {
-          // Tapered glowing scalpel swipe-cut blade ribbon!
+          // Tapered glowing scalpel swipe-cut blade ribbon + crisp cut-point scissors reticle!
           ctx.save();
           ctx.lineCap = 'round';
           for (let i = 1; i < gs.points.length; i++) {
@@ -9833,6 +10031,12 @@ Required Output (Single-line JSON):
             ctx.lineTo(p1.gx * cellX, p1.gy * cellY);
             ctx.stroke();
           }
+          const tip = gs.points[gs.points.length - 1];
+          const tx = tip.gx * cellX, ty = tip.gy * cellY;
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(tx, ty, 8.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fef08a'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('✂', tx, ty);
           ctx.restore();
         }
       }
@@ -9840,7 +10044,7 @@ Required Output (Single-line JSON):
       for (const sf of (w.slashFlashes || [])) {
         ctx.save();
         ctx.strokeStyle = `rgba(255, 255, 255, ${sf.life.toFixed(3)})`;
-        ctx.lineWidth = 3.2 * sf.life;
+        ctx.lineWidth = 3.6 * sf.life;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(sf.x1 * cellX, sf.y1 * cellY);
@@ -9848,16 +10052,30 @@ Required Output (Single-line JSON):
         ctx.stroke();
         if (sf.cx !== undefined) {
           const scx = sf.cx * cellX, scy = sf.cy * cellY;
-          ctx.strokeStyle = `rgba(230, 216, 53, ${(sf.life * 0.75).toFixed(3)})`;
-          ctx.lineWidth = 1.5;
+          const ringProg = 1.15 - sf.life;
+          // Double expanding shockwave burst on root-cut!
+          ctx.strokeStyle = `rgba(254, 240, 138, ${(sf.life * 0.90).toFixed(3)})`;
+          ctx.lineWidth = 2.2 * sf.life;
           ctx.beginPath();
-          ctx.arc(scx, scy, (1.15 - sf.life) * 20, 0, Math.PI * 2);
+          ctx.arc(scx, scy, ringProg * 28, 0, Math.PI * 2);
           ctx.stroke();
-          // #229 Splashing Green Cytoplasm Micro-Droplets on Tentacle Sever!
-          ctx.fillStyle = `rgba(134, 239, 172, ${(sf.life * 0.85).toFixed(2)})`;
-          for (let d = 0; d < 5; d++) {
-            const da = d * 1.25 + 0.3, dr = (1.05 - sf.life) * 22;
-            ctx.beginPath(); ctx.arc(scx + Math.cos(da) * dr, scy + Math.sin(da) * dr, 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(134, 239, 172, ${(sf.life * 0.72).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(scx, scy, ringProg * 16, 0, Math.PI * 2);
+          ctx.stroke();
+          // Crisp cut-point scissors feedback mark + floating burst tag
+          if (sf.life > 0.25) {
+            ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(1, sf.life * 1.4).toFixed(2)})`;
+            ctx.font = '900 12px "PingFang SC", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('✂', scx, scy - ringProg * 8);
+          }
+          // #229 Splashing Green Cytoplasm Micro-Droplets (10 radial burst beads) on Tentacle Sever!
+          ctx.fillStyle = `rgba(134, 239, 172, ${(sf.life * 0.88).toFixed(2)})`;
+          for (let d = 0; d < 10; d++) {
+            const da = d * 0.628 + 0.2, dr = (1.05 - sf.life) * (18 + (d % 3) * 8);
+            ctx.beginPath(); ctx.arc(scx + Math.cos(da) * dr, scy + Math.sin(da) * dr, 1.5 + (d % 2) * 0.6, 0, Math.PI * 2); ctx.fill();
           }
         }
         ctx.restore();
@@ -10022,16 +10240,7 @@ Required Output (Single-line JSON):
       ctx.restore();
       ctx.fillStyle = '#aeb9b1';
       ctx.fillText('X 0', 148, hudY + 1);
-      // #347 Microscope Center-Top Stage & Active Spore Telemetry Capsule!
-      if (size > 460) {
-        const totSp = Math.round((w.nodes || []).filter(n => n.owner >= 0).reduce((s2, n) => s2 + (n.spores || 0), 0));
-        const stg = state.twStageNum || 1;
-        ctx.fillStyle = 'rgba(10, 20, 12, 0.68)'; ctx.strokeStyle = 'rgba(134, 239, 172, 0.35)'; ctx.lineWidth = 1;
-        ctx.fillRect(size * 0.5 - 58, hudY - 9, 116, 18); ctx.strokeRect(size * 0.5 - 58, hudY - 9, 116, 18);
-        ctx.fillStyle = '#bbf7d0'; ctx.font = '700 8.5px JetBrains Mono, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`STAGE 0${stg} · 孢子总能 ${totSp}`, size * 0.5, hudY + 0.5);
-        ctx.textAlign = 'left';
-      }
+      // (Center stage badge rendered cleanly in section (E) below + Live Biomass Advantage Meter at y=41!)
 
       // (D) Split Two-Tone Heraldic Crimson Biohazard Shield (`hud_left.png`: dark left half, bright red right half, triangle emblem, clickable `X 1`!)
       const shCnt = state.twShieldCharges ?? 1;
@@ -10134,6 +10343,40 @@ Required Output (Single-line JSON):
       ctx.stroke();
       ctx.fillStyle = 'rgba(226, 232, 240, 0.48)'; ctx.font = '600 7.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
       ctx.fillText('50 μm', size - 36, sizeH - 18);
+
+      // (H) Live Multi-Faction Tactical Biomass Advantage Meter (cleanly docked at y=41 below stage title, zero overlap!)
+      if (size > 380) {
+        const facBio = [0, 0, 0, 0];
+        for (const nd of (w.nodes || [])) if (nd.owner >= 0) facBio[nd.owner % 4] += Math.max(0, nd.spores || 0);
+        for (const t of (w.tentacles || [])) if (t.owner >= 0) facBio[t.owner % 4] += (t.builtLinks || 0);
+        const totalBio = facBio.reduce((a, b) => a + b, 0);
+        if (totalBio > 0) {
+          const barW = Math.min(230, Math.round(size * 0.38)), barH = 13;
+          const barX = Math.round(size * 0.475 - barW * 0.5), barY = 39;
+          ctx.fillStyle = 'rgba(6, 12, 8, 0.82)';
+          ctx.strokeStyle = 'rgba(226, 238, 226, 0.36)'; ctx.lineWidth = 1.0;
+          if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(barX - 2, barY - 2, barW + 4, barH + 4, 5); ctx.fill(); ctx.stroke(); }
+          else { ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4); ctx.strokeRect(barX - 2, barY - 2, barW + 4, barH + 4); }
+          let curX = barX;
+          let leadIdx = 0;
+          for (let fi = 0; fi < 4; fi++) {
+            if (facBio[fi] > facBio[leadIdx]) leadIdx = fi;
+            if (facBio[fi] <= 0) continue;
+            const segW = Math.max(2, (facBio[fi] / totalBio) * barW);
+            ctx.fillStyle = TW_FACTIONS[fi].core;
+            ctx.fillRect(curX, barY, Math.min(segW, barX + barW - curX), barH);
+            curX += segW;
+          }
+          const leadPct = Math.round((facBio[leadIdx] / totalBio) * 100);
+          const activeTents = (w.tentacles || []).filter(t => t.state === 'active').length;
+          ctx.fillStyle = '#ffffff'; ctx.font = '800 8px JetBrains Mono, "PingFang SC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(4, 10, 6, 0.85)';
+          const meterTxt = `优势 ${TW_FACTIONS[leadIdx].name} ${leadPct}% · 总能 ${Math.round(totalBio)} · 触手 ${activeTents}`;
+          ctx.strokeText(meterTxt, barX + barW * 0.5, barY + barH * 0.5 + 0.5);
+          ctx.fillText(meterTxt, barX + barW * 0.5, barY + barH * 0.5 + 0.5);
+        }
+      }
       ctx.restore();
 
       // 7. Smooth Bezier-Sculpted Cartoon White Glove Hand (`1000050067-71.jpg` silhouette!) & Swipe-Cut Arc!
@@ -10256,10 +10499,13 @@ Required Output (Single-line JSON):
         });
         const swarm = Array.from({ length: 165 }, (_, i) => {
           const ang = Math.random() * Math.PI * 2, rad = 6.2 + Math.random() * 3.5;
-          const isElite = (i % 26 === 0);
-          return { x: 7.5 + Math.cos(ang) * rad, y: 7.5 + Math.sin(ang) * rad, r: isElite ? 0.36 : 0.17, hp: isElite ? 10 : 1, maxHp: isElite ? 10 : 1, spd: isElite ? 0.018 : 0.029, isElite, hitFlash: 0 };
+          const isElite = (i % 24 === 0);
+          return { x: 7.5 + Math.cos(ang) * rad, y: 7.5 + Math.sin(ang) * rad, r: isElite ? 0.38 : 0.17, hp: isElite ? 10 : 1, maxHp: isElite ? 10 : 1, spd: isElite ? 0.019 : 0.029, isElite, hitFlash: 0, phase: Math.random() * 6.28 };
         });
-        state.world = { cfg, swarm, gems: [], lightningArcs: [], stormRadius: 9.5, items: [], zombies: [] };
+        state.world = {
+          cfg, swarm, gems: [], lightningArcs: [], evoRings: [], critPopups: [], bossTelegraphs: [],
+          kills: 0, wave: 1, bossCooldown: 48, stormRadius: 9.5, items: [], zombies: []
+        };
         return;
       }
       if (cfg.mode === 'outdoor_br') {
@@ -10355,7 +10601,10 @@ Required Output (Single-line JSON):
           }
         }
 
-        // 2. Orbiting Plasma Orbs Damage
+        // 2. Orbiting Plasma Orbs Damage + Floating Crit Numbers!
+        if (!w.evoRings) w.evoRings = [];
+        if (!w.critPopups) w.critPopups = [];
+        if (!w.bossTelegraphs) w.bossTelegraphs = [];
         for (const a of alive) {
           const orbCnt = Math.min(6, 2 + Math.floor((a.lvl || 1) / 2));
           for (let oi = 0; oi < orbCnt; oi++) {
@@ -10363,29 +10612,92 @@ Required Output (Single-line JSON):
             const ox = a.visX + 0.5 + Math.cos(ang) * 1.15, oy = a.visY + 0.5 + Math.sin(ang) * 1.15;
             for (const m of w.swarm) {
               if (Math.hypot(m.x - ox, m.y - oy) < m.r + 0.28) {
-                m.hitFlash = 4; m.hp -= 1;
+                const isCrit = m.isElite || Math.random() < 0.28;
+                const dmgNum = isCrit ? Math.round((78 + (a.lvl || 1) * 26) * (0.9 + Math.random() * 0.25)) : Math.round(32 + (a.lvl || 1) * 11);
+                m.hitFlash = 4; m.hp -= isCrit ? 2 : 1;
+                if (w.critPopups.length < 30 && (isCrit || Math.random() < 0.22)) {
+                  w.critPopups.push({
+                    x: m.x + (Math.random() - 0.5) * 0.24, y: m.y - 0.18,
+                    text: isCrit ? `CRIT ${dmgNum}!` : String(dmgNum),
+                    color: isCrit ? '#fde047' : '#e2e8f0',
+                    isCrit, life: 1.0, vy: -0.024
+                  });
+                  if (isCrit) SFX.play('vs_crit');
+                }
                 if (m.hp <= 0) {
                   TEX.stampSplatter(m.x / GRID_SIZE, m.y / GRID_SIZE, '#9333ea', 0.013);
-                  if (w.gems.length < 140) w.gems.push({ x: m.x, y: m.y, gold: m.isElite || Math.random() < 0.25 });
+                  if (w.gems.length < 150) w.gems.push({ x: m.x, y: m.y, gold: m.isElite || Math.random() < 0.26, trail: [], magnetized: false });
                   if (m.isElite && (a.perks || []).includes('vamp')) a.hp = Math.min(a.maxHp, a.hp + 1);
+                  if (m.isElite && w.evoRings.length < 16) {
+                    w.evoRings.push({ x: m.x, y: m.y, r: 0.22, maxR: 2.3, color: '#e879f9', label: 'ELITE SLAIN', life: 1.0 });
+                  }
                   const ra = Math.random() * Math.PI * 2;
                   m.x = 7.5 + Math.cos(ra) * 8.2; m.y = 7.5 + Math.sin(ra) * 8.2; m.hp = m.maxHp;
                   a.score += m.isElite ? 60 : 8;
+                  w.kills = (w.kills || 0) + 1;
                 }
               }
             }
           }
         }
 
-        // 3. Magnetic Gems & 3-Choice Roguelike Perk Evolution!
+        // 2.5 Elite/Boss Telegraph Warning Rings (ground slam hazard!)
+        w.wave = Math.min(5, 1 + Math.floor((w.kills || 0) / 38));
+        w.bossCooldown = (w.bossCooldown ?? 42) - rate;
+        if (w.bossCooldown <= 0 && w.bossTelegraphs.length < 2) {
+          const elites = w.swarm.filter(m => m.isElite && m.x > 1.2 && m.x < 13.8 && m.y > 1.2 && m.y < 13.8);
+          const pick = elites.length ? elites[Math.floor(Math.random() * elites.length)] : null;
+          const tgt = alive[Math.floor(Math.random() * alive.length)];
+          const tx = pick ? (pick.x * 0.45 + (tgt.visX + 0.5) * 0.55) : (tgt.visX + 0.5);
+          const ty = pick ? (pick.y * 0.45 + (tgt.visY + 0.5) * 0.55) : (tgt.visY + 0.5);
+          w.bossTelegraphs.push({ x: Math.max(1.8, Math.min(13.2, tx)), y: Math.max(1.8, Math.min(13.2, ty)), r: 1.55, charge: 0, life: 1.0, detonated: false });
+          SFX.play('vs_boss_warn');
+          w.bossCooldown = Math.max(46, 92 - (w.wave || 1) * 9);
+        }
+        for (let bi = w.bossTelegraphs.length - 1; bi >= 0; bi--) {
+          const bt = w.bossTelegraphs[bi];
+          if (!bt.detonated) {
+            bt.charge += 0.018 * rate;
+            if (bt.charge >= 1.0) {
+              bt.detonated = true;
+              bt.life = 0.65;
+              w.evoRings.push({ x: bt.x, y: bt.y, r: 0.25, maxR: bt.r * 1.18, color: '#ef4444', label: '', life: 0.9 });
+              for (const a of alive) {
+                if (Math.hypot((a.visX + 0.5) - bt.x, (a.visY + 0.5) - bt.y) < bt.r && (!a.iFrames || a.iFrames <= 0)) {
+                  a.iFrames = 26; a.hitFlash = 6;
+                  if (a.armor > 0) a.armor--;
+                  else { a.hp = Math.max(0, a.hp - 1); if (a.hp <= 0) a.alive = false; }
+                  w.critPopups.push({ x: a.visX + 0.5, y: a.visY + 0.1, text: 'SLAM -1!', color: '#f87171', isCrit: true, life: 1.0, vy: -0.025 });
+                }
+              }
+            }
+          } else {
+            bt.life -= 0.06 * rate;
+            if (bt.life <= 0) w.bossTelegraphs.splice(bi, 1);
+          }
+        }
+
+        // 3. Magnetic Gems with Comet Trails & 3-Choice Roguelike Perk Evolution Shockwaves!
         for (let i = w.gems.length - 1; i >= 0; i--) {
           const gm = w.gems[i];
           let near = alive[0], bestD = 999;
           for (const a of alive) { const d = Math.hypot((a.visX + 0.5) - gm.x, (a.visY + 0.5) - gm.y); if (d < bestD) { bestD = d; near = a; } }
-          if (bestD < 2.75) { gm.x += (((near.visX + 0.5) - gm.x) / Math.max(0.1, bestD)) * 0.24; gm.y += (((near.visY + 0.5) - gm.y) / Math.max(0.1, bestD)) * 0.24; }
-          if (bestD < 0.50) {
+          if (bestD < 3.45) {
+            gm.magnetized = true;
+            if (!gm.trail) gm.trail = [];
+            gm.trail.push([gm.x, gm.y]);
+            if (gm.trail.length > 7) gm.trail.shift();
+            const pullSpd = 0.19 + (1 - Math.min(1, bestD / 3.45)) * 0.22;
+            gm.x += (((near.visX + 0.5) - gm.x) / Math.max(0.1, bestD)) * pullSpd * rate;
+            gm.y += (((near.visY + 0.5) - gm.y) / Math.max(0.1, bestD)) * pullSpd * rate;
+          } else {
+            gm.magnetized = false;
+            if (gm.trail && gm.trail.length) gm.trail.shift();
+          }
+          if (bestD < 0.52) {
             near.xp = (near.xp || 0) + (gm.gold ? 35 : 12);
             near.score += gm.gold ? 15 : 4;
+            SFX.play('vs_gem');
             if (near.xp >= 100 && (near.lvl || 1) < 9) {
               near.xp = 0; near.lvl = (near.lvl || 1) + 1;
               const avail = SURVIVOR_PERKS.filter(pk => !(near.perks || []).includes(pk.id));
@@ -10393,8 +10705,9 @@ Required Output (Single-line JSON):
               near.perks = [...(near.perks || []), chosen.id];
               if (chosen.id === 'aegis') near.armor = Math.min(3, (near.armor || 0) + 2);
               if (chosen.id === 'vamp') near.hp = Math.min(near.maxHp, near.hp + 3);
-              addFloatText(near.visX, near.visY, `Lv.${near.lvl} 构筑【${chosen.label}】!`, '#fde047');
-              SFX.play('buff');
+              w.evoRings.push({ x: near.visX + 0.5, y: near.visY + 0.5, r: 0.35, maxR: 3.6, color: near.color, label: `EVOLVED · ${chosen.label}`, life: 1.0 });
+              addFloatText(near.visX, near.visY, `Lv.${near.lvl} 进化【${chosen.label}】!`, '#fde047');
+              SFX.play('vs_levelup');
             }
             w.gems.splice(i, 1);
           }
@@ -10402,6 +10715,19 @@ Required Output (Single-line JSON):
         for (let i = w.lightningArcs.length - 1; i >= 0; i--) {
           w.lightningArcs[i].life -= 0.08;
           if (w.lightningArcs[i].life <= 0) w.lightningArcs.splice(i, 1);
+        }
+        for (let i = w.evoRings.length - 1; i >= 0; i--) {
+          const er = w.evoRings[i];
+          er.r += (er.maxR - er.r) * 0.14 * rate + 0.045 * rate;
+          er.life -= 0.032 * rate;
+          if (er.life <= 0) w.evoRings.splice(i, 1);
+        }
+        for (let i = w.critPopups.length - 1; i >= 0; i--) {
+          const cp = w.critPopups[i];
+          cp.y += (cp.vy || -0.022) * rate;
+          cp.vy *= 0.94;
+          cp.life -= 0.036 * rate;
+          if (cp.life <= 0) w.critPopups.splice(i, 1);
         }
       } else if (w.cfg.mode === 'outdoor_br') {
         for (let i = (w.smokes || []).length - 1; i >= 0; i--) {
@@ -10483,15 +10809,23 @@ Required Output (Single-line JSON):
             const sortedM = [...w.swarm].sort((p, q) => Math.hypot(p.x - a.visX, p.y - a.visY) - Math.hypot(q.x - a.visX, q.y - a.visY)).slice(0, chainCap);
             const pts = [[a.visX + 0.5, a.visY + 0.5], ...sortedM.map(m => [m.x, m.y])];
             w.lightningArcs.push({ pts, color: a.color, life: 1.0 });
-            sortedM.forEach(m => {
+            sortedM.forEach((m, mi) => {
               m.hp -= 2;
+              if (w.critPopups && w.critPopups.length < 30 && (mi === 0 || m.isElite)) {
+                const cVal = Math.round((115 + (a.lvl || 1) * 34) * (m.isElite ? 1.4 : 1.0));
+                w.critPopups.push({ x: m.x, y: m.y - 0.2, text: `⚡${cVal}!`, color: mi === 0 ? '#fde047' : '#38bdf8', isCrit: true, life: 1.0, vy: -0.025 });
+              }
               if (m.hp <= 0) {
-                w.gems.push({ x: m.x, y: m.y, gold: m.isElite });
+                w.gems.push({ x: m.x, y: m.y, gold: m.isElite || Math.random() < 0.24, trail: [], magnetized: false });
                 if (m.isElite && (a.perks || []).includes('vamp')) a.hp = Math.min(a.maxHp, a.hp + 1);
                 const ra = Math.random() * Math.PI * 2; m.x = 7.5 + Math.cos(ra) * 8.2; m.y = 7.5 + Math.sin(ra) * 8.2; m.hp = m.maxHp;
                 a.score += 18;
+                w.kills = (w.kills || 0) + 1;
               }
             });
+            if ((a.perks || []).length > 0 && state.tick % 6 === 0 && w.evoRings && w.evoRings.length < 16) {
+              w.evoRings.push({ x: a.visX + 0.5, y: a.visY + 0.5, r: 0.3, maxR: 2.5, color: a.color, label: '', life: 0.78 });
+            }
             SFX.play('lightning');
           }
           if (!live && (state.tick + a.id) % 4 === 0) {
@@ -11153,6 +11487,9 @@ Required Output (Single-line JSON):
               w.craters.push({ x: s.x, y: s.y, r: 0.72, isRuin: true, seed: s.id || 1, smokeLife: 1.0 });
               if (w.craters.length > 32) w.craters.shift();
               if ((w.explosions || []).length < 40) w.explosions.push({ x: s.x, y: s.y, maxR: 26, life: 1.0, isFlak: false });
+              w.radarPings = w.radarPings || [];
+              if (w.radarPings.length < 6) w.radarPings.push({ x: s.x, y: s.y, col: '#ef4444', life: 1.0 });
+              SFX.play('boom');
               spawnParticles(s.x, s.y, '#f97316', 12);
             }
             b.structures.splice(si, 1);
@@ -11169,6 +11506,9 @@ Required Output (Single-line JSON):
                 if (!headless) {
                   const isTesla = b.seat % 2 === 0;
                   w.beams.push({ x1: s.x, y1: s.y - 0.45, x2: foe.x, y2: foe.y, col: isTesla ? '#60a5fa' : '#67e8f9', width: 2.4, life: 0.72, isTesla });
+                  SFX.play(isTesla ? 'ra2_tesla' : 'ra2_prism');
+                  w.radarPings = w.radarPings || [];
+                  if (w.radarPings.length < 6) w.radarPings.push({ x: s.x, y: s.y, col: '#facc15', life: 1.0 });
                 }
               }
             }
@@ -11317,7 +11657,10 @@ Required Output (Single-line JSON):
               if (u.type === 'prism') {
                 // Crisp High-Energy RA2 Refracting Prism Flash (short life, tight refraction!)
                 if (!targetProtected) bestTarget.hp -= rawDmg;
-                if (!headless) w.beams.push({ x1: u.x, y1: u.y, x2: bestTarget.x, y2: bestTarget.y, col: '#e0f2fe', width: 2.3, life: 0.72, isTesla: false });
+                if (!headless) {
+                  w.beams.push({ x1: u.x, y1: u.y, x2: bestTarget.x, y2: bestTarget.y, col: '#e0f2fe', width: 2.3, life: 0.72, isTesla: false });
+                  SFX.play('ra2_prism');
+                }
                 let splashCnt = 0;
                 for (const extra of w.units) {
                   if (extra.seat !== u.seat && extra !== bestTarget && !RA2_UNITS[extra.type]?.isAir && Math.hypot(extra.x - bestTarget.x, extra.y - bestTarget.y) <= 1.25) {
@@ -11327,17 +11670,22 @@ Required Output (Single-line JSON):
                   }
                 }
               } else if (u.type === 'kirov') {
-                w.missiles.push({ x: u.x, y: u.y, tx: bestTarget.x, ty: bestTarget.y, seat: u.seat, dmg: rawDmg, isBomb: true, col: '#ef4444', life: 1.0 });
+                w.missiles.push({ x: u.x, y: u.y, tx: bestTarget.x, ty: bestTarget.y, seat: u.seat, dmg: rawDmg, isBomb: true, col: '#ef4444', life: 1.0, trail: [] });
               } else if (tAir || u.type === 'ifv') {
-                w.missiles.push({ x: u.x, y: u.y, tx: bestTarget.x, ty: bestTarget.y, seat: u.seat, dmg: rawDmg, isBomb: false, targetRef: bestTarget, col: '#fef08a', life: 1.0 });
+                w.missiles.push({ x: u.x, y: u.y, tx: bestTarget.x, ty: bestTarget.y, seat: u.seat, dmg: rawDmg, isBomb: false, targetRef: bestTarget, col: '#fef08a', life: 1.0, trail: [] });
+                if (!headless) SFX.play('ra2_rocket');
               } else if (u.type === 'trooper' && u.seat % 2 === 0) {
                 // Soviet Tesla Trooper crackling short arc
                 if (!targetProtected) bestTarget.hp -= rawDmg;
-                if (!headless) w.beams.push({ x1: u.x, y1: u.y, x2: bestTarget.x, y2: bestTarget.y, col: '#67e8f9', width: 1.5, life: 0.55, isTesla: true });
+                if (!headless) {
+                  w.beams.push({ x1: u.x, y1: u.y, x2: bestTarget.x, y2: bestTarget.y, col: '#67e8f9', width: 1.5, life: 0.55, isTesla: true });
+                  SFX.play('ra2_tesla');
+                }
               } else {
                 // REAL Ballistic Tank Shells (Twin-120mm Apocalypse / 105mm MBT) & GI Machine-Gun Tracers!
                 if (!targetProtected) bestTarget.hp -= rawDmg;
                 if (!headless) {
+                  if (u.type !== 'trooper') SFX.play('ra2_cannon');
                   w.shells = w.shells || [];
                   const cosA = Math.cos(u.turAng), sinA = Math.sin(u.turAng);
                   if (u.type === 'apocalypse') {
@@ -11439,6 +11787,11 @@ Required Output (Single-line JSON):
           }
           w.missiles.splice(mi, 1);
         } else {
+          if (!headless) {
+            ms.trail = ms.trail || [];
+            ms.trail.push({ x: ms.x, y: ms.y });
+            if (ms.trail.length > 7) ms.trail.shift();
+          }
           ms.x += (dx / d) * spd; ms.y += (dy / d) * spd;
         }
       }
@@ -11466,6 +11819,10 @@ Required Output (Single-line JSON):
       for (let ei = (w.explosions || []).length - 1; ei >= 0; ei--) {
         w.explosions[ei].life -= 0.055 * dtScale;
         if (w.explosions[ei].life <= 0) w.explosions.splice(ei, 1);
+      }
+      for (let rpi = (w.radarPings || []).length - 1; rpi >= 0; rpi--) {
+        w.radarPings[rpi].life -= 0.024 * dtScale;
+        if (w.radarPings[rpi].life <= 0) w.radarPings.splice(rpi, 1);
       }
       for (let si = (w.oreSparks || []).length - 1; si >= 0; si--) {
         const sp = w.oreSparks[si];
@@ -12383,6 +12740,16 @@ Required Output (Single-line JSON):
         const rA = now * 2.8;
         g.strokeStyle = '#38bdf8'; g.lineWidth = 1.6;
         g.beginPath(); g.moveTo(bx + 3, by - 19); g.lineTo(bx + 3 + Math.cos(rA) * 5.5, by - 22 + Math.sin(rA) * 2.8); g.stroke();
+        // Rotating translucent radar dome parabolic sweep cone!
+        if (!lowPower) {
+          g.save();
+          g.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          g.beginPath();
+          g.moveTo(bx + 3, by - 19);
+          g.arc(bx + 3, by - 19, 11.5, rA - 0.35, rA + 0.35);
+          g.closePath(); g.fill();
+          g.restore();
+        }
         // #513 Battle Lab exterior armored cable-tray riser & backup exhaust muffler
         g.fillStyle = '#64748b'; g.fillRect(bx - 12.6, by - 10.5, 1.2, 8.5);
       } else if (type === 'defense_tower') {
@@ -12412,6 +12779,21 @@ Required Output (Single-line JSON):
         }
         g.fillStyle = lowPower ? '#334155' : '#67e8f9';
         g.beginPath(); g.moveTo(bx, by - 26); g.lineTo(bx + 4.2, by - 20.5); g.lineTo(bx, by - 16.5); g.lineTo(bx - 4.2, by - 20.5); g.closePath(); g.fill();
+        // Authentic online Tesla Coil crackling blue pre-charge corona arcs & Prism Tower refraction flare!
+        if (!lowPower) {
+          const arcPhase = Math.sin(now * 16 + bx);
+          g.strokeStyle = 'rgba(125, 211, 252, 0.78)'; g.lineWidth = 1.1;
+          g.beginPath();
+          g.moveTo(bx - 4.2, by - 17);
+          g.lineTo(bx - 6.8 + arcPhase * 1.6, by - 20.5);
+          g.lineTo(bx - 1.5, by - 24.5);
+          g.moveTo(bx + 4.2, by - 13);
+          g.lineTo(bx + 6.5 - arcPhase * 1.5, by - 17.5);
+          g.lineTo(bx + 1.2, by - 23.8);
+          g.stroke();
+          g.fillStyle = 'rgba(224, 242, 254, 0.72)';
+          g.beginPath(); g.arc(bx, by - 21.2, 2.2 + Math.abs(arcPhase) * 1.1, 0, Math.PI * 2); g.fill();
+        }
         // #514 Defense Tower base triangular steel gusset plates & HV warning plaque
         g.fillStyle = '#dc2626'; g.fillRect(bx + 1.2, by - 2.2, 1.6, 1.6);
         g.fillStyle = '#94a3b8'; g.fillRect(bx - 4.2, by - 0.8, 1.4, 1.8); g.fillRect(bx + 3.0, by - 0.8, 1.4, 1.8);
@@ -13319,11 +13701,25 @@ Required Output (Single-line JSON):
             if (k % 5 === 0) { ctx.fillStyle = '#fef9c3'; ctx.fillRect(cx2 - 1.4, cy2 - 1.8, 1.3, 1.3); }
           }
         }
-        // Subtle Westwood Ore Drill Spawner core
+        // Subtle Westwood Ore Drill Spawner core + Animated Shimmering Gold/Gem Crystal Glints!
         const drillBob = Math.sin(now * 6 + p.id) * 1.2;
         ctx.fillStyle = '#1e293b'; ctx.fillRect(px - 2.2, py - 5, 4.4, 6);
         ctx.fillStyle = p.isGem ? '#e879f9' : '#fde047';
         ctx.fillRect(px - 1.2, py - 7.5 + drillBob, 2.4, 2.5);
+        for (let gl = 0; gl < 3; gl++) {
+          const shimmer = Math.sin(now * 4.5 + p.id * 2.1 + gl * 2.4);
+          if (shimmer > 0.35) {
+            const gx2 = px + Math.cos(p.id + gl * 2.2) * 11;
+            const gy2 = py + Math.sin(p.id * 1.7 + gl * 2.2) * 5.5;
+            const gr = 2.4 + (shimmer - 0.35) * 4.2;
+            ctx.strokeStyle = p.isGem ? '#f5d0fe' : '#fef9c3';
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(gx2 - gr, gy2); ctx.lineTo(gx2 + gr, gy2);
+            ctx.moveTo(gx2, gy2 - gr); ctx.lineTo(gx2, gy2 + gr);
+            ctx.stroke();
+          }
+        }
       }
 
       for (const od of w.oilDerricks) {
@@ -13572,12 +13968,20 @@ Required Output (Single-line JSON):
           ctx.beginPath(); ctx.moveTo(mx - 3.2, my + 2); ctx.lineTo(mx + 3.2, my + 2); ctx.stroke();
           ctx.fillStyle = '#facc15'; ctx.fillRect(mx - 3.5, my - 6.5, 7, 2.2);
         } else {
-          // #156 Homing AA Missile Bright Orange Rocket Exhaust Core & Delta Stabilizer Fins!
+          // #156 Homing AA / V3 Rocket Parabolic Billowing Smoke Plume Trail + Bright Orange Exhaust Core & Delta Fins!
+          if (ms.trail && ms.trail.length > 1) {
+            for (let ti = 0; ti < ms.trail.length; ti++) {
+              const tp = ms.trail[ti];
+              const tf = (ti + 1) / ms.trail.length;
+              ctx.fillStyle = `rgba(226, 232, 240, ${(tf * 0.42).toFixed(2)})`;
+              ctx.beginPath(); ctx.arc(tp.x * sxPx, tp.y * syPx, 1.5 + (1 - tf) * 2.6, 0, Math.PI * 2); ctx.fill();
+            }
+          }
           const ang = Math.atan2(ms.ty - ms.y, ms.tx - ms.x);
-          ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)'; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(mx - Math.cos(ang) * 11, my - Math.sin(ang) * 11); ctx.lineTo(mx, my); ctx.stroke();
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(mx - Math.cos(ang) * 12, my - Math.sin(ang) * 12); ctx.lineTo(mx, my); ctx.stroke();
           ctx.translate(mx, my); ctx.rotate(ang);
-          ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(-4.2, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(-4.6, 0, 2.2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#94a3b8';
           ctx.beginPath(); ctx.moveTo(-3.5, -3.2); ctx.lineTo(-1, -1.5); ctx.lineTo(-3.5, 3.2); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#f8fafc'; ctx.fillRect(-3.5, -1.5, 7, 3);
@@ -13601,16 +14005,30 @@ Required Output (Single-line JSON):
             ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(exX, exY - 8, r * 0.45, 0, Math.PI * 2); ctx.fill();
           }
         } else {
-          // Expanding Shockwave Ring + Fireball + Rising Charcoal Smoke!
-          ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(exX, exY, r * 1.25, 0, Math.PI * 2); ctx.stroke();
+          // Dual Expanding Shockwave Pressure Rings + Radial Hit-Spark Shrapnel + Volumetric Fireball!
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)'; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.arc(exX, exY, r * 1.32, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(exX, exY, r * 0.88, 0, Math.PI * 2); ctx.stroke();
           const rg = ctx.createRadialGradient(exX, exY, 1, exX, exY, r);
-          rg.addColorStop(0, '#fef9c3');
-          rg.addColorStop(0.4, '#f97316');
-          rg.addColorStop(0.8, 'rgba(68, 64, 60, 0.75)');
+          rg.addColorStop(0, '#ffffff');
+          rg.addColorStop(0.28, '#fef08a');
+          rg.addColorStop(0.55, '#f97316');
+          rg.addColorStop(0.82, 'rgba(68, 64, 60, 0.75)');
           rg.addColorStop(1, 'rgba(28, 25, 23, 0)');
           ctx.fillStyle = rg;
           ctx.beginPath(); ctx.arc(exX, exY, r, 0, Math.PI * 2); ctx.fill();
+          if (ex.life > 0.35) {
+            ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.25;
+            for (let sp = 0; sp < 8; sp++) {
+              const sa = sp * 0.785 + exX * 0.03;
+              const r0 = r * 0.55, r1 = r * (1.2 + prog * 0.55);
+              ctx.beginPath();
+              ctx.moveTo(exX + Math.cos(sa) * r0, exY + Math.sin(sa) * r0);
+              ctx.lineTo(exX + Math.cos(sa) * r1, exY + Math.sin(sa) * r1);
+              ctx.stroke();
+            }
+          }
         }
         ctx.restore();
       }
@@ -13856,6 +14274,21 @@ Required Output (Single-line JSON):
           ctx.fillStyle = RA2_FACTIONS[u.seat].light;
           ctx.fillRect(radX + (u.x / 15) * radW - 1, radY + (u.y / 15) * radH - 1, 2, 2);
         }
+        // Rotating Tactical CRT Radar Sweep Wedge + Pulsing Under-Attack Ping Rings!
+        ctx.save();
+        ctx.beginPath(); ctx.rect(radX, radY, radW, radH); ctx.clip();
+        const swAng = (now * 1.65) % (Math.PI * 2);
+        const rCx = radX + radW * 0.5, rCy = radY + radH * 0.5;
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.14)';
+        ctx.beginPath(); ctx.moveTo(rCx, rCy); ctx.arc(rCx, rCy, Math.max(radW, radH) * 0.75, swAng - 0.42, swAng); ctx.closePath(); ctx.fill();
+        for (const rp of (w.radarPings || [])) {
+          const px2 = radX + (rp.x / 15) * radW, py2 = radY + (rp.y / 15) * radH;
+          ctx.strokeStyle = rp.col || '#ef4444';
+          ctx.lineWidth = 1.2;
+          ctx.globalAlpha = Math.min(1, rp.life * 1.3);
+          ctx.beginPath(); ctx.arc(px2, py2, 2 + (1 - rp.life) * 11, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
         w._ra2Ui.radarRect = { x: radX, y: radY, w: radW, h: radH };
         const z = state.rtsZoom || 1.0, vw = radW / z, vh = radH / z;
         const vx = Math.max(radX, Math.min(radX + radW - vw, radX + ((state.rtsZoomGx || 7.5) / 15) * radW - vw / 2));
@@ -14264,7 +14697,8 @@ Required Output (Single-line JSON):
         uidSeq, players, units, creeps, trees, expansionMines, neutralShops, critters, zeppelins,
         corpses: [], // { x, y, rIdx, life } fallen shield/sword/bone remnants!
         stumps: [],  // { x, y } concentric-ring cut tree stumps!
-        fx: [],
+        fx: players.map(p => ({ kind: 'levelup', x: p.heroRef.x, y: p.heroRef.y, col: '#fde047', life: 0.95 })),
+        minimapPings: players.slice(0, 2).map((p, idx) => ({ x: p.heroRef.x, y: p.heroRef.y, col: idx === 0 ? '#fde047' : '#38bdf8', life: 1.0 })),
         dayPhase: 0.35
       };
     }
@@ -14359,14 +14793,22 @@ Required Output (Single-line JSON):
         // Orc Blademaster: Wind Walk + Guaranteed 2.5x Red Crit OR Bladestorm!
         if (skillType === 'secondary' && h.lvl >= 3) {
           for (const e of enemies) if (!e.isAir && Math.hypot(e.x - h.x, e.y - h.y) <= 2.1) e.hp -= 165;
-          if (!headless) w.fx.push({ kind: 'storm', x: h.x, y: h.y, col: '#ef4444', life: 1.1 });
+          if (!headless) {
+            w.fx.push({ kind: 'storm', x: h.x, y: h.y, col: '#ef4444', life: 1.1 });
+            if (w.minimapPings && w.minimapPings.length < 8) w.minimapPings.push({ x: h.x, y: h.y, col: '#ef4444', life: 1.0 });
+            SFX.play('wc3_sword');
+          }
           p.lastLog = '剑圣释放【剑刃风暴】旋风斩重创敌群！';
         } else {
           h.windWalk = 90;
           if (enemies[0]) {
             const critDmg = Math.round(h.atk * 2.8);
             enemies[0].hp -= critDmg;
-            if (!headless) w.fx.push({ kind: 'text', x: enemies[0].x, y: enemies[0].y - 0.35, text: `致命一击 ${critDmg}!`, col: '#ef4444', life: 1.25 });
+            if (!headless) {
+              w.fx.push({ kind: 'crit_slash', x: enemies[0].x, y: enemies[0].y, col: '#ef4444', life: 0.95 });
+              w.fx.push({ kind: 'text', x: enemies[0].x, y: enemies[0].y - 0.35, text: `致命一击 ${critDmg}!`, col: '#ef4444', life: 1.25 });
+              SFX.play('wc3_sword');
+            }
           }
           p.lastLog = '剑圣开启【疾风步】破隐跳劈暴击！';
         }
@@ -14378,11 +14820,18 @@ Required Output (Single-line JSON):
             x: h.x + p.sx * 0.6, y: h.y + p.sy * 0.5, hp: 525, maxHp: 525, atk: 24, arm: 1, range: 2.3, spd: 0.046, hitAir: true, cd: 4, ttl: 340
           });
           p.lastLog = '大法师召唤【水元素】(525HP)顶上前排！';
-          if (!headless) w.fx.push({ kind: 'text', x: h.x, y: h.y - 0.4, text: '🌊 召唤水元素!', col: '#38bdf8', life: 1.1 });
+          if (!headless) {
+            w.fx.push({ kind: 'text', x: h.x, y: h.y - 0.4, text: '🌊 召唤水元素!', col: '#38bdf8', life: 1.1 });
+            SFX.play('wc3_arcane');
+          }
         } else {
           const tx = enemies[0].x, ty = enemies[0].y;
           for (const e of enemies) if (Math.hypot(e.x - tx, e.y - ty) <= 1.8) e.hp -= 135;
-          if (!headless) w.fx.push({ kind: 'blizzard', x: tx, y: ty, col: '#60a5fa', life: 1.15 });
+          if (!headless) {
+            w.fx.push({ kind: 'blizzard', x: tx, y: ty, col: '#60a5fa', life: 1.15 });
+            if (w.minimapPings && w.minimapPings.length < 8) w.minimapPings.push({ x: tx, y: ty, col: '#38bdf8', life: 1.0 });
+            SFX.play('wc3_arcane');
+          }
           p.lastLog = '大法师吟唱【暴风雪】冰锥洗地！';
         }
       } else if (seat === 2) {
@@ -14393,6 +14842,7 @@ Required Output (Single-line JSON):
           if (!headless) {
             w.fx.push({ kind: 'coil', x: h.x, y: h.y, tx: hurtAlly.x, ty: hurtAlly.y, col: '#4ade80', life: 0.9 });
             w.fx.push({ kind: 'text', x: hurtAlly.x, y: hurtAlly.y - 0.3, text: '死亡缠绕 +220!', col: '#4ade80', life: 1.1 });
+            SFX.play('wc3_arcane');
           }
           p.lastLog = `死骑一发【死亡缠绕】瞬间奶活残血${hurtAlly.name || '友军'}！`;
         } else if (enemies[0]) {
@@ -14401,6 +14851,8 @@ Required Output (Single-line JSON):
           if (!headless) {
             w.fx.push({ kind: 'coil', x: h.x, y: h.y, tx: tgt.x, ty: tgt.y, col: '#a3e635', life: 0.9 });
             w.fx.push({ kind: 'text', x: tgt.x, y: tgt.y - 0.3, text: '死亡缠绕 -155!', col: '#a3e635', life: 1.1 });
+            if (w.minimapPings && w.minimapPings.length < 8) w.minimapPings.push({ x: tgt.x, y: tgt.y, col: '#4ade80', life: 1.0 });
+            SFX.play('wc3_arcane');
           }
           p.lastLog = `死骑【死亡缠绕】精准狙击敌方英雄！`;
         }
@@ -14409,7 +14861,7 @@ Required Output (Single-line JSON):
         if (skillType === 'secondary' && h.lvl >= 3 && h.metaTimer <= 0) {
           h.metaTimer = 260; h.hp += 380; h.maxHp += 380; h.range = 2.6;
           p.lastLog = '恶魔猎手开启【恶魔变身】化身远程混乱恶魔！';
-          if (!headless) w.fx.push({ kind: 'tp', x: h.x, y: h.y, col: '#a855f7', life: 1.1 });
+          if (!headless) { w.fx.push({ kind: 'tp', x: h.x, y: h.y, col: '#a855f7', life: 1.1 }); SFX.play('wc3_arcane'); }
         } else if (enemies[0]) {
           const eHero = enemies.find(e => e.isHero) || enemies[0];
           if (eHero.mp !== undefined) eHero.mp = Math.max(0, eHero.mp - 100);
@@ -14417,6 +14869,8 @@ Required Output (Single-line JSON):
           if (!headless) {
             w.fx.push({ kind: 'coil', x: h.x, y: h.y, tx: eHero.x, ty: eHero.y, col: '#e879f9', life: 0.9 });
             w.fx.push({ kind: 'text', x: eHero.x, y: eHero.y - 0.35, text: '法力燃烧 -140!', col: '#e879f9', life: 1.15 });
+            if (w.minimapPings && w.minimapPings.length < 8) w.minimapPings.push({ x: eHero.x, y: eHero.y, col: '#e879f9', life: 1.0 });
+            SFX.play('wc3_arcane');
           }
           p.lastLog = '恶魔猎手【法力燃烧】抽干敌方英雄魔法并造成巨额灼烧！';
         }
@@ -14536,6 +14990,7 @@ Required Output (Single-line JSON):
               if (u.role === 'gold') p.gold += gain; else p.wood += gain;
               if (!headless && p.seat === (state.rtsFocusSeat || 0) && Math.random() < 0.45) {
                 w.fx.push({ kind: 'text', x: p.x, y: p.y - 0.55, text: u.role === 'gold' ? `+${gain}金` : `+${gain}木`, col: u.role === 'gold' ? '#fde047' : '#4ade80', life: 0.65 });
+                if (u.role === 'gold') SFX.play('wc3_gold');
               }
               u.carry = 0;
             } else {
@@ -14607,11 +15062,11 @@ Required Output (Single-line JSON):
               const rIdx2 = w.players[u.seat]?.raceIdx ?? u.seat;
               // Orc Blademaster 28% passive Critical Strike (`致命一击` red katana slash + floating damage!)
               const isCrit = u.isHero && rIdx2 === 0 && Math.random() < 0.28;
-              if (!headless && (w.fx || []).length < 42) {
-                if (isCrit) w.fx.push({ kind: 'crit_slash', x: tx, y: ty, col: '#ef4444', life: 0.85 });
-                else if (u.isAir) w.fx.push({ kind: 'frost_breath', x: u.x, y: u.y, tx, ty, col: '#38bdf8', life: 0.80 });
-                else if (u.type === 't3' && rIdx2 === 0) w.fx.push({ kind: 'pulverize', x: tx, y: ty, col: '#d97706', life: 0.75 });
-                else if (u.range > 1.5) w.fx.push({ kind: 'proj_shot', x: u.x, y: u.y, tx, ty, rIdx: rIdx2, uType: u.type, life: 0.55 });
+              if (!headless && (w.fx || []).length < 48) {
+                if (isCrit) { w.fx.push({ kind: 'crit_slash', x: tx, y: ty, col: '#ef4444', life: 0.85 }); SFX.play('wc3_sword'); }
+                else if (u.isAir) { w.fx.push({ kind: 'frost_breath', x: u.x, y: u.y, tx, ty, col: '#38bdf8', life: 0.80 }); SFX.play('wc3_arcane'); }
+                else if (u.type === 't3' && rIdx2 === 0) { w.fx.push({ kind: 'pulverize', x: tx, y: ty, col: '#d97706', life: 0.75 }); SFX.play('wc3_sword'); }
+                else if (u.range > 1.5) { w.fx.push({ kind: 'proj_shot', x: u.x, y: u.y, tx, ty, rIdx: rIdx2, uType: u.type, isHero: Boolean(u.isHero), life: 0.65 }); if (u.isHero) SFX.play('wc3_arcane'); }
               }
               const raw = Math.round(u.atk * (isCrit ? 2.4 : 1.0));
               if (targetKind === 'hall') {
@@ -14647,9 +15102,10 @@ Required Output (Single-line JSON):
                       h.lvl++; h.maxHp += 110; h.hp = Math.min(h.maxHp, h.hp + 150);
                       h.maxMp += 30; h.mp = Math.min(h.maxMp, h.mp + 60); h.atk += 6; h.arm += 1;
                       if (!headless) {
-                        w.fx.push({ kind: 'levelup', x: h.x, y: h.y, col: '#fde047', life: 1.35 });
-                        w.fx.push({ kind: 'text', x: h.x, y: h.y - 0.65, text: `⬆️ LEVEL UP! ${h.name} Lv.${h.lvl}`, col: '#fde047', life: 1.45 });
-                        SFX.play('buff');
+                        w.fx.push({ kind: 'levelup', x: h.x, y: h.y, col: '#fde047', life: 1.45 });
+                        w.fx.push({ kind: 'text', x: h.x, y: h.y - 0.65, text: `⬆️ LEVEL UP! ${h.name} Lv.${h.lvl}`, col: '#fde047', life: 1.55 });
+                        if (w.minimapPings && w.minimapPings.length < 10) w.minimapPings.push({ x: h.x, y: h.y, col: '#fde047', life: 1.15 });
+                        SFX.play('wc3_levelup');
                       }
                     }
                   }
@@ -14692,6 +15148,11 @@ Required Output (Single-line JSON):
       for (let ci = (w.corpses || []).length - 1; ci >= 0; ci--) {
         w.corpses[ci].life -= 0.0045 * dtScale;
         if (w.corpses[ci].life <= 0) w.corpses.splice(ci, 1);
+      }
+      if (!w.minimapPings) w.minimapPings = [];
+      for (let pi = w.minimapPings.length - 1; pi >= 0; pi--) {
+        w.minimapPings[pi].life -= 0.022 * dtScale;
+        if (w.minimapPings[pi].life <= 0) w.minimapPings.splice(pi, 1);
       }
       if (w.orderPing) { w.orderPing.life -= 0.05 * dtScale; if (w.orderPing.life <= 0) w.orderPing = null; }
       // 4. Sync Agent Scores
@@ -15407,16 +15868,40 @@ Required Output (Single-line JSON):
 
       if (!portraitOnly) {
         if (u.windWalk > 0) g.globalAlpha = 0.48;
-        // Iconic WC3 Rotating Geometric Rune Hero Aura under feet (Brilliance / Unholy / Command / Evasion Aura)!
-        const auraCols = ['#f87171', '#60a5fa', '#4ade80', '#34d399'];
-        g.fillStyle = 'rgba(0,0,0,0.40)';
-        g.beginPath(); g.ellipse(0, 7, 11, 4.8, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = auraCols[seat % 4]; g.lineWidth = 1.7;
-        g.beginPath(); g.ellipse(0, 7, 14.5, 6.6, 0, 0, Math.PI * 2); g.stroke();
+        // Upgraded WC3 Multi-Layer Glowing Hero Aura Ground Rings (Command / Brilliance / Unholy / Trueshot Aura)!
+        const auraCols = ['#f87171', '#38bdf8', '#4ade80', '#c084fc'];
+        const auraCol = auraCols[seat % 4];
+        const auraPulse = 1 + Math.sin(now * 4.2 + seat) * 0.08 + Math.min(0.24, ((u.lvl || 1) - 1) * 0.05);
+        g.fillStyle = 'rgba(0,0,0,0.42)';
+        g.beginPath(); g.ellipse(0, 7, 11.5, 5.0, 0, 0, Math.PI * 2); g.fill();
+        // Soft radial ground aura bloom
+        const ag = g.createRadialGradient(0, 7, 2, 0, 7, 19 * auraPulse);
+        ag.addColorStop(0, auraCol + '48'); ag.addColorStop(0.65, auraCol + '1a'); ag.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = ag;
+        g.beginPath(); g.ellipse(0, 7, 19 * auraPulse, 8.8 * auraPulse, 0, 0, Math.PI * 2); g.fill();
+        // Outer pulsing aura ring + inner dotted arcane halo
+        g.strokeStyle = auraCol; g.lineWidth = 1.8;
+        g.beginPath(); g.ellipse(0, 7, 15.5 * auraPulse, 7.1 * auraPulse, 0, 0, Math.PI * 2); g.stroke();
         g.save();
-        g.translate(0, 7); g.scale(1, 0.45); g.rotate(now * 2.4 + seat);
-        g.strokeStyle = 'rgba(254, 240, 138, 0.65)'; g.lineWidth = 1.2;
-        g.strokeRect(-8.5, -8.5, 17, 17);
+        g.translate(0, 7); g.scale(1, 0.45);
+        g.rotate(now * 2.2 + seat);
+        g.strokeStyle = 'rgba(254, 240, 138, 0.72)'; g.lineWidth = 1.2;
+        g.strokeRect(-9.2, -9.2, 18.4, 18.4);
+        g.rotate(-now * 4.4);
+        g.strokeStyle = auraCol; g.lineWidth = 1.0;
+        g.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ka = (k / 6) * Math.PI * 2;
+          const kx = Math.cos(ka) * 11.8, ky = Math.sin(ka) * 11.8;
+          if (k === 0) g.moveTo(kx, ky); else g.lineTo(kx, ky);
+        }
+        g.closePath(); g.stroke();
+        // Orbiting luminous aura motes
+        for (let m = 0; m < 3; m++) {
+          const ma = now * 3.1 + seat + (m * Math.PI * 2) / 3;
+          g.fillStyle = '#fef08a';
+          g.beginPath(); g.arc(Math.cos(ma) * 14.5, Math.sin(ma) * 14.5, 1.8, 0, Math.PI * 2); g.fill();
+        }
         g.restore();
       }
 
@@ -16084,14 +16569,21 @@ Required Output (Single-line JSON):
       ctx.fillStyle = upkeepCol; ctx.fillRect(size * 0.472, topH / 2 - 3, 3, 6);
       ctx.fillText(`🍖${fp.food}/80 ${upkeepTxt}`, size * 0.48, topH / 2);
 
-      // Clickable `[M] 换图` + `[L] 冰封王座铆钉房间` Buttons in Top-Right!
-      const lbW = 80, lbX = size - lbW - 54, lbY = 3, lbH = topH - 6;
-      const mpW = 68, mpX = lbX - mpW - 5;
+      // Clickable `[🔇/🔊]` + `[M] 换图` + `[L] 冰封王座铆钉房间` Buttons in Top-Right!
+      const lbW = 76, lbX = size - lbW - 52, lbY = 3, lbH = topH - 6;
+      const mpW = 64, mpX = lbX - mpW - 4;
+      const sfW = 40, sfX = mpX - sfW - 4;
+      w._wc3Ui.btnSfx = { x: sfX, y: lbY, w: sfW, h: lbH };
       w._wc3Ui.btnMapSwitch = { x: mpX, y: lbY, w: mpW, h: lbH };
       w._wc3Ui.btnLobby = { x: lbX, y: lbY, w: lbW, h: lbH };
+      ctx.fillStyle = SFX.muted ? '#292524' : '#451a03'; ctx.strokeStyle = SFX.muted ? '#78716c' : '#facc15'; ctx.lineWidth = 1.1;
+      ctx.fillRect(sfX, lbY, sfW, lbH); ctx.strokeRect(sfX, lbY, sfW, lbH);
+      ctx.fillStyle = SFX.muted ? '#d6d3d1' : '#fef08a'; ctx.font = '800 8.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(SFX.muted ? '🔇关' : '🔊音', sfX + sfW / 2, topH / 2 + 0.5);
+
       ctx.fillStyle = '#14532d'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.1;
       ctx.fillRect(mpX, lbY, mpW, lbH); ctx.strokeRect(mpX, lbY, mpW, lbH);
-      ctx.fillStyle = '#dcfce7'; ctx.font = '900 8.8px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#dcfce7'; ctx.font = '900 8.6px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(`🗺️${(WC3_MAP_SPECS[w.mapId] || WC3_MAP_SPECS.lost_temple).short}[M]`, mpX + mpW / 2, topH / 2 + 0.5);
 
       ctx.fillStyle = '#1e3a8a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.1;
@@ -16101,7 +16593,7 @@ Required Output (Single-line JSON):
 
       // #079 Iconic Warcraft III Top Brass Sun/Moon Astrolabe Dial w/ 8 Circadian Time-of-Day Gemstone Pips!
       const isNight = Math.sin(w.dayPhase) < 0;
-      const dialX = mpX - 15, dialY = topH / 2;
+      const dialX = sfX - 13, dialY = topH / 2;
       if (dialX > size * 0.63) {
         ctx.fillStyle = isNight ? '#1e293b' : '#78350f'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(dialX, dialY, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -16343,6 +16835,27 @@ Required Output (Single-line JSON):
         ctx.fillStyle = '#d6b887'; ctx.fillRect(5.2, 2.6, 1.5, 1.8);
         // #564 Gold Mine ore-cart iron wheel hubs & hand-brake stick
         ctx.fillStyle = '#94a3b8'; ctx.fillRect(-10.1, 7.6, 1.1, 1.1); ctx.fillRect(-7.6, 7.6, 1.1, 1.1);
+        // Glowing Gold-Mine Shimmer Halo & Animated 4-Point Specular Gold Glints!
+        const shimmerAlpha = (workerInside ? 0.36 : 0.22) + Math.sin(now * 3.8 + mx * 0.09) * 0.08;
+        const mg = ctx.createRadialGradient(0, -2, 2, 0, -2, 20);
+        mg.addColorStop(0, `rgba(253, 224, 71, ${shimmerAlpha.toFixed(2)})`);
+        mg.addColorStop(0.6, `rgba(245, 158, 11, ${(shimmerAlpha * 0.35).toFixed(2)})`);
+        mg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.ellipse(0, -1, 19, 13, 0, 0, Math.PI * 2); ctx.fill();
+        const glintSpots = [[-6, -4.5], [4.5, -4.5], [-0.5, -7.8], [-8.4, 4.6]];
+        glintSpots.forEach(([gx3, gy3], gi) => {
+          const gl = Math.max(0, Math.sin(now * 5.2 + gi * 1.9 + mx * 0.13));
+          if (gl > 0.35) {
+            const sr = 2.0 + gl * 2.4;
+            ctx.strokeStyle = `rgba(255, 251, 235, ${(gl * 0.92).toFixed(2)})`;
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.moveTo(gx3 - sr, gy3); ctx.lineTo(gx3 + sr, gy3);
+            ctx.moveTo(gx3, gy3 - sr); ctx.lineTo(gx3, gy3 + sr);
+            ctx.stroke();
+          }
+        });
         if (workerInside) {
           ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(-5.5, 0, 1.8, 0, Math.PI * 2); ctx.arc(5.5, 0, 1.8, 0, Math.PI * 2); ctx.fill();
         }
@@ -16419,10 +16932,33 @@ Required Output (Single-line JSON):
         }
       }
 
-      // Neutral Creep Camps (Map-Specific Bosses: Red Dragon / Giant Sea Turtle / Rune War Golem + Ogre Magi & Gnoll Wardens!)
+      // Neutral Creep Camps (Map-Specific Bosses + Canonical Neutral Territory Rings!)
       for (const c of w.creeps) {
         if (c.hp <= 0) continue;
         const cx = c.x * sxPx, cy = mapY + c.y * syPx;
+        // Neutral Creep-Camp Territory Ring (amber for Lv.3 camps, crimson-gold double ring for Lv.5 Boss!)
+        const isBossCamp = c.lvl >= 5;
+        const aggro = c.hp < c.maxHp;
+        const terrRx = isBossCamp ? 34 : 24;
+        const terrRy = isBossCamp ? 20 : 14;
+        const terrPulse = 1 + (aggro ? Math.sin(now * 9 + c.id) * 0.06 : Math.sin(now * 2.2 + c.id) * 0.025);
+        ctx.save();
+        const tg = ctx.createRadialGradient(cx, cy + 3, 2, cx, cy + 3, terrRx * terrPulse);
+        tg.addColorStop(0, isBossCamp ? 'rgba(239, 68, 68, 0.14)' : 'rgba(245, 158, 11, 0.12)');
+        tg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.ellipse(cx, cy + 3, terrRx * terrPulse, terrRy * terrPulse, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isBossCamp ? (aggro ? 'rgba(248, 113, 113, 0.85)' : 'rgba(251, 146, 60, 0.62)') : (aggro ? 'rgba(251, 191, 36, 0.82)' : 'rgba(245, 158, 11, 0.48)');
+        ctx.lineWidth = isBossCamp ? 1.5 : 1.15;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.ellipse(cx, cy + 3, terrRx * terrPulse, terrRy * terrPulse, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        // Cardinal territory boundary rune ticks
+        ctx.fillStyle = isBossCamp ? '#fb923c' : '#fbbf24';
+        for (const [tx3, ty3] of [[-terrRx, 0], [terrRx, 0], [0, -terrRy], [0, terrRy]]) {
+          ctx.fillRect(cx + tx3 * terrPulse - 1.1, cy + 3 + ty3 * terrPulse - 1.1, 2.2, 2.2);
+        }
+        ctx.restore();
         if (c.lvl < 5) {
           // #169 Campfire Crossed Charred Firewood Logs & Treasure Chest Brass Padlock Plate!
           ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.ellipse(cx - 13, cy + 5, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -16510,17 +17046,41 @@ Required Output (Single-line JSON):
         ctx.save();
         ctx.globalAlpha = Math.min(1, f.life * 1.25);
         if (f.kind === 'levelup') {
-          // Iconic Warcraft III Hero Level-Up Golden Light Column + Spiraling Gold Rings!
-          const lg = ctx.createLinearGradient(fxX, fxY - 56, fxX, fxY + 8);
+          // Iconic Warcraft III Hero Level-Up Towering Golden Pillar Beam + Ascending Halo Rings & Sunburst Motes!
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const lg = ctx.createLinearGradient(fxX, fxY - 78, fxX, fxY + 10);
           lg.addColorStop(0, 'rgba(253, 224, 71, 0)');
-          lg.addColorStop(0.5, 'rgba(250, 204, 21, 0.48)');
-          lg.addColorStop(1, 'rgba(254, 240, 138, 0.72)');
-          ctx.fillStyle = lg; ctx.fillRect(fxX - 14, fxY - 56, 28, 64);
-          for (let r = 0; r < 3; r++) {
-            const ry = fxY + 4 - ((1.35 - f.life) * 34 + r * 12) % 44;
-            ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.0;
-            ctx.beginPath(); ctx.ellipse(fxX, ry, 16 - r * 2, 6, 0, 0, Math.PI * 2); ctx.stroke();
+          lg.addColorStop(0.35, 'rgba(250, 204, 21, 0.56)');
+          lg.addColorStop(0.85, 'rgba(254, 249, 195, 0.82)');
+          lg.addColorStop(1, 'rgba(253, 224, 71, 0.12)');
+          ctx.fillStyle = lg; ctx.fillRect(fxX - 18, fxY - 78, 36, 88);
+          // Bright ivory core light shaft
+          const coreG = ctx.createLinearGradient(fxX, fxY - 74, fxX, fxY + 8);
+          coreG.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          coreG.addColorStop(0.65, 'rgba(255, 251, 235, 0.78)');
+          coreG.addColorStop(1, 'rgba(255, 255, 255, 0.25)');
+          ctx.fillStyle = coreG; ctx.fillRect(fxX - 6, fxY - 74, 12, 82);
+          // Foot sunburst rays
+          for (let ray = 0; ray < 8; ray++) {
+            const ra = (ray / 8) * Math.PI * 2 + now * 2.5;
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(fxX, fxY + 5); ctx.lineTo(fxX + Math.cos(ra) * 22, fxY + 5 + Math.sin(ra) * 9.5); ctx.stroke();
           }
+          for (let r = 0; r < 4; r++) {
+            const prog = ((1.45 - f.life) * 42 + r * 14) % 58;
+            const ry = fxY + 6 - prog;
+            ctx.strokeStyle = r % 2 === 0 ? '#fef08a' : '#facc15'; ctx.lineWidth = 2.0;
+            ctx.beginPath(); ctx.ellipse(fxX, ry, 18 - r * 2.2, 6.5 - r * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          // Rising golden motes
+          for (let m = 0; m < 6; m++) {
+            const mx3 = fxX + Math.sin(now * 6 + m * 1.4) * 13;
+            const my3 = fxY + 4 - ((now * 46 + m * 12) % 62);
+            ctx.fillStyle = '#fffbeb';
+            ctx.beginPath(); ctx.arc(mx3, my3, 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
         } else if (f.kind === 'shop_buy') {
           const tx2 = f.tx * sxPx, ty2 = mapY + f.ty * syPx;
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.0; ctx.setLineDash([4, 3]);
@@ -16551,10 +17111,16 @@ Required Output (Single-line JSON):
           ctx.beginPath(); ctx.arc(fxX, fxY, 15, -now * 14, -now * 14 + Math.PI * 1.3); ctx.stroke();
         } else if (f.kind === 'coil') {
           const tx2 = f.tx * sxPx, ty2 = mapY + f.ty * syPx;
-          ctx.strokeStyle = f.col; ctx.lineWidth = 3.2;
-          ctx.beginPath(); ctx.moveTo(fxX, fxY); ctx.lineTo(tx2, ty2); ctx.stroke();
-          // Winged Emerald Skull at Death Coil Impact!
-          ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(tx2, ty2, 5.2, 0, Math.PI * 2); ctx.fill();
+          // Arcane/Death Coil Undulating Luminous Trail + Winged Skull Impact!
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const mx2 = (fxX + tx2) / 2 + Math.sin(now * 16) * 8, my2 = (fxY + ty2) / 2 - 9;
+          ctx.strokeStyle = f.col; ctx.lineWidth = 5.5; ctx.globalAlpha = Math.min(0.45, f.life * 0.55);
+          ctx.beginPath(); ctx.moveTo(fxX, fxY); ctx.quadraticCurveTo(mx2, my2, tx2, ty2); ctx.stroke();
+          ctx.globalAlpha = Math.min(1, f.life * 1.25);
+          ctx.strokeStyle = '#ecfccb'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(fxX, fxY); ctx.quadraticCurveTo(mx2, my2, tx2, ty2); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = f.col || '#4ade80'; ctx.beginPath(); ctx.arc(tx2, ty2, 5.4, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#090d14'; ctx.fillRect(tx2 - 2.2, ty2 - 1, 1.5, 1.5); ctx.fillRect(tx2 + 0.8, ty2 - 1, 1.5, 1.5);
         } else if (f.kind === 'crit_slash') {
           // Blood-Red Crescent Katana Slash Arc (`剑圣致命一击`)!
@@ -16563,11 +17129,20 @@ Required Output (Single-line JSON):
           ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.arc(fxX, fxY, 15, -0.9, 0.7); ctx.stroke();
         } else if (f.kind === 'frost_breath') {
-          // Frost Wyrm Freezing Cone + Shattering Ground Ice Crystals!
+          // Frost Wyrm Freezing Cone + Glowing Frost Trail + Shattering Ground Ice Crystals!
           const tx2 = f.tx * sxPx, ty2 = mapY + f.ty * syPx;
-          ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)'; ctx.lineWidth = 4.5;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const fg = ctx.createLinearGradient(fxX, fxY, tx2, ty2);
+          fg.addColorStop(0, 'rgba(56, 189, 248, 0.25)'); fg.addColorStop(1, 'rgba(224, 242, 254, 0.92)');
+          ctx.strokeStyle = fg; ctx.lineWidth = 6.0;
           ctx.beginPath(); ctx.moveTo(fxX, fxY); ctx.lineTo(tx2, ty2); ctx.stroke();
-          ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+          for (let s = 1; s <= 4; s++) {
+            const st = s / 5;
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath(); ctx.arc(fxX + (tx2 - fxX) * st + Math.sin(now * 20 + s) * 3, fxY + (ty2 - fxY) * st, 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
           ctx.beginPath(); ctx.moveTo(tx2, ty2 - 8); gLineV(ctx, tx2 + 7, ty2 + 3, tx2 - 7, ty2 + 3); ctx.closePath(); ctx.fill();
         } else if (f.kind === 'pulverize') {
           // Tauren Totem Pulverize Earth-Shockwave Ring!
@@ -16575,20 +17150,29 @@ Required Output (Single-line JSON):
           ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.ellipse(fxX, fxY + 4, rP, rP * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
         } else if (f.kind === 'proj_shot') {
-          // Rifleman Tracer / Crypt Fiend Green Web / Huntress Spinning Moon Glaive / Archer Silver Arrow!
-          const prog = 1 - Math.min(1, f.life / 0.55);
-          const px = fxX + (f.tx * sxPx - fxX) * prog;
-          const py = fxY + (mapY + f.ty * syPx - fxY) * prog;
+          // Luminous Arcane / Frost / Necrotic / Silver Projectile Comet Trails!
+          const tx2 = f.tx * sxPx, ty2 = mapY + f.ty * syPx;
+          const prog = 1 - Math.min(1, f.life / 0.65);
+          const tailP = Math.max(0, prog - 0.34);
+          const px = fxX + (tx2 - fxX) * prog, py = fxY + (ty2 - fxY) * prog;
+          const bx2 = fxX + (tx2 - fxX) * tailP, by2 = fxY + (ty2 - fxY) * tailP;
+          const pCol = f.rIdx === 1 ? (f.isHero ? '#38bdf8' : '#fde047') : (f.rIdx === 2 ? '#4ade80' : (f.rIdx === 3 ? '#7dd3fc' : '#fb923c'));
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const tg = ctx.createLinearGradient(bx2, by2, px, py);
+          tg.addColorStop(0, 'rgba(255,255,255,0)'); tg.addColorStop(1, pCol);
+          ctx.strokeStyle = tg; ctx.lineWidth = f.isHero ? 4.2 : 2.8; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(bx2, by2); ctx.lineTo(px, py); ctx.stroke();
+          // Trailing arcane/frost shimmer spark
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(px, py, f.isHero ? 3.2 : 2.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pCol;
+          ctx.beginPath(); ctx.arc((bx2 + px) / 2, (by2 + py) / 2, 1.5, 0, Math.PI * 2); ctx.fill();
           if (f.rIdx === 3 && f.uType === 't2') {
             ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.stroke();
-          } else if (f.rIdx === 2) {
-            ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(px, py, 4.0, 0, Math.PI * 2); ctx.stroke();
-          } else {
-            ctx.strokeStyle = f.rIdx === 1 ? '#fde047' : '#e2e8f0'; ctx.lineWidth = 2.0;
-            ctx.beginPath(); ctx.moveTo(px - 4, py - 1); ctx.lineTo(px + 3, py + 1); ctx.stroke();
+            ctx.beginPath(); ctx.arc(px, py, 4.2, now * 16, now * 16 + Math.PI * 1.4); ctx.stroke();
           }
+          ctx.restore();
         } else if (f.kind === 'text') {
           ctx.font = '900 10.5px Inter, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
           ctx.lineWidth = 2.8; ctx.strokeStyle = '#090d14';
@@ -16855,6 +17439,26 @@ Required Output (Single-line JSON):
             g.fillRect(uxM - 1.1, uyM - 1.1, 2.2, 2.2);
           }
         }
+        // Rotating Tactical Minimap Compass Sweep & Pulsing Combat/Hero Ping Rings!
+        const mmNow = performance.now() * 0.001;
+        g.save();
+        g.beginPath(); g.rect(0, 0, W, H); g.clip();
+        const swAng = (mmNow * 1.45) % (Math.PI * 2);
+        const swR = Math.hypot(W, H) * 0.55;
+        g.fillStyle = 'rgba(250, 204, 21, 0.11)';
+        g.beginPath(); g.moveTo(W / 2, H / 2); g.arc(W / 2, H / 2, swR, swAng - 0.52, swAng); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(254, 240, 138, 0.48)'; g.lineWidth = 1.0;
+        g.beginPath(); g.moveTo(W / 2, H / 2); g.lineTo(W / 2 + Math.cos(swAng) * swR, H / 2 + Math.sin(swAng) * swR); g.stroke();
+        for (const mp of (liveWorld.minimapPings || [])) {
+          const px3 = (mp.x / 15) * W, py3 = (mp.y / 15) * H;
+          const pr = (1.15 - Math.min(1, mp.life)) * 15 + 3.5;
+          g.strokeStyle = mp.col || '#fde047';
+          g.globalAlpha = Math.max(0, Math.min(1, mp.life));
+          g.lineWidth = 1.4;
+          g.beginPath(); g.arc(px3, py3, pr, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.arc(px3, py3, pr * 0.52, 0, Math.PI * 2); g.stroke();
+        }
+        g.restore();
       }
       g.strokeStyle = '#a16207'; g.lineWidth = 1.4; g.strokeRect(0, 0, W, H);
       g.restore();
@@ -20769,52 +21373,148 @@ Required Output (Single-line JSON):
       if (w.cfg && w.cfg.mode === 'vampire_survivor') {
         ctx.fillStyle = TEX.patterns.stone || '#141824';
         ctx.fillRect(0, 0, size, size);
+        // Atmospheric Gothic Stone Arena Vignette & Arcane Sanctuary Rune Rings
+        const vig = ctx.createRadialGradient(size / 2, size / 2, size * 0.14, size / 2, size / 2, size * 0.72);
+        vig.addColorStop(0, 'rgba(30, 27, 75, 0.22)');
+        vig.addColorStop(0.7, 'rgba(15, 23, 42, 0.18)');
+        vig.addColorStop(1, 'rgba(2, 6, 23, 0.62)');
+        ctx.fillStyle = vig; ctx.fillRect(0, 0, size, size);
         if (TEX.scarCanvas) ctx.drawImage(TEX.scarCanvas, 0, 0, size, size);
-        ctx.strokeStyle = 'rgba(168,85,247,0.22)'; ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(168,85,247,0.26)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(size/2, size/2, size*0.36, 0, Math.PI*2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(56,189,248,0.18)'; ctx.lineWidth = 1.5; ctx.setLineDash([7, 5]);
         ctx.beginPath(); ctx.arc(size/2, size/2, size*0.20, 0, Math.PI*2); ctx.stroke();
+        ctx.setLineDash([]);
 
+        // Boss Telegraph Warning Rings (Pulsing Crimson Hazard Slam Zone!)
+        for (const bt of (w.bossTelegraphs || [])) {
+          const bx = bt.x * cell, by = bt.y * cell, br = bt.r * cell;
+          const chg = Math.max(0.05, Math.min(1, bt.charge || 0));
+          ctx.save();
+          ctx.globalAlpha = bt.detonated ? Math.max(0, bt.life) : 1;
+          ctx.fillStyle = `rgba(239, 68, 68, ${(0.10 + chg * 0.26).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(bx, by, br * chg, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(bx, by, br * chg, 0, Math.PI * 2); ctx.stroke();
+          if (!bt.detonated) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+            ctx.fillRect(bx - 38, by - 9, 76, 17);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.1; ctx.strokeRect(bx - 38, by - 9, 76, 17);
+            ctx.fillStyle = '#fecaca'; ctx.font = '900 9px JetBrains Mono, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`⚠ BOSS ${Math.round(chg * 100)}%`, bx, by - 0.5);
+          }
+          ctx.restore();
+        }
+
+        // Magnetized XP Gems with Luminous Comet Trails toward Hero!
         for (const gm of (w.gems || [])) {
           const gx = gm.x * cell, gy = gm.y * cell;
-          ctx.fillStyle = gm.gold ? '#facc15' : '#22d3ee';
-          ctx.beginPath(); ctx.moveTo(gx, gy - 5); ctx.lineTo(gx + 4.5, gy); ctx.lineTo(gx, gy + 5); ctx.lineTo(gx - 4.5, gy); ctx.closePath(); ctx.fill();
+          const gCol = gm.gold ? '#facc15' : '#22d3ee';
+          if (gm.trail && gm.trail.length >= 2) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let ti = 1; ti < gm.trail.length; ti++) {
+              const frac = ti / gm.trail.length;
+              ctx.strokeStyle = gm.gold ? `rgba(250, 204, 21, ${(frac * 0.72).toFixed(2)})` : `rgba(34, 211, 238, ${(frac * 0.72).toFixed(2)})`;
+              ctx.lineWidth = 1.4 + frac * (gm.gold ? 3.8 : 2.8);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(gm.trail[ti - 1][0] * cell, gm.trail[ti - 1][1] * cell);
+              ctx.lineTo(gm.trail[ti][0] * cell, gm.trail[ti][1] * cell);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          if (gm.magnetized || gm.gold) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = gm.gold ? 'rgba(250, 204, 21, 0.34)' : 'rgba(34, 211, 238, 0.30)';
+            ctx.beginPath(); ctx.arc(gx, gy, gm.gold ? 9.5 : 7.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = gCol;
+          ctx.beginPath(); ctx.moveTo(gx, gy - 5.5); ctx.lineTo(gx + 4.8, gy); ctx.lineTo(gx, gy + 5.5); ctx.lineTo(gx - 4.8, gy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(gx - 0.8, gy - 1.2, 1.3, 0, Math.PI * 2); ctx.fill();
         }
+
+        // Swarm Monsters & Crowned Elites with Glowing Eyes + HP Arc!
         for (const m of (w.swarm || [])) {
           const mx = m.x * cell, my = m.y * cell, mr = m.r * cell;
-          ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : (m.isElite ? '#a21caf' : '#c026d3');
+          if (m.isElite) {
+            ctx.fillStyle = 'rgba(232, 121, 249, 0.22)';
+            ctx.beginPath(); ctx.arc(mx, my, mr * 1.42, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : (m.isElite ? '#86198f' : '#c026d3');
           ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI*2); ctx.fill();
-          if (m.isElite) { ctx.strokeStyle = '#f5d0fe'; ctx.lineWidth = 2; ctx.stroke(); }
+          ctx.fillStyle = m.hitFlash > 0 ? '#f8fafc' : (m.isElite ? '#fde047' : '#fbcfe8');
+          ctx.fillRect(mx - mr * 0.36, my - mr * 0.18, Math.max(1.8, mr * 0.24), Math.max(1.8, mr * 0.24));
+          ctx.fillRect(mx + mr * 0.14, my - mr * 0.18, Math.max(1.8, mr * 0.24), Math.max(1.8, mr * 0.24));
+          if (m.isElite) {
+            ctx.strokeStyle = '#f5d0fe'; ctx.lineWidth = 2.0; ctx.stroke();
+            // Elite HP arc & golden crown horns
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(mx, my, mr + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, m.hp / Math.max(1, m.maxHp))); ctx.stroke();
+          }
         }
+
+        // Weapon Evolution Shockwave Rings!
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (const er of (w.evoRings || [])) {
+          const ex = er.x * cell, ey = er.y * cell, rad = er.r * cell;
+          ctx.globalAlpha = Math.max(0, Math.min(1, er.life));
+          ctx.strokeStyle = er.color || '#fde047'; ctx.lineWidth = 4.0 * er.life + 1.2;
+          ctx.beginPath(); ctx.arc(ex, ey, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(ex, ey, rad * 0.84, 0, Math.PI * 2); ctx.stroke();
+          if (er.label && er.life > 0.3) {
+            ctx.fillStyle = '#fef08a'; ctx.font = '900 10px JetBrains Mono, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(er.label, ex, ey - rad * 0.55);
+          }
+        }
+        ctx.restore();
+
         for (const a of state.agents) {
           if (!a.alive) continue;
           const ax = (a.visX + 0.5) * cell, ay = (a.visY + 0.5) * cell;
-          const orbCnt = Math.min(5, 2 + Math.floor((a.lvl || 1) / 2));
+          const orbCnt = Math.min(6, 2 + Math.floor((a.lvl || 1) / 2));
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          // Subtle hero XP aura ring
+          ctx.strokeStyle = a.color; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(ax, ay, cell * 1.15, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
           for (let oi = 0; oi < orbCnt; oi++) {
             const ang = now * 4.8 + oi * (Math.PI * 2 / orbCnt) + a.id;
             const ox = ax + Math.cos(ang) * (1.15 * cell), oy = ay + Math.sin(ang) * (1.15 * cell);
-            ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(ox, oy, 8, 0, Math.PI*2); ctx.fill();
+            const pAng = ang - 0.38;
+            ctx.strokeStyle = a.color; ctx.lineWidth = 3.2; ctx.globalAlpha = 0.45;
+            ctx.beginPath(); ctx.arc(ax, ay, 1.15 * cell, pAng, ang); ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(ox, oy, 8.5, 0, Math.PI*2); ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ox, oy, 3.8, 0, Math.PI*2); ctx.fill();
           }
           ctx.restore();
           drawCanvasModelPersona(ax, ay, cell * 0.44, a, 'character');
-          if ((a.perks||[]).includes('frost')) { ctx.strokeStyle='rgba(56,189,248,0.35)'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(ax,ay,cell*2.2,0,Math.PI*2); ctx.stroke(); }
+          if ((a.perks||[]).includes('frost')) { ctx.strokeStyle='rgba(56,189,248,0.42)'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(ax,ay,cell*2.2,0,Math.PI*2); ctx.stroke(); }
           queueUnitNameplate({
             seatIdx: a.id,
             seatLabel: `${a.id + 1}P`,
             name: getUnitDisplayModelName(a),
             sub: `Lv.${a.lvl||1}${(a.perks||[]).length?'★':''}`,
             ax,
-            ay: ay - cell * 0.55,
+            ay: Math.max(46, ay - cell * 0.55),
             offsetY: 14,
             color: a.color,
             hpRatio: a.hp / Math.max(1, a.maxHp),
             whiteRatio: a.whiteHp / Math.max(1, a.maxHp)
           });
         }
+
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         for (const arc of (w.lightningArcs || [])) {
-          ctx.strokeStyle = arc.color; ctx.globalAlpha = arc.life; ctx.lineWidth = 3;
+          ctx.strokeStyle = arc.color; ctx.globalAlpha = arc.life; ctx.lineWidth = 4.2;
           ctx.beginPath();
           arc.pts.forEach(([px, py], i) => {
             const jx = px * cell + (i > 0 ? (Math.random() - 0.5) * 10 : 0);
@@ -20822,7 +21522,54 @@ Required Output (Single-line JSON):
             if (i === 0) ctx.moveTo(jx, jy); else ctx.lineTo(jx, jy);
           });
           ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
         }
+        ctx.restore();
+
+        // Floating Crit Numbers!
+        ctx.save();
+        for (const cp of (w.critPopups || [])) {
+          const cx2 = cp.x * cell, cy2 = cp.y * cell;
+          ctx.globalAlpha = Math.max(0, Math.min(1, cp.life * 1.35));
+          ctx.font = cp.isCrit ? '900 12px JetBrains Mono, sans-serif' : '700 9.5px JetBrains Mono, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(2, 6, 23, 0.92)';
+          ctx.strokeText(cp.text, cx2, cy2);
+          ctx.fillStyle = cp.color || '#fde047';
+          ctx.fillText(cp.text, cx2, cy2);
+        }
+        ctx.restore();
+
+        // Sleek Non-Overlapping Bottom-Left Wave Survival Intensity Bar & Bottom-Right Retro SFX Toggle!
+        const dprVs = Math.min(2, window.devicePixelRatio || 1);
+        const viewW = (canvas.width / dprVs) || size;
+        const viewH = (canvas.height / dprVs) || size;
+        const aliveCnt = state.agents.filter(a => a.alive).length;
+        const kills = w.kills || 0;
+        const waveNum = w.wave || 1;
+        const intensity = Math.min(100, Math.round(24 + waveNum * 13 + Math.min(28, (w.bossTelegraphs?.length || 0) * 16 + (kills % 38) * 0.5)));
+        const barW = Math.min(218, Math.floor(viewW * 0.34)), barH = 34, barX = 12, barY = viewH - barH - 12;
+        ctx.save();
+        ctx.setTransform(dprVs, 0, 0, dprVs, 0, 0);
+        ctx.fillStyle = 'rgba(9, 13, 24, 0.90)'; ctx.strokeStyle = intensity >= 75 ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 1.3;
+        ctx.fillRect(barX, barY, barW, barH); ctx.strokeRect(barX, barY, barW, barH);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 9.5px JetBrains Mono, "PingFang SC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(`⚔️ W${waveNum} · 💀${kills} · 👥${aliveCnt}/4`, barX + 7, barY + 5);
+        ctx.fillStyle = intensity >= 75 ? '#fca5a5' : '#fde047'; ctx.textAlign = 'right';
+        ctx.fillText(`烈度 ${intensity}%`, barX + barW - 7, barY + 5);
+        const trX = barX + 7, trY = barY + 21, trW = barW - 14, trH = 7;
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(trX, trY, trW, trH);
+        const ig = ctx.createLinearGradient(trX, 0, trX + trW, 0);
+        ig.addColorStop(0, '#22d3ee'); ig.addColorStop(0.55, '#facc15'); ig.addColorStop(1, '#ef4444');
+        ctx.fillStyle = ig; ctx.fillRect(trX, trY, trW * (intensity / 100), trH);
+        // Bottom-right clickable retro SFX toggle button
+        const sfxW = 86, sfxH = 26, sfxX = viewW - sfxW - 12, sfxY = viewH - sfxH - 14;
+        w._vsUi = { btnSfx: { x: sfxX, y: sfxY, w: sfxW, h: sfxH } };
+        ctx.fillStyle = SFX.muted ? 'rgba(15, 23, 42, 0.86)' : 'rgba(56, 189, 248, 0.22)';
+        ctx.strokeStyle = SFX.muted ? '#64748b' : '#38bdf8'; ctx.lineWidth = 1.2;
+        ctx.fillRect(sfxX, sfxY, sfxW, sfxH); ctx.strokeRect(sfxX, sfxY, sfxW, sfxH);
+        ctx.fillStyle = SFX.muted ? '#cbd5e1' : '#e0f2fe'; ctx.font = '800 9.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(SFX.muted ? '🔇 复古音关' : '🔊 复古音效', sfxX + sfxW / 2, sfxY + sfxH / 2 + 0.5);
         ctx.restore();
         return;
       }
@@ -26673,6 +27420,13 @@ ${rows}
             if ((state.rtsZoom || 1) < 1.3) cycleRtsMacroZoom(1);
             return;
           }
+          if (hit(ui.btnSfx)) {
+            SFX.muted = !SFX.muted;
+            const bm = document.getElementById('btnMute');
+            if (bm) bm.textContent = SFX.muted ? '🔇 音效关' : '🔊 战地音效';
+            if (!SFX.muted) SFX.play('wc3_arcane');
+            return;
+          }
           if (hit(ui.btnLobby)) { openWc3LobbyModal(); return; }
           if (hit(ui.btnMapSwitch)) { cycleRtsMapInPlace('wc3'); return; }
           for (const st of (ui.seatTabs || [])) {
@@ -26769,6 +27523,18 @@ ${rows}
             return;
           }
           return;
+        }
+        if (g.engine === 'survival' && w.cfg && w.cfg.mode === 'vampire_survivor' && w._vsUi && w._vsUi.btnSfx) {
+          const rect = canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left, py = e.clientY - rect.top;
+          const b = w._vsUi.btnSfx;
+          if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+            SFX.muted = !SFX.muted;
+            const bm = document.getElementById('btnMute');
+            if (bm) bm.textContent = SFX.muted ? '🔇 音效关' : '🔊 战地音效';
+            if (!SFX.muted) SFX.play('vs_levelup');
+            return;
+          }
         }
         if (g.engine === 'war' && w.cfg && w.cfg.mode === 'bacteria_tentacle') {
           const rect = canvas.getBoundingClientRect();
@@ -27024,7 +27790,7 @@ ${rows}
       document.getElementById('btnExportWeChatPoster').addEventListener('click', () => ShareStudio.exportPosterPNG());
       document.getElementById('btnCopyWeChatText').addEventListener('click', () => copyText(ShareStudio.buildWeChatSummaryText(), '✅ 已复制微信群挑战战报文案！'));
       document.getElementById('traceFilter').addEventListener('change', (e) => { state.traceFilter=e.target.value; renderTraces(); });
-      document.getElementById('btnMute').addEventListener('click', (e) => { SFX.muted=!SFX.muted; e.target.textContent=SFX.muted?'🔇 静音':'🔊 战地音效'; });
+      document.getElementById('btnMute').addEventListener('click', (e) => { SFX.muted=!SFX.muted; e.target.textContent=SFX.muted?'🔇 音效关':'🔊 战地音效'; });
 
       ['adapterBenchSelect','adapterHarnessSelect','adapterBackendSelect'].forEach(id => document.getElementById(id).addEventListener('change', generateAdapterCode));
       document.getElementById('btnCopyAdapterCode').addEventListener('click', () => copyText(document.getElementById('adapterCodeOutput').textContent, '已复制 Python 代码'));
@@ -27619,6 +28385,11 @@ ${rows}
       // Open directly on the kinetic playable Arena unless #promo or #top8 is requested!
       const _initHash = String(window.location.hash || '').toLowerCase();
       const _initSearch = new URLSearchParams(window.location.search || '');
+      const _qMode = String(_initSearch.get('mode') || '').trim().toLowerCase();
+      if (_qMode) {
+        const _mIdx = NATIVE_GAMES.findIndex(g => g.cfg && String(g.cfg.mode || '').toLowerCase() === _qMode);
+        if (_mIdx >= 0) { state.gameIdx = _mIdx; resetMatch(false); }
+      }
       if (_initHash === '#top8' || _initHash.startsWith('#top8/') || _initSearch.get('tab') === 'top8') {
         switchTab('top8');
       } else if (_initHash === '#promo' || window.location.search.includes('home=1')) {
@@ -27698,9 +28469,10 @@ ${rows}
   <script src="js/connect-hub-view.js" defer></script>
   <script src="js/studio-hub-view.js" defer></script>
   <script src="benchmark/v3_leaderboard_data.js?v=20261226s7" defer></script>
-  <script src="benchmark/bench369_coverage_data.js" defer></script>
+  <script src="benchmark/bench369_coverage_data.js?v=20261227w23" defer></script>
+  <script src="benchmark/bench369_wave23_data.js?v=20261227w23" defer></script>
   <script src="upgrade-v3/s6-debloat-portal/tiered_catalog_data.js" defer></script>
-  <script src="js/v3-bench369-panel.js" defer></script>
+  <script src="js/v3-bench369-panel.js?v=20261227w23" defer></script>
   <script src="js/v3-node-arena.js" defer></script>
   <script src="js/v3-pve-ghost-arena.js" defer></script>
   <script src="js/v3-core6-harness-ui.js" defer></script>

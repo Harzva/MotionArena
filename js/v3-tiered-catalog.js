@@ -153,6 +153,27 @@
     if (root.MotionArenaV3 && root.MotionArenaV3.tierSLiveRecords && typeof root.MotionArenaV3.tierSLiveRecords === 'object') {
       return root.MotionArenaV3.tierSLiveRecords;
     }
+    if (root.MotionArenaV3 && root.MotionArenaV3.bench369LiveRecords && typeof root.MotionArenaV3.bench369LiveRecords === 'object') {
+      return root.MotionArenaV3.bench369LiveRecords;
+    }
+    return null;
+  }
+
+  function lookupGameInStore(store, gameId) {
+    if (!store || !gameId) return null;
+    if (store.games && typeof store.games === 'object' && !Array.isArray(store.games) && store.games[gameId]) {
+      return store.games[gameId];
+    }
+    if (store.by_game_id && typeof store.by_game_id === 'object' && store.by_game_id[gameId]) {
+      return store.by_game_id[gameId];
+    }
+    if (Array.isArray(store.records)) {
+      for (var i = 0; i < store.records.length; i++) {
+        if (store.records[i] && store.records[i].game_id === gameId) {
+          return store.records[i];
+        }
+      }
+    }
     return null;
   }
 
@@ -280,21 +301,9 @@
   function getLiveRecordForGame(gameId) {
     if (!gameId) return null;
     var store = getLiveRecordsStore();
-    if (!store) return null;
-    var raw = null;
-    if (store.games && typeof store.games === 'object' && !Array.isArray(store.games)) {
-      raw = store.games[gameId] || null;
-    }
-    if (!raw && store.by_game_id && typeof store.by_game_id === 'object') {
-      raw = store.by_game_id[gameId] || null;
-    }
-    if (!raw && Array.isArray(store.records)) {
-      for (var i = 0; i < store.records.length; i++) {
-        if (store.records[i] && store.records[i].game_id === gameId) {
-          raw = store.records[i];
-          break;
-        }
-      }
+    var raw = lookupGameInStore(store, gameId);
+    if (!raw && root.MotionArenaV3 && root.MotionArenaV3.bench369LiveRecords && root.MotionArenaV3.bench369LiveRecords !== store) {
+      raw = lookupGameInStore(root.MotionArenaV3.bench369LiveRecords, gameId);
     }
     return raw ? normalizeLiveRecord(raw) : null;
   }
@@ -353,6 +362,16 @@
 
   function buildGlobalLiveSweepNote() {
     var store = getLiveRecordsStore();
+    var b369 = (root.MotionArenaV3 && root.MotionArenaV3.bench369LiveRecords && root.MotionArenaV3.bench369LiveRecords.summary)
+      ? root.MotionArenaV3.bench369LiveRecords.summary
+      : null;
+    if (b369 && Number(b369.bench100_scored || 0) > 0) {
+      var bScored = Number(b369.bench100_scored || 0);
+      var bTot = Number(b369.bench100_total || 100);
+      var tCov = Number(b369.tier_s_covered || 0);
+      var tTot = Number(b369.tier_s_total || 55);
+      return 'Bench-100 实测 · ' + bScored + '/' + bTot + ' 已验（Tier-S ' + tCov + '/' + tTot + '）';
+    }
     if (!store || !store.summary) return '';
     var s = store.summary;
     var covS = s.tier_s_covered != null ? Number(s.tier_s_covered) : 0;

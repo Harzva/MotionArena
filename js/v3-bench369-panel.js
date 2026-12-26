@@ -542,7 +542,8 @@
       buckets: buckets,
       dimensions: dims,
       waves: waves,
-      games_compact: gamesCompact
+      games_compact: gamesCompact,
+      live_wave23_summary: (raw.live_wave23_summary && typeof raw.live_wave23_summary === 'object') ? raw.live_wave23_summary : null
     };
   }
 
@@ -1325,6 +1326,67 @@
       '  color: var(--ma369-danger);',
       '  font-weight: 500;',
       '}',
+      '.ma369-standings {',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 4px;',
+      '  padding: 10px 12px;',
+      '  background: var(--ma369-bg);',
+      '  border-radius: 6px;',
+      '}',
+      '.ma369-standings-list {',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 2px;',
+      '}',
+      '.ma369-standings-row {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 10px;',
+      '  padding: 3px 6px;',
+      '  border-radius: 4px;',
+      '  font-size: 12px;',
+      '  font-variant-numeric: tabular-nums;',
+      '}',
+      '.ma369-standings-row:hover {',
+      '  background: var(--ma369-hover);',
+      '}',
+      '.ma369-standings-left {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 8px;',
+      '  min-width: 0;',
+      '}',
+      '.ma369-standings-rank {',
+      '  font-weight: 700;',
+      '  color: var(--ma369-heading);',
+      '  min-width: 22px;',
+      '}',
+      '.ma369-standings-model {',
+      '  font-weight: 600;',
+      '  color: var(--ma369-heading);',
+      '  white-space: nowrap;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '}',
+      '.ma369-standings-metrics {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 10px;',
+      '  color: var(--ma369-muted);',
+      '  white-space: nowrap;',
+      '  font-size: 11px;',
+      '}',
+      '.ma369-standings-elo {',
+      '  font-weight: 700;',
+      '  color: var(--ma369-heading);',
+      '}',
+      '.ma369-standings-note {',
+      '  font-size: 11px;',
+      '  color: var(--ma369-muted);',
+      '  padding: 2px 6px 0;',
+      '}',
       '.ma369-drawer-foot {',
       '  padding: 12px 20px;',
       '  border-top: 1px solid var(--ma369-rule);',
@@ -1581,6 +1643,40 @@
     '</div>';
   }
 
+  function renderStandingsSection(norm) {
+    var s = norm && norm.live_wave23_summary;
+    if (!s || !Array.isArray(s.standings_top) || s.standings_top.length === 0) return '';
+    var meta = 'Wave 2 (' + formatInt(s.wave2_scored) + '/' + formatInt(s.wave2_total) + ') + Wave 3 (' +
+      formatInt(s.wave3_scored) + '/' + formatInt(s.wave3_total) + ') · ' +
+      formatInt(s.wave23_episodes) + ' 局实机';
+    var html = '<section class="ma369-standings" aria-label="Wave 2+3 实测 Glicko-2 排位">';
+    html += '<div class="ma369-section-head">' +
+      '<h3 class="ma369-section-title">Wave 2+3 零 OCR 实机 Glicko-2 排位</h3>' +
+      '<span class="ma369-section-meta">' + escapeHtml(meta) + '</span>' +
+      '</div>';
+    html += '<div class="ma369-standings-list">';
+    for (var i = 0; i < s.standings_top.length; i++) {
+      var row = s.standings_top[i];
+      var eloText = row.elo != null && isFinite(Number(row.elo)) ? Number(row.elo).toFixed(1) : '—';
+      var avgText = row.avg_score_norm != null && isFinite(Number(row.avg_score_norm)) ? Number(row.avg_score_norm).toFixed(2) : '—';
+      html += '<div class="ma369-standings-row">' +
+        '<span class="ma369-standings-left">' +
+          '<span class="ma369-standings-rank">#' + formatInt(row.rank || (i + 1)) + '</span>' +
+          '<span class="ma369-standings-model">' + escapeHtml(row.model_id || '—') + '</span>' +
+        '</span>' +
+        '<span class="ma369-standings-metrics">' +
+          '<span class="ma369-standings-elo">Elo ' + escapeHtml(eloText) + '</span>' +
+          '<span>均分 ' + escapeHtml(avgText) + '</span>' +
+          '<span>首胜 ' + formatInt(row.wins) + '/' + formatInt(row.games_played) + '</span>' +
+        '</span>' +
+      '</div>';
+    }
+    html += '</div>';
+    html += '<div class="ma369-standings-note">注：6 大官方 Gemini / Orchestrator 模型全量真机实测；Claude 5h 配额低于 25% 底线已自动保护暂停（零伪造分）。</div>';
+    html += '</section>';
+    return html;
+  }
+
   function renderInlineHtml(rawData, opts) {
     opts = opts || {};
     var norm = normalizeData(rawData);
@@ -1630,6 +1726,9 @@
     html += renderDimensionsSection(norm, filter, false);
     html += renderWavesSection(norm, filter, copiedWave, copyFailedWave);
     html += '</div>';
+
+    // Live Wave 2+3 Glicko-2 standings strip (when real live results exist)
+    html += renderStandingsSection(norm);
 
     // Screen reader live announcement region
     html += '<span class="ma369-sr" role="status" aria-live="polite">' + escapeHtml(liveNotice) + '</span>';
@@ -1699,6 +1798,9 @@
       html += renderDimensionsSection(norm, filter, true);
       html += renderWavesSection(norm, filter, copiedWave, copyFailedWave);
       html += '</div>';
+
+      // Live Wave 2+3 Glicko-2 standings strip
+      html += renderStandingsSection(norm);
     }
     html += '<span class="ma369-sr" role="status" aria-live="polite">' + escapeHtml(opts.liveNotice != null ? opts.liveNotice : state.liveNotice) + '</span>';
     html += '</div>';
