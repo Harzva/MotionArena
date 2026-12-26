@@ -65,8 +65,8 @@
 
   var GENRE_ACCENTS = {
     botstudio: '#2563EB',
-    pve_bespoke: '#4338CA',
-    vault_nas: '#B45309',
+    pve_bespoke: '#2563EB',
+    vault_nas: '#475569',
     native_parent: '#334155',
     h5_c2: '#475569',
     nas_offline: '#64748B',
@@ -74,14 +74,26 @@
     quarantine: '#B91C1C'
   };
 
+  var CURATED_FEATURED_IDS = [
+    'pve_magic_tower',
+    'pve_debate',
+    'botstudio-doudizhu',
+    'botstudio-caravan',
+    'wakr-ra2-gonghui',
+    'waky-musket-brawl'
+  ];
+
   // Internal runtime state (one mounted instance at a time; safe without DOM)
   var state = {
     mounted: false,
+    embedded: false,
     data: null,
     theme: 'light',
     activeTier: 'all', // 'all' | 'tier_s' | 'engines' | 'tier_b' | 'tier_d'
     sourceFilter: 'all',
     tierBFilter: 'all',
+    tierSExpanded: false,
+    enginesOpen: false,
     ledgerReason: 'all',
     ledgerPage: 1,
     ledgerShowAll: false,
@@ -767,7 +779,7 @@
       '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-amber { background: #92400E; color: #FFFFFF; }',
       '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-red { background: #991B1B; color: #FFFFFF; }',
       '.ma-portal-root[data-theme="dark"] .ma-card-thumb-badge.ma-badge-slate { background: #181B1F; color: #F3F4F6; }',
-      '.ma-portal-root[data-theme="dark"] .ma-card-thumb[data-thumb-kind="svg"] { filter: brightness(0.9) contrast(1.04); }',
+      '.ma-portal-root[data-theme="dark"] .ma-card-thumb[data-thumb-kind="svg"] { filter: invert(0.89) hue-rotate(180deg) contrast(0.96); }',
       '.ma-card-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }',
       '.ma-card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }',
       '.ma-card-title {',
@@ -1044,6 +1056,36 @@
       '.ma-sheet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }',
       '.ma-empty { padding: 28px 16px; text-align: center; background: var(--ma-surface); border-radius: 9px; color: var(--ma-muted); font-size: 13px; }',
       '.ma-footer-note { font-size: 11.5px; color: var(--ma-muted); padding-top: 8px; border-top: 1px solid var(--ma-hairline); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }',
+      /* Embedded Editorial Gallery Mode (used inside main #viewArena without duplicate chrome) */
+      '.ma-portal-root.ma-portal-embedded { min-height: 0; background: transparent; }',
+      '.ma-portal-embedded .ma-content { padding: 0 0 36px; gap: 24px; }',
+      '.ma-embedded-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }',
+      '.ma-portal-embedded .ma-search-wrap { flex: 0 1 340px; max-width: 340px; border: 0; border-radius: 6px; height: 36px; background: var(--ma-surface); }',
+      '.ma-portal-embedded .ma-search-wrap:focus-within { outline: 2px solid var(--ma-focus); outline-offset: 1px; }',
+      '.ma-portal-embedded .ma-filter-strip { border-radius: 6px; padding: 3px; }',
+      '.ma-portal-embedded .ma-tab-btn { font-weight: 500; border-radius: 5px; }',
+      '.ma-portal-embedded .ma-h2 { font-size: 15px; font-weight: 500; }',
+      '.ma-portal-embedded .ma-tier-s-grid { gap: 22px 18px; }',
+      '.ma-portal-embedded .ma-card { background: transparent; border-bottom: 0; padding-bottom: 4px; gap: 10px; }',
+      '.ma-portal-embedded .ma-card-thumb-wrap { border-radius: 8px; background: var(--ma-surface); }',
+      '.ma-portal-embedded .ma-card-thumb { transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1); }',
+      '.ma-portal-embedded .ma-card:hover .ma-card-thumb { transform: scale(1.018); }',
+      '.ma-portal-embedded .ma-card-thumb-badge { display: none; }',
+      '.ma-portal-embedded .ma-card-title { font-size: 14.5px; font-weight: 500; }',
+      '.ma-portal-embedded .ma-card-actions { gap: 6px; margin-top: 2px; }',
+      '.ma-portal-embedded .ma-act-btn { border-radius: 6px; font-weight: 500; padding: 5px 10px; background: var(--ma-surface); color: var(--ma-heading); }',
+      '.ma-portal-embedded .ma-act-btn:hover { background: var(--ma-hover); }',
+      '.ma-portal-embedded .ma-act-btn.ma-btn-primary { background: var(--ma-cta-bg); color: var(--ma-cta-ink); font-weight: 500; }',
+      '.ma-portal-embedded .ma-act-btn.ma-btn-primary:hover { background: var(--ma-cta-hover); }',
+      '.ma-portal-embedded .ma-tier-b-details { border-radius: 8px; padding: 13px 16px; }',
+      '.ma-portal-embedded .ma-tier-b-summary { font-size: 14px; font-weight: 500; }',
+      '.ma-tier-s-more-row { display: flex; align-items: center; justify-content: center; padding-top: 8px; }',
+      '.ma-tier-s-more-btn { padding: 8px 18px; border-radius: 6px; background: var(--ma-surface); color: var(--ma-heading); font-size: 13px; font-weight: 500; min-height: 36px; }',
+      '.ma-tier-s-more-btn:hover { background: var(--ma-hover); }',
+      '@media (max-width: 767px) {',
+      '  .ma-portal-embedded .ma-search-wrap { flex: 1 1 100%; max-width: none; }',
+      '  .ma-tier-s-more-btn { min-height: 44px; width: 100%; }',
+      '}',
       /* Responsive */
       '@media (max-width: 1180px) {',
       '  .ma-tier-s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
@@ -1262,11 +1304,15 @@
         '<span>' + escapeHtml(score) + '</span>' +
       '</div>' +
       '<div class="ma-card-actions" role="group" aria-label="' + escapeAttr(titleZh) + ' 操作">' +
-        '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="直玩 Play">直玩 Play</button>' +
-        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI</button>' +
-        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="幽灵 PvE">幽灵 PvE</button>' +
-        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="bench" data-url="' + escapeAttr(actions.bench_url) + '" data-label="评测 Bench">评测 Bench</button>' +
-        '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="video" data-url="' + escapeAttr(actions.video_url) + '" data-label="视频 Video">视频 Video</button>' +
+        (state.embedded
+          ? '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="进入实机">进入实机</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI 观战</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="更多入口">更多</button>'
+          : '<button type="button" class="ma-act-btn ma-btn-primary" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="play" data-url="' + escapeAttr(actions.play_url) + '" data-label="直玩 Play">直玩 Play</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ai" data-url="' + escapeAttr(actions.ai_url) + '" data-label="AI 观战">AI</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="ghost_pve" data-url="' + escapeAttr(actions.ghost_pve_url) + '" data-label="幽灵 PvE">幽灵 PvE</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="bench" data-url="' + escapeAttr(actions.bench_url) + '" data-label="评测 Bench">评测 Bench</button>' +
+            '<button type="button" class="ma-act-btn" data-ma-action="launch" data-game-id="' + escapeAttr(id) + '" data-kind="video" data-url="' + escapeAttr(actions.video_url) + '" data-label="视频 Video">视频 Video</button>') +
       '</div>';
 
     return '<article class="ma-card ' + (spanClass || '') + '" data-game-id="' + escapeAttr(id) + '">' +
@@ -1513,8 +1559,31 @@
       '</button>';
     }).join('');
 
-    // Build Tier-S cards with orphan-elimination spanning
-    var nS = f.tierSFiltered.length;
+    // Build Tier-S cards with embedded 6-card default cap (diverse curated 6 across PvE/Node/Vault, auto-bypassed on search/filter)
+    var hasActiveFilterOrSearch = !!String(state.search || '').trim() || state.sourceFilter !== 'all';
+    var shouldCapTierS = state.embedded && !state.tierSExpanded && !hasActiveFilterOrSearch && state.activeTier === 'all' && f.tierSFiltered.length > 6;
+    var visibleTierS = f.tierSFiltered;
+    if (shouldCapTierS) {
+      var byId = Object.create(null);
+      for (var ci = 0; ci < f.tierSFiltered.length; ci++) {
+        byId[getEntryId(f.tierSFiltered[ci])] = f.tierSFiltered[ci];
+      }
+      var curated = [];
+      var used = Object.create(null);
+      for (var cj = 0; cj < CURATED_FEATURED_IDS.length; cj++) {
+        var cid = CURATED_FEATURED_IDS[cj];
+        if (byId[cid]) {
+          curated.push(byId[cid]);
+          used[cid] = true;
+        }
+      }
+      for (var ck = 0; ck < f.tierSFiltered.length && curated.length < 6; ck++) {
+        var gidCk = getEntryId(f.tierSFiltered[ck]);
+        if (!used[gidCk]) curated.push(f.tierSFiltered[ck]);
+      }
+      visibleTierS = curated;
+    }
+    var nS = visibleTierS.length;
     var tierSCardsHtml = '';
     if (nS === 0) {
       tierSCardsHtml = '<div class="ma-empty">未找到匹配的 Tier-S 旗舰游戏。</div>';
@@ -1523,11 +1592,19 @@
       var firstSpan = '';
       if (nS >= 4 && mod3 === 1) firstSpan = 'ma-span-3';
       else if (nS >= 5 && mod3 === 2) firstSpan = 'ma-span-2';
+      var moreRowHtml = '';
+      if (state.embedded && !hasActiveFilterOrSearch && state.activeTier === 'all' && f.tierSFiltered.length > 6) {
+        moreRowHtml = '<div class="ma-tier-s-more-row">' +
+          '<button type="button" class="ma-tier-s-more-btn ma-tabular" data-ma-action="toggle-tier-s-expand" aria-expanded="' + (state.tierSExpanded ? 'true' : 'false') + '">' +
+            (state.tierSExpanded ? '收起至精选 6 款' : ('展开全部 ' + f.tierSFiltered.length + ' 款 Tier-S 旗舰')) +
+          '</button>' +
+        '</div>';
+      }
       tierSCardsHtml = '<div class="ma-tier-s-grid">' +
-        f.tierSFiltered.map(function (g, idx) {
+        visibleTierS.map(function (g, idx) {
           return renderTierSCard(g, idx === 0 ? firstSpan : '');
         }).join('') +
-      '</div>';
+      '</div>' + moreRowHtml;
     }
 
     // Build Tier-B filter strip
@@ -1581,104 +1658,165 @@
     var showTierB = state.activeTier === 'all' || state.activeTier === 'tier_b';
 
     var tierBShouldOpen = state.tierBOpen || state.activeTier === 'tier_b' || (!!state.search && f.tierBBySearch.length > 0 && f.tierSBySearch.length === 0 && f.matchedPresetsTotal === 0);
+    var enginesShouldOpen = state.enginesOpen || state.activeTier === 'engines' || !!state.highlightEngineId || (!!String(state.search || '').trim() && f.enginesFiltered.length > 0);
 
     var themeLabel = state.theme === 'dark' ? '切回浅色' : '切换深色';
     var totalHits = f.tierSBySearch.length + f.matchedPresetsTotal + f.tierBBySearch.length + f.tierDBySearch.length;
 
-    var html =
-      '<div class="ma-portal-root" data-theme="' + escapeAttr(state.theme) + '">' +
-        '<div class="ma-shell">' +
-          '<aside class="ma-sidebar" aria-label="分层导航">' +
-            '<div class="ma-brand">' + logoSvg() + '<div><span class="ma-brand-name">MotionArena</span><span class="ma-brand-ver">v3</span></div></div>' +
-            '<nav class="ma-nav" aria-label="主导航">' + buildNavHtml() + '</nav>' +
-            '<div class="ma-sidebar-divider"></div>' +
-            '<div class="ma-sidebar-meta" aria-label="质量口径">' +
-              '<div class="ma-sidebar-meta-row"><span>Tier-S OCR</span><span class="ma-sidebar-meta-val ma-tabular">' + summary.ocr_in_tier_s + '%</span></div>' +
-              '<div class="ma-sidebar-meta-row"><span>首页换皮冗余</span><span class="ma-sidebar-meta-val ma-tabular">0%</span></div>' +
-              '<div class="ma-sidebar-meta-row"><span>可达折叠变体</span><span class="ma-sidebar-meta-val ma-tabular">' + summary.folded_variants + '</span></div>' +
-              '<div class="ma-sidebar-meta-row"><span>崩溃隔离</span><span class="ma-sidebar-meta-val">h5-17</span></div>' +
+    var enginesSectionHtml = '';
+    if (showEngines) {
+      var enginesGridHtml = f.enginesFiltered.length > 0
+        ? '<div class="ma-engines-grid">' + f.enginesFiltered.map(renderEngineCard).join('') + '</div>'
+        : '<div class="ma-empty">未找到匹配的母引擎或预设变体。</div>';
+      if (state.embedded && state.activeTier === 'all') {
+        enginesSectionHtml =
+          '<section class="ma-section" id="maEnginesSection" aria-labelledby="maEnginesHeading">' +
+            '<details class="ma-tier-b-details" id="maEnginesDetails"' + (enginesShouldOpen ? ' open' : '') + '>' +
+              '<summary class="ma-tier-b-summary" id="maEnginesHeading">' +
+                '<span>10 大母引擎预设工坊 <span class="ma-nav-count ma-tabular">(' + f.enginesFiltered.length + ' 引擎 · ' + f.matchedPresetsTotal + ' 预设)</span></span>' +
+                '<span class="ma-section-note">' + (enginesShouldOpen ? '点击收起' : '点击展开参数化变体预设') + '</span>' +
+              '</summary>' +
+              '<div class="ma-tier-b-body">' + enginesGridHtml + '</div>' +
+            '</details>' +
+          '</section>';
+      } else {
+        enginesSectionHtml =
+          '<section class="ma-section" id="maEnginesSection" aria-labelledby="maEnginesHeading">' +
+            '<div class="ma-section-head">' +
+              '<h2 id="maEnginesHeading" class="ma-h2">10 大母引擎预设工坊 <span class="ma-nav-count ma-tabular">' + f.enginesFiltered.length + ' 引擎 · ' + f.matchedPresetsTotal + ' 预设</span></h2>' +
+              '<span class="ma-section-note">选变体即更新参数化启动串，原 RAW_GAMES 全量可玩</span>' +
             '</div>' +
-            '<div class="ma-sidebar-foot">' +
-              '<button type="button" class="ma-theme-btn" data-ma-action="toggle-theme" aria-label="' + escapeAttr(themeLabel) + '">' +
-                '<span>' + escapeHtml(themeLabel) + '</span>' +
-              '</button>' +
-            '</div>' +
-          '</aside>' +
-          '<div class="ma-main">' +
-            '<header class="ma-topbar">' +
-              '<div class="ma-search-wrap">' +
-                '<span class="ma-search-icon">' + searchIconSvg() + '</span>' +
-                '<label for="maGlobalSearchInput" class="ma-sr-only">全局搜索游戏、母引擎、预设变体与冷库台账</label>' +
-                '<input id="maGlobalSearchInput" class="ma-search-input" type="search" value="' + escapeAttr(state.search) + '" placeholder="搜游戏、母引擎、变体或编号… (/)" autocomplete="off">' +
-                (state.search ? '<span class="ma-search-stat ma-tabular">' + totalHits + ' 项</span><button type="button" class="ma-search-clear" data-ma-action="clear-search" aria-label="清空搜索">✕</button>' : '') +
-              '</div>' +
-              '<div class="ma-topbar-actions">' +
-                '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft ma-tabular" data-ma-action="open-ledger">冷库台账 ' + summary.tier_d + '</button>' +
-                '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft ma-mobile-theme-btn" data-ma-action="toggle-theme">' + escapeHtml(state.theme === 'dark' ? '浅色' : '深色') + '</button>' +
-              '</div>' +
-            '</header>' +
-            '<nav class="ma-mobile-nav" aria-label="移动端分层导航">' + buildNavHtml() + '</nav>' +
-            '<main class="ma-content">' +
-              '<section class="ma-hero" aria-label="总览指标">' +
-                '<div class="ma-hero-copy">' +
-                  '<h1 class="ma-h1">分层游戏资产总台</h1>' +
-                  '<p class="ma-hero-sub">旗舰核心零 OCR、首页零换皮冗余；全部折叠变体均由母引擎预设 100% 直达。</p>' +
-                '</div>' +
-                '<div class="ma-summary-bar" role="group" aria-label="分层统计摘要">' +
-                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_s"><span class="ma-metric-val">' + summary.tier_s + '</span><span class="ma-metric-lbl">Tier-S 旗舰</span></button>' +
-                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="engines"><span class="ma-metric-val">' + summary.parent_engines + ' / ' + summary.folded_variants + '</span><span class="ma-metric-lbl">母引擎 / 预设</span></button>' +
-                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_b"><span class="ma-metric-val">' + summary.tier_b + '</span><span class="ma-metric-lbl">Tier-B 盲测</span></button>' +
-                  '<button type="button" class="ma-metric-btn" data-ma-action="open-ledger"><span class="ma-metric-val">' + summary.tier_d + '</span><span class="ma-metric-lbl">Tier-D 冷库</span></button>' +
-                  '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_s"><span class="ma-metric-val">' + summary.ocr_in_tier_s + '%</span><span class="ma-metric-lbl">OCR / 0% 换皮</span></button>' +
-                '</div>' +
-              '</section>' +
-              searchHitBanner +
-              (showTierS
-                ? '<section class="ma-section" id="maTierSSection" aria-labelledby="maTierSHeading">' +
-                    '<div class="ma-section-head">' +
-                      '<h2 id="maTierSHeading" class="ma-h2">Tier-S 旗舰核心 <span class="ma-nav-count ma-tabular">' + f.tierSFiltered.length + '</span></h2>' +
-                      '<div class="ma-filter-strip" role="group" aria-label="来源筛选">' + srcTabsHtml + '</div>' +
-                    '</div>' +
-                    tierSCardsHtml +
-                  '</section>'
-                : '') +
-              (showEngines
-                ? '<section class="ma-section" id="maEnginesSection" aria-labelledby="maEnginesHeading">' +
-                    '<div class="ma-section-head">' +
-                      '<h2 id="maEnginesHeading" class="ma-h2">10 大母引擎预设工坊 <span class="ma-nav-count ma-tabular">' + f.enginesFiltered.length + ' 引擎 · ' + f.matchedPresetsTotal + ' 预设</span></h2>' +
-                      '<span class="ma-section-note">选变体即更新参数化启动串，原 RAW_GAMES 全量可玩</span>' +
-                    '</div>' +
-                    (f.enginesFiltered.length > 0
-                      ? '<div class="ma-engines-grid">' + f.enginesFiltered.map(renderEngineCard).join('') + '</div>'
-                      : '<div class="ma-empty">未找到匹配的母引擎或预设变体。</div>') +
-                  '</section>'
-                : '') +
-              (showTierB
-                ? '<section class="ma-section" id="maTierBSection" aria-labelledby="maTierBHeading">' +
-                    '<details class="ma-tier-b-details" id="maTierBDetails"' + (tierBShouldOpen ? ' open' : '') + '>' +
-                      '<summary class="ma-tier-b-summary" id="maTierBHeading">' +
-                        '<span>10s 盲测馆 / Blind Arcade · Tier-B <span class="ma-nav-count ma-tabular">(' + f.tierBFiltered.length + ' 款，默认收起)</span></span>' +
-                        '<span class="ma-section-note">' + (tierBShouldOpen ? '点击收起' : '点击展开 10s 零样本街机池') + '</span>' +
-                      '</summary>' +
-                      '<div class="ma-tier-b-body">' +
-                        bTabsHtml +
-                        (f.tierBFiltered.length > 0
-                          ? '<div class="ma-tier-b-grid">' + f.tierBFiltered.map(renderTierBCard).join('') + '</div>'
-                          : '<div class="ma-empty">当前筛选下无 Tier-B 条目。</div>') +
-                      '</div>' +
-                    '</details>' +
-                  '</section>'
-                : '') +
-              '<footer class="ma-footer-note">' +
-                '<span>MotionArena v3 分层目录 · Codex Gray · 单一检索入口 · 零绿无框</span>' +
-                '<span class="ma-tabular">Tier-S ' + summary.tier_s + ' · 母引擎 ' + summary.parent_engines + ' (' + summary.folded_variants + ' 预设) · Tier-B ' + summary.tier_b + ' · Tier-D ' + summary.tier_d + '</span>' +
-              '</footer>' +
-            '</main>' +
+            enginesGridHtml +
+          '</section>';
+      }
+    }
+
+    var tierSSectionHtml = showTierS
+      ? '<section class="ma-section" id="maTierSSection" aria-labelledby="maTierSHeading">' +
+          '<div class="ma-section-head">' +
+            '<h2 id="maTierSHeading" class="ma-h2">Tier-S 旗舰核心 <span class="ma-nav-count ma-tabular">' + f.tierSFiltered.length + '</span></h2>' +
+            '<div class="ma-filter-strip" role="group" aria-label="来源筛选">' + srcTabsHtml + '</div>' +
           '</div>' +
-        '</div>' +
-        renderLedgerDrawer(f) +
-        renderActionSheet() +
+          tierSCardsHtml +
+        '</section>'
+      : '';
+
+    var tierBSectionHtml = showTierB
+      ? '<section class="ma-section" id="maTierBSection" aria-labelledby="maTierBHeading">' +
+          '<details class="ma-tier-b-details" id="maTierBDetails"' + (tierBShouldOpen ? ' open' : '') + '>' +
+            '<summary class="ma-tier-b-summary" id="maTierBHeading">' +
+              '<span>10s 盲测馆 / Blind Arcade · Tier-B <span class="ma-nav-count ma-tabular">(' + f.tierBFiltered.length + ' 款，默认收起)</span></span>' +
+              '<span class="ma-section-note">' + (tierBShouldOpen ? '点击收起' : '点击展开 10s 零样本街机池') + '</span>' +
+            '</summary>' +
+            '<div class="ma-tier-b-body">' +
+              bTabsHtml +
+              (f.tierBFiltered.length > 0
+                ? '<div class="ma-tier-b-grid">' + f.tierBFiltered.map(renderTierBCard).join('') + '</div>'
+                : '<div class="ma-empty">当前筛选下无 Tier-B 条目。</div>') +
+            '</div>' +
+          '</details>' +
+        '</section>'
+      : '';
+
+    var searchBoxHtml =
+      '<div class="ma-search-wrap">' +
+        '<span class="ma-search-icon">' + searchIconSvg() + '</span>' +
+        '<label for="maGlobalSearchInput" class="ma-sr-only">全局搜索游戏、母引擎、预设变体与冷库台账</label>' +
+        '<input id="maGlobalSearchInput" class="ma-search-input" type="search" value="' + escapeAttr(state.search) + '" placeholder="搜 32 款旗舰、10 母引擎、112 盲测或冷库… (/)" autocomplete="off">' +
+        (state.search ? '<span class="ma-search-stat ma-tabular">' + totalHits + ' 项</span><button type="button" class="ma-search-clear" data-ma-action="clear-search" aria-label="清空搜索">✕</button>' : '') +
       '</div>';
+
+    var html = '';
+    if (state.embedded) {
+      var embeddedTierTabs = [
+        { id: 'all', label: '精选总览', count: summary.tier_s },
+        { id: 'engines', label: '母引擎预设', count: summary.parent_engines },
+        { id: 'tier_b', label: '盲测馆', count: summary.tier_b },
+        { id: 'tier_d', label: '冷库台账', count: summary.tier_d }
+      ].map(function (t) {
+        var pressed = (t.id === 'tier_d' && state.ledgerOpen) || (!state.ledgerOpen && state.activeTier === t.id);
+        return '<button type="button" class="ma-tab-btn ma-tabular" data-ma-action="nav" data-tier="' + escapeAttr(t.id) + '" aria-pressed="' + (pressed ? 'true' : 'false') + '">' +
+          escapeHtml(t.label) + ' ' + t.count +
+        '</button>';
+      }).join('');
+
+      html =
+        '<div class="ma-portal-root ma-portal-embedded" data-theme="' + escapeAttr(state.theme) + '">' +
+          '<div class="ma-content">' +
+            '<div class="ma-embedded-bar">' +
+              '<div class="ma-filter-strip" role="group" aria-label="分层视图切换">' + embeddedTierTabs + '</div>' +
+              searchBoxHtml +
+            '</div>' +
+            searchHitBanner +
+            tierSSectionHtml +
+            enginesSectionHtml +
+            tierBSectionHtml +
+            '<footer class="ma-footer-note">' +
+              '<span>MotionArena v3 · 零 OCR 确定性博弈评测基准</span>' +
+              '<span class="ma-tabular">Tier-S ' + summary.tier_s + ' · 母引擎 ' + summary.parent_engines + ' (' + summary.folded_variants + ' 预设) · Tier-B ' + summary.tier_b + ' · Tier-D ' + summary.tier_d + '</span>' +
+            '</footer>' +
+          '</div>' +
+          renderLedgerDrawer(f) +
+          renderActionSheet() +
+        '</div>';
+    } else {
+      html =
+        '<div class="ma-portal-root" data-theme="' + escapeAttr(state.theme) + '">' +
+          '<div class="ma-shell">' +
+            '<aside class="ma-sidebar" aria-label="分层导航">' +
+              '<div class="ma-brand">' + logoSvg() + '<div><span class="ma-brand-name">MotionArena</span><span class="ma-brand-ver">v3</span></div></div>' +
+              '<nav class="ma-nav" aria-label="主导航">' + buildNavHtml() + '</nav>' +
+              '<div class="ma-sidebar-divider"></div>' +
+              '<div class="ma-sidebar-meta" aria-label="质量口径">' +
+                '<div class="ma-sidebar-meta-row"><span>Tier-S OCR</span><span class="ma-sidebar-meta-val ma-tabular">' + summary.ocr_in_tier_s + '%</span></div>' +
+                '<div class="ma-sidebar-meta-row"><span>首页换皮冗余</span><span class="ma-sidebar-meta-val ma-tabular">0%</span></div>' +
+                '<div class="ma-sidebar-meta-row"><span>可达折叠变体</span><span class="ma-sidebar-meta-val ma-tabular">' + summary.folded_variants + '</span></div>' +
+                '<div class="ma-sidebar-meta-row"><span>崩溃隔离</span><span class="ma-sidebar-meta-val">h5-17</span></div>' +
+              '</div>' +
+              '<div class="ma-sidebar-foot">' +
+                '<button type="button" class="ma-theme-btn" data-ma-action="toggle-theme" aria-label="' + escapeAttr(themeLabel) + '">' +
+                  '<span>' + escapeHtml(themeLabel) + '</span>' +
+                '</button>' +
+              '</div>' +
+            '</aside>' +
+            '<div class="ma-main">' +
+              '<header class="ma-topbar">' +
+                searchBoxHtml +
+                '<div class="ma-topbar-actions">' +
+                  '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft ma-tabular" data-ma-action="open-ledger">冷库台账 ' + summary.tier_d + '</button>' +
+                  '<button type="button" class="ma-topbar-btn ma-topbar-btn-soft ma-mobile-theme-btn" data-ma-action="toggle-theme">' + escapeHtml(state.theme === 'dark' ? '浅色' : '深色') + '</button>' +
+                '</div>' +
+              '</header>' +
+              '<nav class="ma-mobile-nav" aria-label="移动端分层导航">' + buildNavHtml() + '</nav>' +
+              '<main class="ma-content">' +
+                '<section class="ma-hero" aria-label="总览指标">' +
+                  '<div class="ma-hero-copy">' +
+                    '<h1 class="ma-h1">分层游戏资产总台</h1>' +
+                    '<p class="ma-hero-sub">旗舰核心零 OCR、首页零换皮冗余；全部折叠变体均由母引擎预设 100% 直达。</p>' +
+                  '</div>' +
+                  '<div class="ma-summary-bar" role="group" aria-label="分层统计摘要">' +
+                    '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_s"><span class="ma-metric-val">' + summary.tier_s + '</span><span class="ma-metric-lbl">Tier-S 旗舰</span></button>' +
+                    '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="engines"><span class="ma-metric-val">' + summary.parent_engines + ' / ' + summary.folded_variants + '</span><span class="ma-metric-lbl">母引擎 / 预设</span></button>' +
+                    '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_b"><span class="ma-metric-val">' + summary.tier_b + '</span><span class="ma-metric-lbl">Tier-B 盲测</span></button>' +
+                    '<button type="button" class="ma-metric-btn" data-ma-action="open-ledger"><span class="ma-metric-val">' + summary.tier_d + '</span><span class="ma-metric-lbl">Tier-D 冷库</span></button>' +
+                    '<button type="button" class="ma-metric-btn" data-ma-action="nav" data-tier="tier_s"><span class="ma-metric-val">' + summary.ocr_in_tier_s + '%</span><span class="ma-metric-lbl">OCR / 0% 换皮</span></button>' +
+                  '</div>' +
+                '</section>' +
+                searchHitBanner +
+                tierSSectionHtml +
+                enginesSectionHtml +
+                tierBSectionHtml +
+                '<footer class="ma-footer-note">' +
+                  '<span>MotionArena v3 分层目录 · Codex Gray · 单一检索入口 · 零绿无框</span>' +
+                  '<span class="ma-tabular">Tier-S ' + summary.tier_s + ' · 母引擎 ' + summary.parent_engines + ' (' + summary.folded_variants + ' 预设) · Tier-B ' + summary.tier_b + ' · Tier-D ' + summary.tier_d + '</span>' +
+                '</footer>' +
+              '</main>' +
+            '</div>' +
+          '</div>' +
+          renderLedgerDrawer(f) +
+          renderActionSheet() +
+        '</div>';
+    }
 
     state.container.innerHTML = html;
 
@@ -1686,6 +1824,12 @@
     if (detailsEl) {
       detailsEl.addEventListener('toggle', function () {
         state.tierBOpen = !!detailsEl.open;
+      });
+    }
+    var enginesDetailsEl = state.container.querySelector('#maEnginesDetails');
+    if (enginesDetailsEl) {
+      enginesDetailsEl.addEventListener('toggle', function () {
+        state.enginesOpen = !!enginesDetailsEl.open;
       });
     }
 
@@ -1816,6 +1960,9 @@
         renderFull();
         var tbEl = container.querySelector('#maTierBSection');
         if (tbEl && tbEl.scrollIntoView) tbEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (action === 'toggle-tier-s-expand') {
+        state.tierSExpanded = !state.tierSExpanded;
+        renderFull();
       } else if (action === 'source-filter') {
         state.sourceFilter = btn.getAttribute('data-source') || 'all';
         renderFull();
@@ -1942,6 +2089,7 @@
       if (options.activeTier) {
         state.activeTier = options.activeTier;
       }
+      state.embedded = !!options.embedded;
       initSelectedPresets(getActiveData());
 
       if (!targetEl) {

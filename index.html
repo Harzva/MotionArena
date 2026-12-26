@@ -618,6 +618,7 @@
   </style>
   <link rel="stylesheet" href="css/codex-theme.css" />
   <link rel="stylesheet" href="css/codex-motion-fx.css" />
+  <link rel="stylesheet" href="css/arena-editorial.css?v=20261226deai" />
   <style id="maV3HostStyles">
     /* Protect MotionArena Header Lockup from embedded module .ma-brand overrides */
     #maHeader .ma-brand {
@@ -932,7 +933,7 @@
         <button id="maThemeToggleBtn" type="button" class="ma-util-btn" aria-pressed="false" aria-label="切换浅色或深色主题">深色</button>
         <button id="btnGithubHub" type="button" class="ma-util-btn">开源日志</button>
         <button id="btnSchemaModal" type="button" class="ma-util-btn ma-util-desktop">公平协议</button>
-        <button id="btnMute" type="button" class="ma-util-btn ma-util-desktop">🔊 音效</button>
+        <button id="btnMute" type="button" class="ma-util-btn ma-util-desktop">音效</button>
       </div>
     </div>
 
@@ -1052,20 +1053,86 @@ git push -u origin main   # GitHub Actions 自动部署 https://harzva.github.io
 
     <!-- ==================== TAB 1: BENCHMARK ENVIRONMENT MATRIX + LIVE ARENA ==================== -->
     <div id="maSlotArena" class="ma-v2-slot" data-ma-slot="arena"></div>
-    <section id="viewArena" class="space-y-4">
-      <!-- Clean Institutional Benchmark Status & Action Bar -->
-      <div class="px-3.5 py-2.5 rounded-xl bg-[#121215] border border-zinc-800/90 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+    <section id="viewArena" data-arena-mode="editorial" class="space-y-4">
+      <!-- Museum-Grade Codex Gray Editorial Split Hero (Default Above-the-Fold) -->
+      <section id="maEditorialHero" aria-label="MotionArena 动态博弈评测场导览">
+        <div class="ma-ed-copy">
+          <p class="ma-ed-eyebrow">MotionArena · 确定性动态博弈基准场</p>
+          <h1 class="ma-ed-h1">在真实动态博弈中<br />评测前沿大模型</h1>
+          <p class="ma-ed-sub">强制锁定同一推理框架与工具白名单，以零 OCR 原生状态直连运行 60Hz 对抗与跨 Harness 控制变量评测，全量可复现日志开放研究。</p>
+          <div class="ma-ed-actions">
+            <button id="btnEdEnterStage" type="button" class="ma-ed-cta-primary">进入实时对战</button>
+            <button id="btnEdViewLeaderboard" type="button" class="ma-ed-cta-secondary">查看 Core-6 榜单</button>
+          </div>
+          <dl class="ma-ed-metrics" aria-label="实测基准口径">
+            <div class="ma-ed-metric">
+              <dt class="ma-ed-metric-lbl">核验模型</dt>
+              <dd class="ma-ed-metric-val">10</dd>
+            </div>
+            <div class="ma-ed-metric">
+              <dt class="ma-ed-metric-lbl">跨框架单元</dt>
+              <dd class="ma-ed-metric-val">144</dd>
+            </div>
+            <div class="ma-ed-metric">
+              <dt class="ma-ed-metric-lbl">Tier-S 真核</dt>
+              <dd class="ma-ed-metric-val">32</dd>
+            </div>
+            <div class="ma-ed-metric">
+              <dt class="ma-ed-metric-lbl">OCR 依赖</dt>
+              <dd class="ma-ed-metric-val">0%</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="ma-ed-stage">
+          <div id="maEdPreviewFrame" class="ma-ed-preview-frame" title="点击进入该局实时评测舞台">
+            <img id="maEdPreviewImg" class="ma-ed-preview-img" src="assets/hero/magic-tower.webp" alt="经典魔塔四模型平行爬塔算血实机画面" decoding="sync" />
+          </div>
+          <div class="ma-ed-preview-meta">
+            <span id="maEdPreviewTitle" class="ma-ed-preview-title">经典魔塔 · 10 层极限算血实测</span>
+            <span id="maEdPreviewNote" class="ma-ed-preview-note">60Hz 确定性状态直连 · 0% OCR</span>
+          </div>
+          <div id="maEdHeroSwitcher" class="ma-ed-switcher" role="group" aria-label="切换旗舰实机预览">
+            <button type="button" class="ma-ed-pick" data-ed-pick="magic_tower" aria-pressed="true">
+              <span class="ma-ed-pick-name">经典魔塔 10F</span>
+              <span class="ma-ed-pick-sub">确定性算血路径</span>
+            </button>
+            <button type="button" class="ma-ed-pick" data-ed-pick="red_alert_rts" aria-pressed="false">
+              <span class="ma-ed-pick-name">红警 2 · 遭遇战</span>
+              <span class="ma-ed-pick-sub">四席实时宏观微操</span>
+            </button>
+            <button type="button" class="ma-ed-pick" data-ed-pick="qipashuo_debate" aria-pressed="false">
+              <span class="ma-ed-pick-name">AI 奇葩说</span>
+              <span class="ma-ed-pick-sub">百人跑票与脑内 OS</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- On-Demand Stage Return Header (Visible only in data-arena-mode="stage") -->
+      <div id="arenaStageHeaderBar" role="region" aria-label="实机对战舞台顶栏">
+        <div class="ma-stage-head-left">
+          <button id="btnStageBackToEditorial" type="button" class="ma-stage-back-btn">← 返回精选总览</button>
+          <h2 id="arenaStageActiveTitle" class="ma-stage-active-title">实时评测舞台</h2>
+        </div>
+        <div class="ma-stage-head-right">
+          <span class="ma-stage-active-tag">实时评测暗房 · 零人工干扰锁</span>
+        </div>
+      </div>
+
+      <!-- Clean Institutional Benchmark Status & Action Bar (Visible in Stage Mode) -->
+      <div id="arenaLegacyControlStrip" class="px-3.5 py-2.5 rounded-xl bg-[#121215] border border-zinc-800/90 flex flex-wrap items-center justify-between gap-2.5 text-xs">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="purityModeTopPill" class="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-200 font-mono-code text-[11px] font-semibold shrink-0">纯净评测态 · 零人工干扰</span>
-          <span class="text-zinc-400 truncate hidden sm:inline">单变量控制评测（Model × Harness × Toolset）· 点击任意缩略图即可载入实时评测舞台或调用 <code class="text-zinc-200">window.MotionArena</code></span>
+          <span class="text-zinc-400 truncate hidden sm:inline">单变量控制评测（Model × Harness × Toolset）· 调用 <code class="text-zinc-200">window.MotionArena</code></span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-          <button id="btnArenaOneShotEval" class="px-3 py-1 rounded-md pro-btn-primary text-[11px] font-bold" title="锁定 3 组确定性随机种子 (#101/#202/#303)，一次性横评 5 大认知维度与决策一致性">⚡ 一键五维+一致性评测</button>
-          <button id="btnToggleBeanStyle" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-semibold" title="切换 cartoon-3d-short 2.5D 墨线豆头火柴人画风 / 经典战术图腾">🎨 画风: 2.5D豆头火柴人</button>
-          <button id="btnOpenAgentXrayTop" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">🔍 Agent 实时透视镜</button>
+          <button id="btnArenaOneShotEval" class="px-3 py-1 rounded-md pro-btn-primary text-[11px] font-medium" title="锁定 3 组确定性随机种子 (#101/#202/#303)，一次性横评 5 大认知维度与决策一致性">一键五维+一致性评测</button>
+          <button id="btnToggleBeanStyle" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium" title="切换 cartoon-3d-short 2.5D 墨线豆头火柴人画风 / 经典战术图腾">画风: 2.5D 豆头</button>
+          <button id="btnOpenAgentXrayTop" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">Agent 透视镜</button>
           <button id="btnToggleORDock" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">API 网关配置 ▾</button>
-          <button id="btnBannerToPromo" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">🌐 打开宣传官网首页</button>
-          <button id="btnBannerToWemedia" class="hidden md:inline-block px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">📱 5连发话题库</button>
+          <button id="btnBannerToPromo" class="px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">项目概览</button>
+          <button id="btnBannerToWemedia" class="hidden md:inline-block px-2.5 py-1 rounded-md pro-btn-secondary text-[11px] font-medium">话题矩阵</button>
         </div>
       </div>
 
@@ -1144,21 +1211,21 @@ git push -u origin main   # GitHub Actions 自动部署 https://harzva.github.io
             <div class="w-full h-1 bg-black/90 overflow-hidden">
               <div id="matchProgressFill" class="h-full bg-[#151519] transition-all duration-200" style="width:4%"></div>
             </div>
-            <!-- 4399 / 7K7K Play-Page Breadcrumb & Live Popularity Bar -->
-            <div class="px-3 py-1 bg-[#111319] border-b border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-zinc-400">
+            <!-- Play-Page Breadcrumb & Live Telemetry Bar -->
+            <div class="px-3 py-1 bg-[#141517] border-b border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-zinc-400">
               <div class="flex items-center gap-1.5 min-w-0 truncate">
-                <span class="text-amber-400 font-bold">🏠 小游戏大厅</span>
-                <span>&gt;</span>
-                <span id="portalBreadcrumbCat" class="text-zinc-300 font-semibold">战略与红警魔兽</span>
-                <span>&gt;</span>
-                <span id="portalBreadcrumbGame" class="text-zinc-100 font-bold truncate">#129 魔兽争霸3 · 失落的神庙 (4) Lost Temple</span>
+                <span class="text-zinc-300 font-medium">评测舞台</span>
+                <span>/</span>
+                <span id="portalBreadcrumbCat" class="text-zinc-300 font-medium">战略与红警魔兽</span>
+                <span>/</span>
+                <span id="portalBreadcrumbGame" class="text-zinc-100 font-medium truncate">#129 魔兽争霸3 · 失落的神庙 (4) Lost Temple</span>
               </div>
               <div class="flex items-center gap-2 shrink-0 font-mono-code">
-                <span id="portalEngineArchBadge" class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/40 text-sky-300 text-[9.5px] font-bold" title="当前子引擎架构与矢量微距规格 (#348)">60Hz矢量微距</span>
-                <span id="portalLiveSeatsStrip" class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700/80 text-[9.5px]" title="4席大模型实时存活状态灯 (#233)"></span>
-                <span id="portalLiveFpsBadge" class="px-1.5 py-0.5 rounded bg-zinc-900/90 border border-sky-500/40 text-sky-300 text-[10px] font-black" title="实时渲染帧率监测 (#116)">60 FPS</span>
-                <span id="portalPopularityBadge" class="text-amber-300 font-bold">🔥 热玩 99.6万</span>
-                <span class="text-sky-300 font-bold">⭐ 9.9分</span>
+                <span id="portalEngineArchBadge" class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 text-[9.5px] font-medium" title="当前子引擎架构与矢量微距规格 (#348)">60Hz 矢量微距</span>
+                <span id="portalLiveSeatsStrip" class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 text-[9.5px]" title="4席大模型实时存活状态灯 (#233)"></span>
+                <span id="portalLiveFpsBadge" class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-200 text-[10px] font-medium tabular-nums" title="实时渲染帧率监测 (#116)">60 FPS</span>
+                <span id="portalPopularityBadge" class="hidden"></span>
+                <span id="portalRatingBadge" class="hidden"></span>
               </div>
             </div>
             <!-- Tactile Top Broadcast Header + Live Battle Intensity Spectrum -->
@@ -1280,20 +1347,20 @@ git push -u origin main   # GitHub Actions 自动部署 https://harzva.github.io
               </div>
             </div>
 
-            <!-- 4399 / 7K7K Play-Box Direct Action Utility Bar (Replay / Pause / Cinema Fullscreen / WC3 Lobby / Sound / Takeover!) -->
+            <!-- Direct Action Utility Bar -->
             <div id="portalPlayToolbar" class="px-3 py-2 bg-[#14161d] border-t border-zinc-800 flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5">
-                <button id="btnPortalReplay" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-black shadow">🔄 重玩本局</button>
-                <button id="btnPortalPause" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 text-[11px] font-bold">⏸ 暂停/继续</button>
-                <button id="btnPortalCinema" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 text-[11px] font-bold" title="4399/7K7K 网页大屏宽幅游玩模式">🖥 网页大屏</button>
-                <button id="btnPortalMacroZoom" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-cyan-300 border border-cyan-500/40 text-[11px] font-black" title="无损矢量微距放大镜头 (1.0x / 1.75x / 2.4x，或按住 Shift+滚轮 / +/- 键)，近距离欣赏小兵、矿车与坦克细节">🔍 微距 1.0x</button>
-                <button id="btnPortal120Atlas" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-200 border border-amber-400/60 text-[11px] font-black" title="打开 240 项真实物理/机械/单位/地图细节图鉴（含本轮新增 #121-#240），支持一键切图并自动 2.4x 微距对焦巡检 [快捷键 J]">🔎 240项细节图鉴 [J]</button>
-                <button id="btnPortalWc3Lobby" type="button" class="px-2.5 py-1 rounded-lg bg-blue-700/90 hover:bg-blue-600 text-amber-200 border border-blue-400/60 text-[11px] font-black" title="打开冰封王座 1:1 黑铁铆钉局域网房间配置界面 [快捷键 L]">🏰 冰封王座铆钉房间 [L]</button>
+                <button id="btnPortalReplay" type="button" class="px-2.5 py-1 rounded-md bg-white text-zinc-950 text-[11px] font-medium">重玩本局</button>
+                <button id="btnPortalPause" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-[11px] font-medium">暂停/继续</button>
+                <button id="btnPortalCinema" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-[11px] font-medium" title="宽幅大屏模式">宽屏视口</button>
+                <button id="btnPortalMacroZoom" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium" title="无损矢量微距放大镜头 (1.0x / 1.75x / 2.4x)">微距 1.0x</button>
+                <button id="btnPortal120Atlas" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium" title="打开细节图鉴 [快捷键 J]">细节图鉴 [J]</button>
+                <button id="btnPortalWc3Lobby" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium" title="打开局域网房间配置 [快捷键 L]">房间配置 [L]</button>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button id="btnPortalPlay1P" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/50 text-[11px] font-black">🕹️ 我要亲自玩(1P)</button>
-                <button id="btnPortalSound" type="button" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[11px] font-semibold">🔊 音效</button>
-                <button id="btnPortalEval5D" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-amber-500/40 text-[11px] font-bold">⚡ 五维跑分</button>
+                <button id="btnPortalPlay1P" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-[11px] font-medium">接管 1P</button>
+                <button id="btnPortalSound" type="button" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium">音效</button>
+                <button id="btnPortalEval5D" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium">五维跑分</button>
               </div>
             </div>
 
@@ -1301,32 +1368,32 @@ git push -u origin main   # GitHub Actions 自动部署 https://harzva.github.io
             <div id="bespokeBottomHud" class="p-3 bg-gradient-to-b from-slate-950 to-black border-t border-white/15"></div>
           </div>
 
-          <!-- 4399 / 7K7K Classic "操作说明 (Keycap Controls)" & "游戏介绍与AI看点" Guide Box! -->
-          <div id="portalControlsGuideCard" class="tactical-bevel rounded-2xl p-3 border border-zinc-800/90 bg-[#121318] grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+          <!-- Controls & Evaluation Guide Box -->
+          <div id="portalControlsGuideCard" class="tactical-bevel rounded-xl p-3 border border-zinc-800/90 bg-[#121318] grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
             <div class="md:col-span-7 space-y-1.5">
-              <div class="flex items-center gap-1.5 font-black text-amber-300 text-[11.5px]">
-                <span>⌨️ 操作说明 (小游戏快捷键与鼠标微操)</span>
+              <div class="flex items-center gap-1.5 font-medium text-zinc-200 text-[11.5px]">
+                <span>操作说明（快捷键与微操）</span>
               </div>
               <div id="portalKeycapsBox" class="flex flex-wrap items-center gap-y-1.5 gap-x-3 text-[11px] text-zinc-200 leading-relaxed"></div>
             </div>
             <div class="md:col-span-5 space-y-1 border-t md:border-t-0 md:border-l border-zinc-800 pt-2 md:pt-0 md:pl-3">
-              <div class="font-black text-sky-300 text-[11.5px]">🎯 游戏目标 &amp; AI 评测看点</div>
+              <div class="font-medium text-zinc-200 text-[11.5px]">评测目标与看点</div>
               <p id="portalObjectiveBox" class="text-[11px] text-zinc-300 leading-relaxed"></p>
             </div>
           </div>
 
-          <!-- Quick Flagship Mode Switcher (Lost Temple / Defilade / Red Alert 2 / Magic Tower / Tentacle Wars!) -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-            <button id="btnQuickQipashuo" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/50 truncate">🎤 AI奇葩说·百人跑票</button>
-            <button id="btnQuickWc3LT" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 truncate">⚔️ 魔兽3·失落的神庙LT</button>
-            <button id="btnQuickDefilade" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 border border-orange-400/50 truncate">🪖 现代掩蔽巷战Defilade</button>
-            <button id="btnQuickRa2" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/50 truncate">🚀 红警2·基洛夫天启</button>
-            <button id="btnQuickBacteriaTentacle" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 truncate">🧬 细菌大战1-8关</button>
-            <button id="btnQuickMagicTower" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/50 truncate">🏰 魔塔1-10层原版</button>
-            <button id="btnQuickBacteriaDevour" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/40 truncate">🦠 细菌吞噬分裂战</button>
-            <button id="btnQuickHorde" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black tactical-bevel text-zinc-200 border border-zinc-700/80 truncate">🧟 城市清剿两万尸潮</button>
-            <button id="btnQuickSurvivor" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black tactical-bevel text-zinc-200 border border-zinc-700/80 truncate">🧛 360°肉鸽幸存者割草</button>
-            <button id="btnQuickOutdoorBR" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black tactical-bevel text-zinc-200 border border-zinc-700/80 truncate">🪂 四模型户外吃鸡逃亡</button>
+          <!-- Quick Flagship Mode Switcher -->
+          <div id="arenaStageQuickPicks" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            <button id="btnQuickQipashuo" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">AI 奇葩说 · 百人跑票</button>
+            <button id="btnQuickWc3LT" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">魔兽3 · 失落的神庙</button>
+            <button id="btnQuickDefilade" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">现代掩蔽巷战</button>
+            <button id="btnQuickRa2" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">红警2 · 基洛夫天启</button>
+            <button id="btnQuickBacteriaTentacle" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">细菌大战 1-8 关</button>
+            <button id="btnQuickMagicTower" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">魔塔 1-10 层原版</button>
+            <button id="btnQuickBacteriaDevour" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">细菌吞噬分裂战</button>
+            <button id="btnQuickHorde" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">城市清剿尸潮</button>
+            <button id="btnQuickSurvivor" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">360° 幸存者割草</button>
+            <button id="btnQuickOutdoorBR" type="button" class="px-2.5 py-1.5 rounded-md text-[11px] font-medium truncate">四模型荒野吃鸡</button>
           </div>
 
           <!-- Tactile Arcade Control Deck -->
@@ -1380,8 +1447,8 @@ git push -u origin main   # GitHub Actions 自动部署 https://harzva.github.io
         <div class="order-3 lg:col-span-2 tactical-bevel rounded-2xl flex flex-col h-[420px] lg:h-[690px] overflow-hidden">
           <div class="p-1.5 border-b border-white/10 bg-black/50 space-y-1.5">
             <div class="grid grid-cols-2 gap-1 bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
-              <button id="btnSideTabHot" type="button" class="px-2 py-1 rounded-md text-[10.5px] font-black bg-amber-400 text-zinc-950">🔥 同类热玩</button>
-              <button id="btnSideTabTrace" type="button" class="px-2 py-1 rounded-md text-[10.5px] font-bold text-zinc-400 hover:text-zinc-100">🧠 AI思维流</button>
+              <button id="btnSideTabHot" type="button" class="px-2 py-1 rounded-md text-[10.5px] font-medium bg-zinc-800 text-zinc-100">同类对局</button>
+              <button id="btnSideTabTrace" type="button" class="px-2 py-1 rounded-md text-[10.5px] font-medium text-zinc-400 hover:text-zinc-100">AI 思维流</button>
             </div>
             <div id="traceFilterRow" class="hidden px-1 flex items-center justify-between">
               <span class="text-[10px] text-sky-400 font-bold">● 实时推理链</span>
@@ -1400,17 +1467,17 @@ git push -u origin main   # GitHub Actions 自动部署 https://harzva.github.io
       </div>
 
       <!-- MotionArena v3 Portal Workbench: Tiered Catalog + 9 True BotStudio Node Kernels + PvE Ghost -->
-      <section id="maV3ArenaSection" class="ma-v3-host-shell" aria-label="MotionArena v3 分层目录与原生真核工作台">
+      <section id="maV3ArenaSection" class="ma-v3-host-shell" aria-label="MotionArena 精选评测库与真核工作台">
         <div class="ma-v3-host-bar">
           <div class="ma-v3-host-copy">
-            <h2 class="ma-v3-host-title">MotionArena v3 资产与真核工作台</h2>
-            <span class="ma-v3-host-sub">Tier-S 精选 · 10 大母引擎预设 · Tier-B 10 秒盲测 · 9 大 BotStudio Node 真核 · 密封种子幽灵赛</span>
+            <h2 class="ma-v3-host-title">精选评测库</h2>
+            <span class="ma-v3-host-sub">32 款 Tier-S 零 OCR 旗舰 · 10 大母引擎预设 · 9 大 Node 权威真核 · 密封种子幽灵赛</span>
           </div>
           <div class="ma-v3-host-actions">
-            <div id="maV3ArenaTabs" class="ma-v3-host-tabs" role="tablist" aria-label="切换 v3 擂台模块">
-              <button id="maV3TabCatalog" type="button" class="ma-v3-host-tab" role="tab" data-v3-arena="catalog" aria-selected="true" aria-controls="maV3ArenaMount">分层资产目录</button>
+            <div id="maV3ArenaTabs" class="ma-v3-host-tabs" role="tablist" aria-label="切换擂台工作区">
+              <button id="maV3TabCatalog" type="button" class="ma-v3-host-tab" role="tab" data-v3-arena="catalog" aria-selected="true" aria-controls="maV3ArenaMount">精选目录</button>
               <button id="maV3TabNode" type="button" class="ma-v3-host-tab" role="tab" data-v3-arena="node" aria-selected="false" aria-controls="maV3ArenaMount">9 大 Node 真核</button>
-              <button id="maV3TabPve" type="button" class="ma-v3-host-tab" role="tab" data-v3-arena="pve" aria-selected="false" aria-controls="maV3ArenaMount">PvE v3 幽灵赛</button>
+              <button id="maV3TabPve" type="button" class="ma-v3-host-tab" role="tab" data-v3-arena="pve" aria-selected="false" aria-controls="maV3ArenaMount">PvE 幽灵赛</button>
             </div>
             <button id="maV3OpenWakyBtn" type="button" class="ma-v3-host-link">火枪大乱斗 (WAKY)</button>
             <a id="maV3PveDirectLink" class="ma-v3-host-link" href="http://127.0.0.1:3860/">独立人机台 ↗</a>
@@ -1556,7 +1623,7 @@ subprocess.Popen(["ollama", "serve"]); time.sleep(3)
         </div>
         <div class="tactical-bevel rounded-2xl p-4 space-y-2 border-zinc-700/80">
           <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-zinc-200">🧊 绿联 NAS Blender (.blend) 批量转 .glb 脚本</h3><button id="btnCopyBlenderCmd" class="px-3 py-1 text-xs font-bold rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100">复制命令</button></div>
-          <pre id="blenderCmdCode" class="bg-black/80 border border-white/10 rounded-xl p-3 text-[11px] text-zinc-200 font-mono-code overflow-x-auto">NAS_DIR="<LOCAL_READONLY_VAULT>"; OUT_DIR="./web_models_glb" && mkdir -p "$OUT_DIR"
+          <pre id="blenderCmdCode" class="bg-black/80 border border-white/10 rounded-xl p-3 text-[11px] text-zinc-200 font-mono-code overflow-x-auto">NAS_DIR="<LOCAL_ASSET_DIR>"; OUT_DIR="./web_models_glb" && mkdir -p "$OUT_DIR"
 find "$NAS_DIR" -name "*.blend" | while read -r f; do
   base=$(basename "$f" .blend)
   /Applications/Blender.app/Contents/MacOS/Blender -b "$f" --python-expr "import bpy; bpy.ops.export_scene.gltf(filepath='${OUT_DIR}/${base}.glb', export_format='GLB', export_draco_mesh_compression_enable=True, export_apply=True)"
@@ -22574,11 +22641,7 @@ Required Output (Single-line JSON):
       const toolCnt = getGameToolsList(g).length;
       const mode = (g.cfg && g.cfg.mode) || '';
       const shortName = g.title.replace(/\s*\(.*?\)/g, '').replace(' · ', '·');
-      const hotBadge = (mode === 'qipashuo_debate' || mode === 'defilade_rts')
-        ? '<span class="portal-ribbon-new">NEW爆款</span>'
-        : (['warcraft_rts', 'red_alert_rts', 'magic_tower', 'bacteria_tentacle'].includes(mode)
-          ? '<span class="portal-ribbon-hot">1:1热玩</span>'
-          : '');
+      const hotBadge = '';
       if (layout === 'portal') {
         return `<button data-gidx="${g.index}" class="game-thumb-card portal-tile-card ${isAct ? 'is-active-game' : ''} text-left rounded-xl overflow-hidden flex flex-col group">
           <div class="relative w-full aspect-[16/10] bg-black overflow-hidden border-b border-zinc-800/90">
@@ -24891,8 +24954,7 @@ ${rows}
       if (bcCat) bcCat.textContent = fam ? fam.name.replace(/\(.*?\)/g, '') : '精选小游戏';
       if (bcGame) bcGame.textContent = `#${g.num} ${g.title}`;
       if (popBadge) {
-        const hotVal = (68 + ((g.index * 17) % 32) + (['warcraft_rts','defilade_rts','red_alert_rts','magic_tower','bacteria_tentacle'].includes(mode) ? 25 : 0)).toFixed(1);
-        popBadge.textContent = `🔥 热玩 ${hotVal}万`;
+        popBadge.textContent = '';
       }
       if (lobbyBtn) {
         lobbyBtn.classList.toggle('hidden', mode !== 'warcraft_rts');
@@ -27048,6 +27110,8 @@ ${rows}
       });
       window.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        const _vaEd = document.getElementById('viewArena');
+        if (_vaEd && _vaEd.getAttribute('data-arena-mode') === 'editorial') return;
         const gCur = curGame(), wCur = state.world || {};
         const atlasEl = document.getElementById('atlas120Modal');
         if (atlasEl && !atlasEl.classList.contains('hidden') && e.code === 'Escape') { e.preventDefault(); closeAtlas120Modal(); return; }
@@ -27615,7 +27679,7 @@ ${rows}
   </script>
   <script src="js/qipashuo-v2-stickman.js" defer></script>
   <script src="js/xmas-white-elephant.js" defer></script>
-  <script src="js/nas-vault-games.js" defer></script>
+  <script src="js/nas-vault-games.js?v=20261226deai" defer></script>
   <script src="benchmark/leaderboard_data.js" defer></script>
   <script src="js/benchmark-leaderboard.js" defer></script>
   <script src="js/home-onboard-boards.js" defer></script>
@@ -27638,7 +27702,8 @@ ${rows}
   <script src="js/v3-pve-ghost-arena.js" defer></script>
   <script src="js/v3-core6-harness-ui.js" defer></script>
   <script src="js/v3-replay2video-studio.js" defer></script>
-  <script src="js/v3-tiered-catalog.js" defer></script>
+  <script src="js/v3-tiered-catalog.js?v=20261226deai" defer></script>
+  <script src="js/v3-arena-editorial.js?v=20261226deai" defer></script>
   <script id="top8HostBootstrap">
     (function () {
       'use strict';
@@ -28111,7 +28176,7 @@ ${rows}
             if (changed && currentHub === 'arena' && arenaMounted === 'catalog' && v3.tieredCatalog && typeof v3.tieredCatalog.mount === 'function') {
               var mountEl = document.getElementById('maV3ArenaMount');
               if (mountEl) {
-                v3.tieredCatalog.mount(mountEl, { data: data, theme: currentTheme() });
+                v3.tieredCatalog.mount(mountEl, { data: data, theme: currentTheme(), embedded: true });
                 setScopedStyleEnabled('catalog');
               }
             }
@@ -28169,7 +28234,8 @@ ${rows}
         } else if (v3.tieredCatalog && typeof v3.tieredCatalog.mount === 'function') {
           v3.tieredCatalog.mount(mountEl, {
             data: v3.tieredCatalogData,
-            theme: theme
+            theme: theme,
+            embedded: true
           });
           arenaMounted = 'catalog';
           setScopedStyleEnabled('catalog');
@@ -28339,17 +28405,44 @@ ${rows}
           pveLink.setAttribute('href', 'pve-platform/index.html');
         }
 
-        // Intercept launch clicks inside Tiered Catalog so BotStudio Node kernels & Vault games launch natively
+        // Intercept launch clicks inside Tiered Catalog so BotStudio Node kernels, native games & Vault games launch natively
+        var NATIVE_QUICK_BTN_MAP = {
+          'native-tentacle-wars': 'btnQuickBacteriaTentacle',
+          'native-red-alert-rts': 'btnQuickRa2',
+          'native-warcraft-rts': 'btnQuickWc3LT',
+          'native-outdoor-br': 'btnQuickOutdoorBR',
+          'native-qipashuo-debate': 'btnQuickQipashuo',
+          'native-magic-tower': 'btnQuickMagicTower',
+          'pve_magic_tower': 'btnQuickMagicTower'
+        };
         var arenaMount = document.getElementById('maV3ArenaMount');
         if (arenaMount) {
           arenaMount.addEventListener('click', function (ev) {
             if (arenaMounted !== 'catalog') return;
             var btn = ev.target && ev.target.closest ? ev.target.closest('[data-ma-action="launch"]') : null;
             if (!btn) return;
+            var kind = btn.getAttribute('data-kind') || '';
+            if (kind === 'ghost_pve' || kind === 'bench' || kind === 'video') return;
             var gid = btn.getAttribute('data-game-id') || '';
-            if (NODE_GAME_IDS[gid]) {
+            var normNodeId = gid.replace(/^botstudio-/, '');
+            if (NODE_GAME_IDS[normNodeId]) {
               ev.stopPropagation();
-              mountArenaTab('node', { game: gid, force: true });
+              mountArenaTab('node', { game: normNodeId, force: true });
+              return;
+            }
+            if (NATIVE_QUICK_BTN_MAP[gid] && window.MotionArenaArenaMode && typeof window.MotionArenaArenaMode.enterStage === 'function') {
+              ev.stopPropagation();
+              window.MotionArenaArenaMode.enterStage({ quickBtnId: NATIVE_QUICK_BTN_MAP[gid] });
+              return;
+            }
+            if (/^pve_/.test(gid)) {
+              ev.stopPropagation();
+              mountArenaTab('pve', { force: true });
+              return;
+            }
+            if (/^g\d{3}$/.test(gid) && window.MotionArenaArenaMode && typeof window.MotionArenaArenaMode.enterStage === 'function') {
+              ev.stopPropagation();
+              window.MotionArenaArenaMode.enterStage({ gameId: gid });
               return;
             }
             if (window.MotionArena && typeof window.MotionArena.openVaultGame === 'function') {

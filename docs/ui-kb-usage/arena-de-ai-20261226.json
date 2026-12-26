@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "iteration": "motionarena-arena-de-ai-20261226",
+  "scope": "MotionArena #arena landing showcase & on-demand live stage (index.html, css/arena-editorial.css, js/v3-arena-editorial.js, js/v3-tiered-catalog.js)",
+  "problem_evidence": [
+    "Baseline capture on https://harzva.github.io/MotionArena/#arena (1440x900 light) had 85 visible interactive controls above y=900, 2 duplicate search inputs, 7,833px scrollHeight, a black rgb(18,19,24) #hobArenaStrip slab with 19 rainbow emoji pills under a white header, a 4399-style portal box with red/blue promotional stickers and fake popularity counters, and clean v3 catalog buried 2,000px below the fold."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "OpenAI Gallery Editorial Split Hero + Quiet 16:10 Showcase",
+      "source": "ui-kb craft brief --landing (donglang/styles/openai.json, linear.json)",
+      "version": null,
+      "mode": "reference",
+      "mechanism": "Pure #FFFFFF ground, 400/500 typography hierarchy, single focal 16:10 real rendered engine preview with subtle 1.018 hover zoom, darkroom surface (#141517) reserved strictly for active game viewport/stage mode.",
+      "implementation": [
+        "css/arena-editorial.css",
+        "js/v3-arena-editorial.js",
+        "index.html"
+      ],
+      "reason": "Replaced four stacked legacy interfaces with one cohesive editorial product narrative above the fold."
+    },
+    {
+      "library": "Project",
+      "component": "Codex Gray Light / Carbon Dark Token Unification + Embedded Curated Gallery",
+      "source": "ui-kb references/design-workflow.md + assets/codex-tones/we-media-colors.css",
+      "version": null,
+      "mode": "adapted",
+      "mechanism": "Unified #FFFFFF/#F9F9F9/#F3F3F3/#EEEFEF light & #0B0D10/#14171C carbon dark tokens, single #191C1D primary CTA, border:0 & box-shadow:none controls, single visible search input with automatic cap bypass, 6-card curated Tier-S default with expand-all toggle, zero dark green, zero opacity:0 pre-hide.",
+      "implementation": [
+        "css/arena-editorial.css",
+        "js/v3-tiered-catalog.js"
+      ],
+      "reason": "Unified #arena visually with #leaderboard (CodexRadar) and #studio while keeping all legacy DOM IDs and callbacks intact."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 0,
+      "after": 2,
+      "evidence": "Above-fold visible controls dropped 85 -> 14 (<=15), initial scrollHeight dropped 7,833px -> 2,118px (-73.0%), single split hero leads cleanly into 6-card curated Tier-S gallery."
+    },
+    {
+      "dimension": "color_discipline",
+      "before": 0,
+      "after": 2,
+      "evidence": "Removed black slab on white page, 19 rainbow pills, red/blue promotional stickers, fake 99.6万 popularity, and decorative emojis; unified to Codex Gray/Carbon Dark + single #191C1D CTA + <=1 Cobalt accent (#2563EB); ui-kb audit 0 hard failures, 0 warnings."
+    },
+    {
+      "dimension": "responsiveness_and_dark_mode",
+      "before": 1,
+      "after": 2,
+      "evidence": "0px horizontal overflow across 1440/768/390/320, >=44px mobile touch targets, inverted dark Carbon SVG card surfaces, non-zero stage canvas (1422x798) via rAF resize guard."
+    }
+  ],
+  "verification": [
+    {
+      "check": "ui-kb L3 runtime audit (#arena & #leaderboard)",
+      "status": "PASS",
+      "evidence": "ui-kb audit --url http://127.0.0.1:8788/#arena --style-advisory -> exit 0, hard failures: 0, warnings: 0 across 1440x900, 768x900, 390x844."
+    },
+    {
+      "check": "Playwright 6 quantitative gates + functional click-through (1440/768/390/320, light & dark, editorial <-> stage)",
+      "status": "PASS",
+      "evidence": "aboveFold=14 (<=15), visibleSearchInputs=1, scrollHeight=2118 (<=2800), overflowX=false across 1440/768/390/320, search bypass (wakySearch=1, restored=6), expand-all=32, stage canvas 1422x798, 0 console/page errors."
+    },
+    {
+      "check": "Automated unit & integration regression suites",
+      "status": "PASS",
+      "evidence": "test_debloat_portal.mjs 16/16 PASS, top8/test_integration.mjs 8/8 PASS."
+    }
+  ],
+  "limitations": [
+    "Static GitHub Pages hosting serves native 60Hz browser games and static benchmark data; Vault proxy (/vault/*) and live Node kernel WebSocket APIs require local MotionArena server (:8788/:3860)."
+  ]
+}
