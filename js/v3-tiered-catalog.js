@@ -300,7 +300,7 @@
       if (gid && /^h5-\d{2}$/.test(gid)) {
         return 'h5-games/thumbs/' + gid + '.jpg';
       }
-      if (typeof item.thumb_url === 'string' && /^(\/|assets\/|h5-games\/)/.test(item.thumb_url)) {
+      if (typeof item.thumb_url === 'string' && /^(assets\/|h5-games\/)/.test(item.thumb_url)) {
         return item.thumb_url;
       }
     }
