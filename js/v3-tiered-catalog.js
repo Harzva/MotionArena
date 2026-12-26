@@ -269,12 +269,40 @@
     return b64 ? 'data:image/svg+xml;base64,' + b64 : '';
   }
 
+  var TIER_S_THUMB_IDS = {
+    pve_gomoku: 1, pve_gametheory: 1, pve_debate: 1, pve_xmas_gift: 1, pve_blizzard: 1, pve_magic_tower: 1,
+    'botstudio-caravan': 1, 'botstudio-rails': 1, 'botstudio-tycoon': 1, 'botstudio-lantern-watch': 1,
+    'botstudio-mahjong': 1, 'botstudio-sealed-bid': 1, 'botstudio-doudizhu': 1, 'botstudio-zuma': 1,
+    'botstudio-tank-code-as-policy': 1, 'wakr-ra2-gonghui': 1, 'p80-04-pvz': 1, 'p80-52-tank': 1,
+    'p80-02-bunengsi': 1, 'p80-59-shenjingmao': 1, 'p80-58-3dboxing': 1, 'p80-63-squishybird': 1,
+    'p431-cjmla': 1, 'p431-cutfruit': 1, 'p80-65-xiangqi': 1, 'waky-musket-brawl': 1,
+    'native-tentacle-wars': 1, 'native-red-alert-rts': 1, 'native-warcraft-rts': 1,
+    'native-outdoor-br': 1, 'native-vampire-survivor': 1, 'native-urban-purge': 1
+  };
+
+  function isHttpOrigin() {
+    return typeof root.location !== 'undefined' && root.location &&
+      (root.location.protocol === 'http:' || root.location.protocol === 'https:');
+  }
+
   function resolveThumbSrc(item, kind) {
     if (item && typeof item.thumb_data_uri === 'string' && item.thumb_data_uri.indexOf('data:image/') === 0) {
       return item.thumb_data_uri;
     }
     if (item && typeof item.thumb_url === 'string' && item.thumb_url.indexOf('data:image/') === 0) {
       return item.thumb_url;
+    }
+    if (isHttpOrigin() && item) {
+      var gid = getEntryId(item);
+      if (gid && TIER_S_THUMB_IDS[gid]) {
+        return 'assets/thumbs/' + encodeURIComponent(gid) + '.webp?v=20261226t1';
+      }
+      if (gid && /^h5-\d{2}$/.test(gid)) {
+        return 'h5-games/thumbs/' + gid + '.jpg';
+      }
+      if (typeof item.thumb_url === 'string' && /^(\/|assets\/|h5-games\/)/.test(item.thumb_url)) {
+        return item.thumb_url;
+      }
     }
     return makeFallbackSvgDataUri(item, kind);
   }
@@ -1067,7 +1095,7 @@
       '.ma-portal-embedded .ma-h2 { font-size: 15px; font-weight: 500; }',
       '.ma-portal-embedded .ma-tier-s-grid { gap: 22px 18px; }',
       '.ma-portal-embedded .ma-card { background: transparent; border-bottom: 0; padding-bottom: 4px; gap: 10px; }',
-      '.ma-portal-embedded .ma-card-thumb-wrap { border-radius: 8px; background: var(--ma-surface); }',
+      '.ma-portal-embedded .ma-card-thumb-wrap { border-radius: 8px; background: var(--ma-surface); border: 1px solid var(--ma-hairline); }',
       '.ma-portal-embedded .ma-card-thumb { transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1); }',
       '.ma-portal-embedded .ma-card:hover .ma-card-thumb { transform: scale(1.018); }',
       '.ma-portal-embedded .ma-card-thumb-badge { display: none; }',
