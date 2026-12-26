@@ -28149,7 +28149,7 @@ ${rows}
         const host = document.getElementById('schemaArchModalHost');
         if (host && window.MotionArenaV3 && window.MotionArenaV3.archDiagram && typeof window.MotionArenaV3.archDiagram.mount === 'function') {
           const t = document.documentElement.getAttribute('data-theme') || 'light';
-          window.MotionArenaV3.archDiagram.mount(host, { initialModule: 'protocol', hideHeader: true, theme: t });
+          window.MotionArenaV3.archDiagram.mount(host, { initialModule: 'protocol', hideHeader: true, defaultShowPacket: true, theme: t });
         }
         document.getElementById('schemaModal').classList.remove('hidden');
       };
@@ -28823,8 +28823,8 @@ ${rows}
   <script defer src="js/codex-radar-motion.js"></script>
   <script src="js/leaderboard-unified.js" defer></script>
   <script src="js/iq-radar-panel.js" defer></script>
-  <script src="js/v3-architecture-diagram.js?v=20261227v2" defer></script>
-  <script src="js/connect-hub-view.js?v=20261227v2" defer></script>
+  <script src="js/v3-architecture-diagram.js?v=20261227v3" defer></script>
+  <script src="js/connect-hub-view.js?v=20261227v3" defer></script>
   <script src="js/studio-hub-view.js" defer></script>
   <script src="benchmark/v3_leaderboard_data.js?v=20261226s7" defer></script>
   <script src="benchmark/bench369_coverage_data.js?v=20261227w23" defer></script>

@@ -1,7 +1,8 @@
-/* MotionArena v3.1 — Modular System Architecture Diagram & Protocol Inspector
- * Namespace: window.MotionArenaV3.archDiagram = { mount(containerEl, opts), unmount(containerEl), version }
- * Classic IIFE, zero ES modules, zero external dependencies, Codex Gray light + Carbon dark + forced-colors.
- * Single Source of Truth mounted cleanly across #connect, #arena (collapsible), and Fairness Protocol modal.
+/* MotionArena v3.2 — Visual-First Modular Architecture Schematic
+ * Namespace: window.MotionArenaV3.archDiagram = { mount(containerEl, opts), version }
+ * Classic IIFE, zero ES modules, zero external dependencies, Codex Gray light + Carbon dark.
+ * Design: Blueprint dot-grid SVG, geometric icons, tabular hero figures, node ports,
+ * single-line interactive readout bar, on-demand JSON wire packet.
  */
 (function (root) {
   'use strict';
@@ -9,27 +10,21 @@
   if (!root || typeof document === 'undefined') return;
   root.MotionArenaV3 = root.MotionArenaV3 || {};
 
-  var VERSION = '3.1.0';
+  var VERSION = '3.2.0';
   var STYLE_ID = 'ma-v3-arch-diagram-style';
 
   var MODULES = [
     {
       id: 'bank',
       index: '01',
-      label: '题库层 · Game Bank',
-      short: '题库层 (357)',
-      summary: '游戏只是考卷环境，不向模型注册 357 套专属工具。新游戏零改造成本接入。',
-      specs: [
-        ['环境规模', '357 款实测可玩（55 Tier-S + 302 Tier-B），h5-17 严格隔离'],
-        ['认知维度', '算血规划 · 实时微操 · 空间布局 · 概率博弈 · 社会心智 · 盲测泛化'],
-        ['隔离职责', '只负责确定性物理演进与状态暴露，不定义模型侧 Tool Schema']
-      ],
-      packetTitle: '模块契约 · 题库清单节点（tiered_catalog.v3.1）',
+      title: '题库层',
+      line: '游戏只是考卷，不注册 357 套专属工具。',
+      meta: 'H5 336 · Node/PvE 15 · Native 6',
+      packetTitle: '题库清单 · tiered_catalog.v3.1',
       packet: [
         '{',
         '  "game_id": "sy80-25",',
         '  "tier": "tier_s",',
-        '  "dimension": "arithmetic_planning",',
         '  "adapter_type": "universal_h5",',
         '  "score_mode": "deterministic_js",',
         '  "ocr_dependency": false',
@@ -39,21 +34,14 @@
     {
       id: 'harness',
       index: '02',
-      label: '考场底座 · Eval Harness',
-      short: '考场底座 (4套)',
-      summary: '全库仅复用 4 套底座充当模型的「眼睛 + 时钟锁 + 双手」，保证零 OCR 客观裁分。',
-      specs: [
-        ['眼睛（读题）', '暂停虚拟时钟，从 DOM / 引擎桥直抽结构化 JSON，零截图 OCR'],
-        ['双手（执行）', '校验动作合法性后，通过引擎原生桥或 Playwright 真实键鼠事件注入'],
-        ['4 套复用底座', 'Universal H5 (336) · Node 核 (9) · PvE 赛 (6) · Native 60Hz (6)']
-      ],
-      packetTitle: '真实通信 · ① 零 OCR 题面观测（sy80-25）',
+      title: '考场底座',
+      line: '4 套底座直读 DOM/引擎状态，锁步暂停时钟。',
+      meta: 'Universal H5 · Node 核 · PvE · 60Hz',
+      packetTitle: '零 OCR 观测 · observation',
       packet: [
         '{',
         '  "game_id": "sy80-25",',
-        '  "turn": "1/2",',
         '  "detected_score": 0,',
-        '  "canvas": { "w": 500, "h": 500 },',
         '  "dom_buttons": [{ "name": "start", "nx": 0.50, "ny": 0.62 }],',
         '  "clock_lockstep": true',
         '}'
@@ -62,41 +50,30 @@
     {
       id: 'protocol',
       index: '03',
-      label: '统一动作总线 · Action Bus',
-      short: '统一手柄 (6原语)',
-      summary: '所有异构游戏收口到恒定极简控制接口——像人类玩百款游戏始终只用同一套键鼠。',
-      specs: [
-        ['通用 H5 (336 款)', 'click_object · click_norm · drag_norm · press_key · hold_keys · wait_ticks'],
-        ['Node / PvE (15 款)', '引擎下发 legal_actions 合法选单，模型仅返回 1 个 action_id'],
-        ['外部 MCP 收口', '恒定 4 工具：list_games · start_game · observe · step（永不膨胀）']
-      ],
-      packetTitle: '真实通信 · ② 模型交出的动作答题卡',
+      title: '统一手柄 & 账本',
+      line: '全库收敛为 6 个键鼠原语与 4 个 MCP 工具。',
+      meta: 'click · drag · key · wait · action_id',
+      packetTitle: '动作报文 · action',
       packet: [
-        '// 通用 H5（336 款共用 6 原语）',
+        '// H5 6 原语 (336 款共用)',
         '{ "action": "press_key", "args": { "key": "ArrowLeft", "hold_ms": 180 } }',
         '',
-        '// Node 回合核（15 款离散选单）',
-        '{ "action_id": "a0", "label": "吃 5筒6筒7筒" }'
+        '// Node 回合选单 (15 款)',
+        '{ "action_id": "a0" }'
       ].join('\n')
     },
     {
       id: 'agent',
       index: '04',
-      label: '待测层与双轴公平锁 · Agent & LLM',
-      short: '双轴公平锁',
-      summary: '物理隔离模型与宿主机（0 壳/文件权限），严格拆分「测模型」与「测框架」两条实验轴。',
-      specs: [
-        ['轴 A · 测模型', 'SAME_HARNESS_CROSS_MODEL：锁死提示词、工具白名单与种子，只换模型'],
-        ['轴 B · 测框架', 'SAME_MODEL_CROSS_HARNESS：锁死模型基座与种子，只换 Agent 脚手架'],
-        ['全量可复现', '每局产出脱敏 JSONL 轨迹 -> Glicko-2 算分 -> 零胶水 60fps 视频']
-      ],
-      packetTitle: '公平门禁 · 双轴控制变量配置',
+      title: '待测层 · 双轴锁',
+      line: '锁框架测模型、锁模型测框架，0 壳 0 读盘。',
+      meta: 'SAME_HARNESS · SAME_MODEL · JSONL',
+      packetTitle: '双轴公平门禁 · fairness_locks',
       packet: [
         '{',
-        '  "axis_model_eval":   "SAME_HARNESS_CROSS_MODEL",',
-        '  "axis_harness_eval": "SAME_MODEL_CROSS_HARNESS",',
-        '  "sandbox":           { "shell": false, "fs_read": false, "ocr": false },',
-        '  "ledger":            "jsonl -> Glicko-2 Elo + 60fps replay2video"',
+        '  "model_eval":   "SAME_HARNESS_CROSS_MODEL",',
+        '  "harness_eval": "SAME_MODEL_CROSS_HARNESS",',
+        '  "sandbox":      { "shell": false, "fs_read": false, "ocr": false }',
         '}'
       ].join('\n')
     }
@@ -112,261 +89,241 @@
   }
 
   function injectStyles() {
-    if (document.getElementById(STYLE_ID)) return;
+    var old = document.getElementById(STYLE_ID);
+    if (old) old.remove();
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
       '.ma-arch-root {',
       '  --ad-bg: #FFFFFF;',
-      '  --ad-surface: #F9F9F9;',
-      '  --ad-hover: #F3F3F3;',
-      '  --ad-selected: #EEEFEF;',
+      '  --ad-surface: #FAFAFA;',
+      '  --ad-hover: #F3F4F6;',
+      '  --ad-selected: #ECEEF2;',
+      '  --ad-dot: #D4D4D8;',
       '  --ad-line: #E5E7EB;',
       '  --ad-line-strong: #D1D5DB;',
-      '  --ad-ink: #202123;',
-      '  --ad-body: #4E5052;',
-      '  --ad-muted: #646669;',
-      '  --ad-accent: #191C1D;',
-      '  --ad-accent-soft: #2563EB;',
+      '  --ad-ink: #18181B;',
+      '  --ad-body: #52525B;',
+      '  --ad-muted: #71717A;',
+      '  --ad-accent: #2563EB;',
+      '  --ad-accent-tint: rgba(37, 99, 235, 0.06);',
       '  --ad-code-bg: #14171C;',
       '  --ad-code-ink: #E5E7EB;',
       '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;',
       '  color: var(--ad-body);',
       '  display: flex;',
       '  flex-direction: column;',
-      '  gap: 14px;',
+      '  gap: 10px;',
       '  min-width: 0;',
       '}',
       '.ma-arch-root[data-theme="dark"], [data-theme="dark"] .ma-arch-root {',
-      '  --ad-bg: #0B0D10;',
-      '  --ad-surface: #14171C;',
-      '  --ad-hover: #1B1F26;',
-      '  --ad-selected: #222730;',
-      '  --ad-line: #262C36;',
-      '  --ad-line-strong: #374151;',
-      '  --ad-ink: #F3F4F6;',
-      '  --ad-body: #D1D5DB;',
+      '  --ad-bg: #0E1116;',
+      '  --ad-surface: #141820;',
+      '  --ad-hover: #1C212C;',
+      '  --ad-selected: #232936;',
+      '  --ad-dot: #2A313E;',
+      '  --ad-line: #232A35;',
+      '  --ad-line-strong: #323B49;',
+      '  --ad-ink: #F4F4F5;',
+      '  --ad-body: #D4D4D8;',
       '  --ad-muted: #9CA3AF;',
-      '  --ad-accent: #F3F4F6;',
-      '  --ad-accent-soft: #60A5FA;',
-      '  --ad-code-bg: #0F1216;',
+      '  --ad-accent: #60A5FA;',
+      '  --ad-accent-tint: rgba(96, 165, 250, 0.10);',
+      '  --ad-code-bg: #0B0E13;',
       '  --ad-code-ink: #E5E7EB;',
       '}',
       '.ma-arch-head {',
       '  display: flex;',
-      '  flex-wrap: wrap;',
       '  align-items: baseline;',
       '  justify-content: space-between;',
-      '  gap: 6px 16px;',
+      '  gap: 12px;',
       '}',
       '.ma-arch-heading {',
       '  margin: 0;',
-      '  font-size: 15px;',
-      '  font-weight: 700;',
+      '  font-size: 14px;',
+      '  font-weight: 650;',
       '  color: var(--ad-ink);',
-      '  letter-spacing: -0.015em;',
+      '  letter-spacing: -0.01em;',
       '}',
-      '.ma-arch-sub {',
-      '  margin: 0;',
+      '.ma-arch-hint {',
       '  font-size: 12px;',
       '  color: var(--ad-muted);',
       '}',
-      /* SVG Diagram Frame */
+      /* Blueprint Canvas */
       '.ma-arch-canvas-wrap {',
       '  background: var(--ad-surface);',
       '  border: 1px solid var(--ad-line);',
       '  border-radius: 8px;',
-      '  padding: 12px 10px;',
+      '  padding: 6px;',
       '  overflow-x: auto;',
       '}',
       '.ma-arch-svg {',
       '  display: block;',
       '  width: 100%;',
-      '  min-width: 680px;',
+      '  min-width: 700px;',
       '  height: auto;',
       '  user-select: none;',
       '}',
-      '.ma-arch-svg .ad-node {',
-      '  cursor: pointer;',
-      '  outline: none;',
-      '}',
-      '.ma-arch-svg .ad-node-box {',
+      '.ma-arch-svg .ad-dot { fill: var(--ad-dot); }',
+      '.ma-arch-svg .ad-node { cursor: pointer; outline: none; }',
+      '.ma-arch-svg .ad-box {',
       '  fill: var(--ad-bg);',
       '  stroke: var(--ad-line-strong);',
-      '  stroke-width: 1.25;',
-      '  transition: stroke 140ms ease, fill 140ms ease;',
+      '  stroke-width: 1.2;',
+      '  transition: stroke 150ms ease, fill 150ms ease;',
       '}',
-      '.ma-arch-svg .ad-node:hover .ad-node-box {',
-      '  stroke: var(--ad-ink);',
+      '.ma-arch-svg .ad-node:hover .ad-box { stroke: var(--ad-ink); }',
+      '.ma-arch-svg .ad-node.is-active .ad-box {',
+      '  stroke: var(--ad-accent);',
+      '  stroke-width: 1.8;',
+      '  fill: var(--ad-bg);',
       '}',
-      '.ma-arch-svg .ad-node.is-active .ad-node-box {',
-      '  stroke: var(--ad-accent-soft);',
-      '  stroke-width: 2;',
+      '.ma-arch-svg .ad-node:focus-visible .ad-box {',
+      '  stroke: var(--ad-accent);',
+      '  stroke-width: 2.4;',
       '}',
-      '.ma-arch-svg .ad-node:focus-visible .ad-node-box {',
-      '  stroke: var(--ad-accent-soft);',
-      '  stroke-width: 2.5;',
-      '}',
-      '.ma-arch-svg .ad-node-head {',
-      '  fill: var(--ad-ink);',
-      '  font-size: 13.5px;',
-      '  font-weight: 700;',
-      '}',
-      '.ma-arch-svg .ad-node-tag {',
-      '  fill: var(--ad-muted);',
-      '  font-size: 11px;',
-      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
-      '}',
-      '.ma-arch-svg .ad-row-k {',
-      '  fill: var(--ad-body);',
-      '  font-size: 11.5px;',
-      '}',
-      '.ma-arch-svg .ad-row-v {',
-      '  fill: var(--ad-ink);',
-      '  font-size: 11.5px;',
-      '  font-weight: 600;',
-      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
-      '}',
-      '.ma-arch-svg .ad-sep {',
+      '.ma-arch-svg .ad-icon-bg {',
+      '  fill: var(--ad-surface);',
       '  stroke: var(--ad-line);',
       '  stroke-width: 1;',
       '}',
+      '.ma-arch-svg .ad-node.is-active .ad-icon-bg {',
+      '  fill: var(--ad-accent-tint);',
+      '  stroke: var(--ad-accent);',
+      '}',
+      '.ma-arch-svg .ad-icon {',
+      '  fill: none;',
+      '  stroke: var(--ad-ink);',
+      '  stroke-width: 1.6;',
+      '  stroke-linecap: round;',
+      '  stroke-linejoin: round;',
+      '}',
+      '.ma-arch-svg .ad-node.is-active .ad-icon { stroke: var(--ad-accent); }',
+      '.ma-arch-svg .ad-num {',
+      '  fill: var(--ad-ink);',
+      '  font-size: 21px;',
+      '  font-weight: 700;',
+      '  letter-spacing: -0.02em;',
+      '  font-variant-numeric: tabular-nums;',
+      '}',
+      '.ma-arch-svg .ad-node.is-active .ad-num { fill: var(--ad-accent); }',
+      '.ma-arch-svg .ad-title {',
+      '  fill: var(--ad-ink);',
+      '  font-size: 14px;',
+      '  font-weight: 650;',
+      '}',
+      '.ma-arch-svg .ad-sub {',
+      '  fill: var(--ad-muted);',
+      '  font-size: 11.5px;',
+      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
+      '}',
+      '.ma-arch-svg .ad-bus-token {',
+      '  fill: var(--ad-body);',
+      '  font-size: 12px;',
+      '  font-weight: 550;',
+      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
+      '}',
+      '.ma-arch-svg .ad-bus-sep { stroke: var(--ad-line); stroke-width: 1; }',
+      '.ma-arch-svg .ad-port { fill: var(--ad-bg); stroke: var(--ad-line-strong); stroke-width: 1.3; }',
+      '.ma-arch-svg .ad-port.is-hot { stroke: var(--ad-accent); fill: var(--ad-accent); }',
       '.ma-arch-svg .ad-wire {',
-      '  stroke: var(--ad-muted);',
+      '  stroke: var(--ad-line-strong);',
       '  stroke-width: 1.4;',
       '  fill: none;',
-      '  transition: stroke 140ms ease, stroke-width 140ms ease;',
+      '  transition: stroke 150ms ease;',
       '}',
       '.ma-arch-svg .ad-wire.is-hot {',
-      '  stroke: var(--ad-accent-soft);',
-      '  stroke-width: 2;',
+      '  stroke: var(--ad-accent);',
+      '  stroke-width: 1.8;',
       '}',
-      '.ma-arch-svg .ad-wire-lbl {',
+      '.ma-arch-svg .ad-pill-bg {',
+      '  fill: var(--ad-surface);',
+      '  stroke: var(--ad-line);',
+      '  stroke-width: 1;',
+      '}',
+      '.ma-arch-svg .ad-pill-bg.is-hot {',
+      '  fill: var(--ad-bg);',
+      '  stroke: var(--ad-accent);',
+      '}',
+      '.ma-arch-svg .ad-pill-txt {',
       '  fill: var(--ad-muted);',
       '  font-size: 10.5px;',
       '  font-weight: 500;',
       '}',
-      '.ma-arch-svg .ad-wire-lbl.is-hot {',
-      '  fill: var(--ad-accent-soft);',
+      '.ma-arch-svg .ad-pill-txt.is-hot {',
+      '  fill: var(--ad-accent);',
       '  font-weight: 600;',
       '}',
-      '.ma-arch-svg .ad-head-def {',
-      '  fill: var(--ad-muted);',
-      '}',
-      '.ma-arch-svg .ad-head-accent {',
-      '  fill: var(--ad-accent-soft);',
-      '}',
-      /* Module Tabs Strip (Borderless Codex Gray) */
-      '.ma-arch-tabs {',
+      '.ma-arch-svg .ad-arr-def { fill: var(--ad-line-strong); }',
+      '.ma-arch-svg .ad-arr-hot { fill: var(--ad-accent); }',
+      /* Ultra-slim Single-Line Readout Strip */
+      '.ma-arch-bar {',
       '  display: flex;',
       '  flex-wrap: wrap;',
       '  align-items: center;',
-      '  gap: 4px;',
-      '  border-bottom: 1px solid var(--ad-line);',
-      '  padding-bottom: 8px;',
+      '  justify-content: space-between;',
+      '  gap: 8px 16px;',
+      '  padding: 2px 2px 0;',
       '}',
-      '.ma-arch-tab {',
-      '  border: 0;',
-      '  box-shadow: none;',
-      '  background: transparent;',
-      '  color: var(--ad-body);',
-      '  font-size: 12.5px;',
-      '  font-weight: 500;',
-      '  padding: 6px 11px;',
-      '  border-radius: 6px;',
-      '  cursor: pointer;',
-      '  min-height: 32px;',
-      '  transition: background 140ms ease, color 140ms ease;',
-      '}',
-      '.ma-arch-tab:hover {',
-      '  background: var(--ad-hover);',
-      '  color: var(--ad-ink);',
-      '}',
-      '.ma-arch-tab[aria-selected="true"] {',
-      '  background: var(--ad-selected);',
-      '  color: var(--ad-ink);',
-      '  font-weight: 650;',
-      '}',
-      '.ma-arch-tab:focus-visible {',
-      '  outline: 2px solid var(--ad-accent-soft);',
-      '  outline-offset: 2px;',
-      '}',
-      /* Clean 2-Column Inspector (No nested card boxes!) */
-      '.ma-arch-inspector {',
-      '  display: grid;',
-      '  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);',
-      '  gap: 16px 24px;',
-      '  align-items: start;',
-      '}',
-      '.ma-arch-spec-col {',
+      '.ma-arch-bar-left {',
       '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 10px;',
+      '  flex-wrap: wrap;',
+      '  align-items: baseline;',
+      '  gap: 4px 12px;',
       '  min-width: 0;',
       '}',
-      '.ma-arch-summary {',
-      '  margin: 0;',
-      '  font-size: 13px;',
-      '  color: var(--ad-ink);',
-      '  font-weight: 500;',
-      '  line-height: 1.55;',
-      '}',
-      '.ma-arch-dl {',
-      '  margin: 0;',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 8px;',
-      '}',
-      '.ma-arch-dl-row {',
-      '  display: grid;',
-      '  grid-template-columns: 108px minmax(0, 1fr);',
-      '  gap: 10px;',
-      '  padding-top: 8px;',
-      '  border-top: 1px solid var(--ad-line);',
-      '  font-size: 12px;',
-      '  line-height: 1.5;',
-      '}',
-      '.ma-arch-dl-row dt {',
+      '.ma-arch-idx {',
+      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
+      '  font-size: 11.5px;',
       '  font-weight: 600;',
+      '  color: var(--ad-accent);',
+      '}',
+      '.ma-arch-line {',
+      '  font-size: 13px;',
+      '  font-weight: 550;',
       '  color: var(--ad-ink);',
-      '  margin: 0;',
       '}',
-      '.ma-arch-dl-row dd {',
-      '  margin: 0;',
-      '  color: var(--ad-body);',
-      '  word-break: break-word;',
+      '.ma-arch-meta {',
+      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
+      '  font-size: 11.5px;',
+      '  color: var(--ad-muted);',
       '}',
-      '.ma-arch-wire-col {',
+      '.ma-arch-bar-right {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  gap: 6px;',
+      '  flex-shrink: 0;',
+      '}',
+      '.ma-arch-btn {',
+      '  border: 0;',
+      '  box-shadow: none;',
+      '  background: var(--ad-hover);',
+      '  color: var(--ad-ink);',
+      '  font-size: 12px;',
+      '  font-weight: 500;',
+      '  padding: 5px 10px;',
+      '  border-radius: 6px;',
+      '  cursor: pointer;',
+      '  min-height: 30px;',
+      '  transition: background 140ms ease;',
+      '}',
+      '.ma-arch-btn:hover { background: var(--ad-selected); }',
+      '.ma-arch-btn[aria-expanded="true"] { background: var(--ad-selected); font-weight: 600; }',
+      '.ma-arch-btn:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }',
+      /* On-demand Wire Packet */
+      '.ma-arch-drawer {',
       '  display: flex;',
       '  flex-direction: column;',
       '  gap: 6px;',
-      '  min-width: 0;',
       '}',
-      '.ma-arch-wire-head {',
+      '.ma-arch-drawer-head {',
       '  display: flex;',
       '  align-items: center;',
       '  justify-content: space-between;',
       '  gap: 8px;',
-      '}',
-      '.ma-arch-wire-title {',
-      '  font-size: 12px;',
-      '  font-weight: 600;',
+      '  font-size: 11.5px;',
       '  color: var(--ad-muted);',
       '}',
-      '.ma-arch-copy {',
-      '  border: 0;',
-      '  box-shadow: none;',
-      '  background: var(--ad-surface);',
-      '  color: var(--ad-ink);',
-      '  font-size: 11.5px;',
-      '  font-weight: 500;',
-      '  padding: 4px 10px;',
-      '  border-radius: 5px;',
-      '  cursor: pointer;',
-      '  min-height: 28px;',
-      '}',
-      '.ma-arch-copy:hover { background: var(--ad-selected); }',
-      '.ma-arch-copy:focus-visible { outline: 2px solid var(--ad-accent-soft); outline-offset: 2px; }',
       '.ma-arch-pre {',
       '  margin: 0;',
       '  padding: 12px 14px;',
@@ -380,10 +337,8 @@
       '  word-break: break-word;',
       '  overflow-x: auto;',
       '}',
-      '@media (max-width: 860px) {',
-      '  .ma-arch-inspector { grid-template-columns: minmax(0, 1fr); }',
-      '  .ma-arch-dl-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }',
-      '  .ma-arch-tab, .ma-arch-copy { min-height: 44px; }',
+      '@media (max-width: 720px) {',
+      '  .ma-arch-btn { min-height: 44px; padding: 8px 14px; }',
       '}'
     ].join('\n');
     document.head.appendChild(st);
@@ -395,85 +350,120 @@
     var isProtocol = activeId === 'protocol';
     var isAgent = activeId === 'agent';
 
-    var hotLeft = isBank || isHarness || isProtocol;
-    var hotRight = isHarness || isAgent || isProtocol;
-    var hotDown = isHarness || isProtocol || isAgent;
+    var hotL = isBank || isHarness || isProtocol;
+    var hotR = isHarness || isAgent || isProtocol;
+    var hotD = isHarness || isProtocol || isAgent;
 
-    var mkDef = 'maArr_' + uid;
-    var mkHot = 'maArrHot_' + uid;
+    var pat = 'maDot_' + uid;
+    var mkD = 'maArr_' + uid;
+    var mkH = 'maArrH_' + uid;
 
     return [
-      '<svg class="ma-arch-svg" viewBox="0 0 1080 326" role="img" aria-label="MotionArena 四层模块化架构图：题库层、考场底座、统一动作总线与双轴待测层">',
+      '<svg class="ma-arch-svg" viewBox="0 0 1000 246" role="img" aria-label="MotionArena 系统架构图：357 题库、4 套底座、待测模型框架与统一手柄总线">',
       '  <defs>',
-      '    <marker id="' + mkDef + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">',
-      '      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="ad-head-def"/>',
+      '    <pattern id="' + pat + '" width="18" height="18" patternUnits="userSpaceOnUse">',
+      '      <circle cx="9" cy="9" r="0.95" class="ad-dot" opacity="0.6"/>',
+      '    </pattern>',
+      '    <marker id="' + mkD + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">',
+      '      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="ad-arr-def"/>',
       '    </marker>',
-      '    <marker id="' + mkHot + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">',
-      '      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="ad-head-accent"/>',
+      '    <marker id="' + mkH + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">',
+      '      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="ad-arr-hot"/>',
       '    </marker>',
       '  </defs>',
-
-      // Module 01: Game Bank
-      '  <g class="ad-node' + (isBank ? ' is-active' : '') + '" data-arch-node="bank" tabindex="0" role="button" aria-label="查看 01 题库层">',
-      '    <rect class="ad-node-box" x="16" y="18" width="286" height="174" rx="8"/>',
-      '    <text class="ad-node-tag" x="32" y="40">01 · ENVIRONMENT</text>',
-      '    <text class="ad-node-head" x="32" y="61">题库层 · Game Bank</text>',
-      '    <line class="ad-sep" x1="32" y1="74" x2="286" y2="74"/>',
-      '    <text class="ad-row-k" x="32" y="98">离线 H5 / Vault 街机</text><text class="ad-row-v" x="286" y="98" text-anchor="end">336 款</text>',
-      '    <text class="ad-row-k" x="32" y="128">Node 真核 / PvE 回合</text><text class="ad-row-v" x="286" y="128" text-anchor="end">15 款</text>',
-      '    <text class="ad-row-k" x="32" y="158">原生 60Hz 竞技母引擎</text><text class="ad-row-v" x="286" y="158" text-anchor="end">6 款</text>',
-      '    <text class="ad-node-tag" x="32" y="181">只出考题 · 不注册 357 工具</text>',
-      '  </g>',
+      '  <rect x="0" y="0" width="1000" height="246" rx="6" fill="url(#' + pat + ')"/>',
 
       // Wires Left <-> Center
-      '  <line class="ad-wire' + (hotLeft ? ' is-hot' : '') + '" x1="302" y1="76" x2="394" y2="76" marker-end="url(#' + (hotLeft ? mkHot : mkDef) + ')"/>',
-      '  <text class="ad-wire-lbl' + (hotLeft ? ' is-hot' : '') + '" x="348" y="68" text-anchor="middle">① 零 OCR 状态</text>',
-      '  <line class="ad-wire' + (hotLeft ? ' is-hot' : '') + '" x1="396" y1="146" x2="304" y2="146" marker-end="url(#' + (hotLeft ? mkHot : mkDef) + ')"/>',
-      '  <text class="ad-wire-lbl' + (hotLeft ? ' is-hot' : '') + '" x="348" y="138" text-anchor="middle">④ 真机键鼠注入</text>',
+      '  <line class="ad-wire' + (hotL ? ' is-hot' : '') + '" x1="258" y1="56" x2="378" y2="56" marker-end="url(#' + (hotL ? mkH : mkD) + ')"/>',
+      '  <rect class="ad-pill-bg' + (hotL ? ' is-hot' : '') + '" x="285" y="45" width="66" height="22" rx="11"/>',
+      '  <text class="ad-pill-txt' + (hotL ? ' is-hot' : '') + '" x="318" y="60" text-anchor="middle">零 OCR 状态</text>',
 
-      // Module 02: Eval Harness
-      '  <g class="ad-node' + (isHarness ? ' is-active' : '') + '" data-arch-node="harness" tabindex="0" role="button" aria-label="查看 02 考场底座">',
-      '    <rect class="ad-node-box" x="396" y="18" width="288" height="174" rx="8"/>',
-      '    <text class="ad-node-tag" x="412" y="40">02 · EVAL HARNESS</text>',
-      '    <text class="ad-node-head" x="412" y="61">考场底座（眼睛 + 双手）</text>',
-      '    <line class="ad-sep" x1="412" y1="74" x2="668" y2="74"/>',
-      '    <text class="ad-row-k" x="412" y="98">Universal H5 浏览器桥</text><text class="ad-row-v" x="668" y="98" text-anchor="end">DOM + Canvas</text>',
-      '    <text class="ad-row-k" x="412" y="128">Node / PvE 权威裁判机</text><text class="ad-row-v" x="668" y="128" text-anchor="end">Seed 锁步</text>',
-      '    <text class="ad-row-k" x="412" y="158">60Hz Lockstep / 托管</text><text class="ad-row-v" x="668" y="158" text-anchor="end">思考暂停时钟</text>',
-      '    <text class="ad-node-tag" x="412" y="181">全库仅复用 4 套标准底座</text>',
-      '  </g>',
+      '  <line class="ad-wire' + (hotL ? ' is-hot' : '') + '" x1="382" y1="100" x2="262" y2="100" marker-end="url(#' + (hotL ? mkH : mkD) + ')"/>',
+      '  <rect class="ad-pill-bg' + (hotL ? ' is-hot' : '') + '" x="289" y="89" width="58" height="22" rx="11"/>',
+      '  <text class="ad-pill-txt' + (hotL ? ' is-hot' : '') + '" x="318" y="104" text-anchor="middle">键鼠注入</text>',
 
       // Wires Center <-> Right
-      '  <line class="ad-wire' + (hotRight ? ' is-hot' : '') + '" x1="684" y1="76" x2="776" y2="76" marker-end="url(#' + (hotRight ? mkHot : mkDef) + ')"/>',
-      '  <text class="ad-wire-lbl' + (hotRight ? ' is-hot' : '') + '" x="730" y="68" text-anchor="middle">② 题面 JSON</text>',
-      '  <line class="ad-wire' + (hotRight ? ' is-hot' : '') + '" x1="778" y1="146" x2="686" y2="146" marker-end="url(#' + (hotRight ? mkHot : mkDef) + ')"/>',
-      '  <text class="ad-wire-lbl' + (hotRight ? ' is-hot' : '') + '" x="730" y="138" text-anchor="middle">③ 动作答题卡</text>',
+      '  <line class="ad-wire' + (hotR ? ' is-hot' : '') + '" x1="618" y1="56" x2="738" y2="56" marker-end="url(#' + (hotR ? mkH : mkD) + ')"/>',
+      '  <rect class="ad-pill-bg' + (hotR ? ' is-hot' : '') + '" x="647" y="45" width="62" height="22" rx="11"/>',
+      '  <text class="ad-pill-txt' + (hotR ? ' is-hot' : '') + '" x="678" y="60" text-anchor="middle">题面 JSON</text>',
 
-      // Module 04: Agent & LLM
-      '  <g class="ad-node' + (isAgent ? ' is-active' : '') + '" data-arch-node="agent" tabindex="0" role="button" aria-label="查看 04 待测层与双轴公平锁">',
-      '    <rect class="ad-node-box" x="778" y="18" width="286" height="174" rx="8"/>',
-      '    <text class="ad-node-tag" x="794" y="40">04 · AGENT &amp; LLM</text>',
-      '    <text class="ad-node-head" x="794" y="61">待测层 · 双轴控制变量</text>',
-      '    <line class="ad-sep" x1="794" y1="74" x2="1048" y2="74"/>',
-      '    <text class="ad-row-k" x="794" y="98">Bench-369 测模型</text><text class="ad-row-v" x="1048" y="98" text-anchor="end">锁框架换模型</text>',
-      '    <text class="ad-row-k" x="794" y="128">Cross-Harness 测框架</text><text class="ad-row-v" x="1048" y="128" text-anchor="end">锁模型换框架</text>',
-      '    <text class="ad-row-k" x="794" y="158">物理沙箱边界</text><text class="ad-row-v" x="1048" y="158" text-anchor="end">0 壳 · 0 读盘</text>',
-      '    <text class="ad-node-tag" x="794" y="181">模型只看题面 · 只交 JSON</text>',
+      '  <line class="ad-wire' + (hotR ? ' is-hot' : '') + '" x1="742" y1="100" x2="622" y2="100" marker-end="url(#' + (hotR ? mkH : mkD) + ')"/>',
+      '  <rect class="ad-pill-bg' + (hotR ? ' is-hot' : '') + '" x="649" y="89" width="58" height="22" rx="11"/>',
+      '  <text class="ad-pill-txt' + (hotR ? ' is-hot' : '') + '" x="678" y="104" text-anchor="middle">动作原语</text>',
+
+      // Vertical Stem Center -> Bottom Bus
+      '  <line class="ad-wire' + (hotD ? ' is-hot' : '') + '" x1="500" y1="136" x2="500" y2="162" marker-end="url(#' + (hotD ? mkH : mkD) + ')"/>',
+
+      // Node 01: Game Bank
+      '  <g class="ad-node' + (isBank ? ' is-active' : '') + '" data-arch-node="bank" tabindex="0" role="button" aria-pressed="' + isBank + '" aria-label="01 题库层 357 款">',
+      '    <rect class="ad-box" x="24" y="20" width="232" height="114" rx="8"/>',
+      '    <rect class="ad-icon-bg" x="40" y="34" width="34" height="34" rx="7"/>',
+      '    <g class="ad-icon" transform="translate(47,41)">',
+      '      <rect x="2" y="2" width="7" height="7" rx="1.5"/>',
+      '      <rect x="11" y="2" width="7" height="7" rx="1.5"/>',
+      '      <rect x="2" y="11" width="7" height="7" rx="1.5"/>',
+      '      <rect x="11" y="11" width="7" height="7" rx="1.5"/>',
+      '    </g>',
+      '    <text class="ad-num" x="240" y="59" text-anchor="end">357</text>',
+      '    <text class="ad-title" x="40" y="96">题库层</text>',
+      '    <text class="ad-sub" x="40" y="116">Game Bank</text>',
+      '    <circle class="ad-port' + (hotL ? ' is-hot' : '') + '" cx="256" cy="56" r="3.2"/>',
+      '    <circle class="ad-port' + (hotL ? ' is-hot' : '') + '" cx="256" cy="100" r="3.2"/>',
       '  </g>',
 
-      // Vertical wire down to Protocol & Ledger
-      '  <line class="ad-wire' + (hotDown ? ' is-hot' : '') + '" x1="540" y1="192" x2="540" y2="232" marker-end="url(#' + (hotDown ? mkHot : mkDef) + ')"/>',
-      '  <text class="ad-wire-lbl' + (hotDown ? ' is-hot' : '') + '" x="550" y="216">⑤ 协议校验与开源落盘</text>',
+      // Node 02: Eval Harness
+      '  <g class="ad-node' + (isHarness ? ' is-active' : '') + '" data-arch-node="harness" tabindex="0" role="button" aria-pressed="' + isHarness + '" aria-label="02 考场底座 4 套">',
+      '    <rect class="ad-box" x="384" y="20" width="232" height="114" rx="8"/>',
+      '    <rect class="ad-icon-bg" x="400" y="34" width="34" height="34" rx="7"/>',
+      '    <g class="ad-icon" transform="translate(407,41)">',
+      '      <rect x="2" y="4" width="16" height="12" rx="2"/>',
+      '      <circle cx="10" cy="10" r="2.6"/>',
+      '      <line x1="6" y1="19" x2="14" y2="19"/>',
+      '    </g>',
+      '    <text class="ad-num" x="600" y="59" text-anchor="end">4 套</text>',
+      '    <text class="ad-title" x="400" y="96">考场底座</text>',
+      '    <text class="ad-sub" x="400" y="116">Eval Harness</text>',
+      '    <circle class="ad-port' + (hotL ? ' is-hot' : '') + '" cx="384" cy="56" r="3.2"/>',
+      '    <circle class="ad-port' + (hotL ? ' is-hot' : '') + '" cx="384" cy="100" r="3.2"/>',
+      '    <circle class="ad-port' + (hotR ? ' is-hot' : '') + '" cx="616" cy="56" r="3.2"/>',
+      '    <circle class="ad-port' + (hotR ? ' is-hot' : '') + '" cx="616" cy="100" r="3.2"/>',
+      '    <circle class="ad-port' + (hotD ? ' is-hot' : '') + '" cx="500" cy="134" r="3.2"/>',
+      '  </g>',
 
-      // Module 03: Unified Action Bus & Ledger
-      '  <g class="ad-node' + (isProtocol ? ' is-active' : '') + '" data-arch-node="protocol" tabindex="0" role="button" aria-label="查看 03 统一动作总线">',
-      '    <rect class="ad-node-box" x="16" y="234" width="1048" height="76" rx="8"/>',
-      '    <text class="ad-node-tag" x="34" y="257">03 · UNIFIED ACTION BUS &amp; OPEN LEDGER</text>',
-      '    <text class="ad-row-v" x="34" y="287">H5 6 原语: click / drag / key / wait</text>',
-      '    <line class="ad-sep" x1="365" y1="248" x2="365" y2="298"/>',
-      '    <text class="ad-row-v" x="385" y="287">Node 选单: action_id · MCP 4 工具</text>',
-      '    <line class="ad-sep" x1="715" y1="248" x2="715" y2="298"/>',
-      '    <text class="ad-row-v" x="735" y="287">JSONL 轨迹 -> Glicko-2 / 60fps 复现</text>',
+      // Node 04: Agent & LLM
+      '  <g class="ad-node' + (isAgent ? ' is-active' : '') + '" data-arch-node="agent" tabindex="0" role="button" aria-pressed="' + isAgent + '" aria-label="04 待测层 双轴控制变量">',
+      '    <rect class="ad-box" x="744" y="20" width="232" height="114" rx="8"/>',
+      '    <rect class="ad-icon-bg" x="760" y="34" width="34" height="34" rx="7"/>',
+      '    <g class="ad-icon" transform="translate(767,41)">',
+      '      <line x1="3" y1="6" x2="17" y2="6"/>',
+      '      <circle cx="8" cy="6" r="2.2"/>',
+      '      <line x1="3" y1="14" x2="17" y2="14"/>',
+      '      <circle cx="13" cy="14" r="2.2"/>',
+      '    </g>',
+      '    <text class="ad-num" x="960" y="59" text-anchor="end">2 轴</text>',
+      '    <text class="ad-title" x="760" y="96">待测层</text>',
+      '    <text class="ad-sub" x="760" y="116">Model × Harness</text>',
+      '    <circle class="ad-port' + (hotR ? ' is-hot' : '') + '" cx="744" cy="56" r="3.2"/>',
+      '    <circle class="ad-port' + (hotR ? ' is-hot' : '') + '" cx="744" cy="100" r="3.2"/>',
+      '  </g>',
+
+      // Node 03: Unified Action Bus & Open Ledger (h=64 -> >=44px touch height on 390px)
+      '  <g class="ad-node' + (isProtocol ? ' is-active' : '') + '" data-arch-node="protocol" tabindex="0" role="button" aria-pressed="' + isProtocol + '" aria-label="03 统一手柄与开源账本">',
+      '    <rect class="ad-box" x="24" y="166" width="952" height="64" rx="8"/>',
+      '    <rect class="ad-icon-bg" x="40" y="181" width="34" height="34" rx="7"/>',
+      '    <g class="ad-icon" transform="translate(47,188)">',
+      '      <polyline points="4 7 8 10 4 13"/>',
+      '      <line x1="10" y1="13" x2="16" y2="13"/>',
+      '    </g>',
+      '    <text class="ad-title" x="88" y="196">统一手柄 &amp; 开源账本</text>',
+      '    <text class="ad-sub" x="88" y="214">Action Bus · Open Ledger</text>',
+      '    <line class="ad-bus-sep" x1="358" y1="181" x2="358" y2="215"/>',
+      '    <text class="ad-bus-token" x="382" y="203">6 键鼠原语</text>',
+      '    <line class="ad-bus-sep" x1="518" y1="181" x2="518" y2="215"/>',
+      '    <text class="ad-bus-token" x="542" y="203">4 MCP 工具</text>',
+      '    <line class="ad-bus-sep" x1="686" y1="181" x2="686" y2="215"/>',
+      '    <text class="ad-bus-token" x="710" y="203">JSONL → Elo / 60fps</text>',
+      '    <circle class="ad-port' + (hotD ? ' is-hot' : '') + '" cx="500" cy="166" r="3.2"/>',
       '  </g>',
       '</svg>'
     ].join('\n');
@@ -519,57 +509,54 @@
     var uid = 'ad' + (++seq);
     var activeId = opts.initialModule || 'harness';
     var hideHeader = Boolean(opts.hideHeader);
+    var showPacket = Boolean(opts.defaultShowPacket);
     var theme = opts.theme || '';
     var copyTimer = null;
 
     function render() {
       var mod = findModule(activeId);
-      var tabsHtml = MODULES.map(function (m) {
-        return '<button type="button" class="ma-arch-tab" role="tab" data-arch-tab="' + m.id + '" aria-selected="' + (m.id === activeId ? 'true' : 'false') + '">' +
-          esc(m.index + ' ' + m.short) + '</button>';
-      }).join('');
-
-      var specsHtml = mod.specs.map(function (pair) {
-        return '<div class="ma-arch-dl-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
-      }).join('');
-
       containerEl.innerHTML = [
         '<div class="ma-arch-root"' + (theme ? ' data-theme="' + esc(theme) + '"' : '') + '>',
         hideHeader ? '' : [
           '  <div class="ma-arch-head">',
-          '    <h2 class="ma-arch-heading">系统架构 · 题库 / 底座 / 统一手柄 / 双轴公平锁</h2>',
-          '    <p class="ma-arch-sub">点击架构图任意模块，查看该层边界与真实通信报文</p>',
+          '    <h2 class="ma-arch-heading">系统架构</h2>',
+          '    <span class="ma-arch-hint">点击节点切换</span>',
           '  </div>'
         ].join('\n'),
         '  <div class="ma-arch-canvas-wrap">' + buildSvg(activeId, uid) + '</div>',
-        '  <div class="ma-arch-tabs" role="tablist" aria-label="架构模块切换">' + tabsHtml + '</div>',
-        '  <div class="ma-arch-inspector">',
-        '    <div class="ma-arch-spec-col">',
-        '      <p class="ma-arch-summary">' + esc(mod.summary) + '</p>',
-        '      <dl class="ma-arch-dl">' + specsHtml + '</dl>',
+        '  <div class="ma-arch-bar">',
+        '    <div class="ma-arch-bar-left">',
+        '      <span class="ma-arch-idx">' + esc(mod.index) + '</span>',
+        '      <span class="ma-arch-line">' + esc(mod.line) + '</span>',
+        '      <span class="ma-arch-meta">' + esc(mod.meta) + '</span>',
         '    </div>',
-        '    <div class="ma-arch-wire-col">',
-        '      <div class="ma-arch-wire-head">',
-        '        <span class="ma-arch-wire-title">' + esc(mod.packetTitle) + '</span>',
-        '        <button type="button" class="ma-arch-copy" data-arch-copy="1">复制报文</button>',
-        '      </div>',
-        '      <pre class="ma-arch-pre">' + esc(mod.packet) + '</pre>',
+        '    <div class="ma-arch-bar-right">',
+        '      <button type="button" class="ma-arch-btn" data-arch-toggle="1" aria-expanded="' + (showPacket ? 'true' : 'false') + '">' + (showPacket ? '收起报文' : '协议报文 { }') + '</button>',
         '    </div>',
         '  </div>',
+        showPacket ? [
+          '  <div class="ma-arch-drawer">',
+          '    <div class="ma-arch-drawer-head">',
+          '      <span>' + esc(mod.packetTitle) + '</span>',
+          '      <button type="button" class="ma-arch-btn" data-arch-copy="1">复制</button>',
+          '    </div>',
+          '    <pre class="ma-arch-pre">' + esc(mod.packet) + '</pre>',
+          '  </div>'
+        ].join('\n') : '',
         '</div>'
       ].join('\n');
     }
 
     function onClick(e) {
-      var tab = e.target.closest ? e.target.closest('[data-arch-tab]') : null;
-      if (tab) {
-        activeId = tab.getAttribute('data-arch-tab');
-        render();
-        return;
-      }
       var node = e.target.closest ? e.target.closest('[data-arch-node]') : null;
       if (node) {
         activeId = node.getAttribute('data-arch-node');
+        render();
+        return;
+      }
+      var toggle = e.target.closest ? e.target.closest('[data-arch-toggle]') : null;
+      if (toggle) {
+        showPacket = !showPacket;
         render();
         return;
       }
@@ -577,11 +564,11 @@
       if (copyBtn) {
         var mod = findModule(activeId);
         copyWithFallback(mod.packet, function (ok) {
-          copyBtn.textContent = ok ? '已复制' : '复制失败';
+          copyBtn.textContent = ok ? '已复制' : '失败';
           if (copyTimer) clearTimeout(copyTimer);
           copyTimer = setTimeout(function () {
-            if (copyBtn) copyBtn.textContent = '复制报文';
-          }, 1800);
+            if (copyBtn) copyBtn.textContent = '复制';
+          }, 1600);
         });
       }
     }

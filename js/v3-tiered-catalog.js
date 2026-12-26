@@ -2564,8 +2564,8 @@
       '<section class="ma-section" id="maPhilosophySection" aria-labelledby="maPhilosophyHeading">' +
         '<details class="ma-tier-b-details" id="maPhilosophyDetails"' + (state.philosophyOpen ? ' open' : '') + '>' +
           '<summary class="ma-tier-b-summary" id="maPhilosophyHeading">' +
-            '<span>系统架构图 · ' + totalPlayable + ' 题库 / 4 套考场底座 / 统一动作总线 <span class="ma-nav-count ma-tabular">(默认收起)</span></span>' +
-            '<span class="ma-section-note">' + (state.philosophyOpen ? '点击收起' : '点击展开交互式架构图') + '</span>' +
+            '<span>系统架构 · ' + totalPlayable + ' 题库 / 4 底座 / 6 原语</span>' +
+            '<span class="ma-section-note">' + (state.philosophyOpen ? '收起' : '展开架构图') + '</span>' +
           '</summary>' +
           (state.philosophyOpen ? '<div class="ma-arch-slot" id="maPhilosophyArchHost"></div>' : '') +
         '</details>' +
